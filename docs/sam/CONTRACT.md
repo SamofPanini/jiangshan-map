@@ -1,4 +1,4 @@
-# 研究数据契约 v0.3.0
+# 研究数据契约 v0.4.0
 
 以 `scripts/sam/research_contract.js` 为准，两者冲突时改本文件。
 
@@ -6,9 +6,9 @@
 
 ## 顶层与区域
 
-数据集是 GeoJSON `FeatureCollection`，严格键为 `type`、`meta`、`features`。`meta` 的严格键为 `schema_version`（读取方接受 `0.1.0`、`0.2.0` 与 `0.3.0`；写入方只写 `0.3.0`）、`dataset_id`、`dataset_revision`、`region`、`stage`（`draft` 或 `release`）、`synthetic`、`description`。区域表的唯一机读位置是 `REGIONS`；当前仅 `cn`，bbox 为 `[70, 15, 140, 56]`。不得在别处把 `cn` 当作有效区域表。
+数据集是 GeoJSON `FeatureCollection`，严格键为 `type`、`meta`、`features`。`meta` 的严格键为 `schema_version`（读取方接受 `0.1.0`、`0.2.0`、`0.3.0` 与 `0.4.0`；写入方只写 `0.4.0`）、`dataset_id`、`dataset_revision`、`region`、`stage`（`draft` 或 `release`）、`synthetic`、`description`。区域表的唯一机读位置是 `REGIONS`；当前仅 `cn`，bbox 为 `[70, 15, 140, 56]`。不得在别处把 `cn` 当作有效区域表。
 
-`0.1.0` 完全按 v0.1 规则校验：本版新增键仍为 `E_UNKNOWN_KEY`，`Point`／`MultiPoint` 仍为 `E_GEOM_TYPE`，`flood_front` 仍为 `E_ENUM`。`0.2.0` 启用 v0.2 对象；`breach` 和 `flood_mainstream` 在 `0.1.0`、`0.2.0` 中报 `E_ENUM`。`0.2.0` 的 `flood_extent` 几何规则不变。
+`0.1.0` 完全按 v0.1 规则校验：本版新增键仍为 `E_UNKNOWN_KEY`，`Point`／`MultiPoint` 仍为 `E_GEOM_TYPE`，`flood_front` 仍为 `E_ENUM`。`0.2.0` 启用 v0.2 对象；`breach` 和 `flood_mainstream` 在 `0.1.0`、`0.2.0` 中报 `E_ENUM`。`0.2.0` 的 `flood_extent` 几何规则不变。`0.1.0`、`0.2.0`、`0.3.0` 的校验行为在 v0.4 中不变：`observed.span`、`observed.span_basis` 在这三版里报 `E_UNKNOWN_KEY`，`W_PART_OF_DAY` 不出现。
 
 ## 机器可读枚举
 
@@ -16,7 +16,7 @@
 
 | 导出 | 值 |
 |---|---|
-| `SUPPORTED_SCHEMA_VERSIONS` | `0.1.0`, `0.2.0`, `0.3.0` |
+| `SUPPORTED_SCHEMA_VERSIONS` | `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0` |
 | `STAGES` | `draft`, `release` |
 | `INTERVALS` | `half_open` |
 | `ENDPOINT_STATUSES` | `known`, `open`, `unknown` |
@@ -29,6 +29,7 @@
 | `SUPPORTS` | `geometry`, `dating`, `name`, `existence` |
 | `GEOMETRY_TYPES` | `Point`, `MultiPoint`, `LineString`, `MultiLineString`, `Polygon`, `MultiPolygon` |
 | `DERIVATION_METHODS` | `place_anchor`, `georef_affine`, `georef_polynomial`, `digitized_modern`, `manual_sketch` |
+| `OBSERVED_SPANS` | `single_day`, `some_day_within`, `throughout`, `unspecified` |
 
 ## Feature 字段表
 
@@ -39,9 +40,28 @@
 | properties | `valid`, `original_dating`, `evidence_mode`, `review_state` | original_dating 为 string 或 null；evidence_mode 为 `attested`、`reconstructed`、`schematic`、`hypothesis`；review_state 为 `proposed`、`under_review`、`accepted`、`rejected`、`superseded`。 |
 | properties | `dating_uncertainty`, `spatial_error`, `geometry_absent_reason`, `license_status` | 两个误差对象均有数值（或 null）和 reason（或 null），但不能同时 null；缺图理由为 null 或 `not_located`、`unknown_extent`、`restricted`；许可为 `unknown`、`restricted`、`cleared`。 |
 | properties | `claims`, `supersedes` | claim 有唯一 `claim_id`、`source_id`、`supports`、`locator`；supports 只能为 `geometry`、`dating`、`name`、`existence`。supersedes 的每项必须命中传入 legacy inventory 的 `legacy_id`。 |
-| v0.2/v0.3 properties | `observed`, `derivation` | 两键均必填、值可为 null；规则见下。 |
+| v0.2–v0.4 properties | `observed`, `derivation` | 两键均必填、值可为 null；规则见下。v0.4 的 `observed` 另有 `span`、`span_basis`。 |
 
-v0.2/v0.3 geometry 支持 `Point`、`MultiPoint`、`LineString`、`MultiLineString`、`Polygon`、`MultiPolygon`；v0.1 仅支持后四种。坐标为经度在前的两项有限数，全球范围为 [-180,180] / [-90,90]，并需在区域 bbox 内。线至少两点且没有连续重复点；面环至少四点、闭合、非相邻边不得相交；Multi 类型不得有零个部件。`MultiPoint` 至少一个点且不得有完全重复的点（`E_POINT_DUP`）。
+v0.2–v0.4 geometry 支持 `Point`、`MultiPoint`、`LineString`、`MultiLineString`、`Polygon`、`MultiPolygon`；v0.1 仅支持后四种。坐标为经度在前的两项有限数，全球范围为 [-180,180] / [-90,90]，并需在区域 bbox 内。线至少两点且没有连续重复点；面环至少四点、闭合、非相邻边不得相交；Multi 类型不得有零个部件。`MultiPoint` 至少一个点且不得有完全重复的点（`E_POINT_DUP`）。
+
+## v0.4 观测区间的读法
+
+v0.4 继承 v0.3 的全部规则。`observed` 非 null 时为严格对象 `{date_from, date_to, part_of_day, as_written, span, span_basis}`，六键都必填。
+
+| `span` | 含义 | 区间长度 | `span_basis` |
+|---|---|---|---|
+| `single_day` | 观测落在一个公历日内，区间恰为 `[d, d+1)` | 恰 1 天 | 必须 null |
+| `some_day_within` | 所述状态在区间内某一天开始成立，是哪一天不知道 | ≥2 天 | 非空字符串 |
+| `throughout` | 所述状态在区间内每一天都成立 | ≥2 天 | 非空字符串 |
+| `unspecified` | 区间 ≥2 天，但来源不足以分辨上两种 | ≥2 天 | 字符串或 null |
+
+`span` 越界报 `E_ENUM`；`span_basis` 既非字符串也非 null 报 `E_TYPE`；区间长度与 `span` 不符，或 `span_basis` 违反上表（「非空」指去掉首尾空白后长度大于 0）报 `E_OBSERVED`。`span_basis` 写取值的依据（原图图例、备考或注记的哪一处，带页码或坐标）；凭不出依据就用 `unspecified`。
+
+`span` 描述日期区间怎么读，不描述位置或范围的可靠程度；它与 `evidence_mode`、`dating_uncertainty` 分开保存，不得互相推导。
+
+v0.4 的 `part_of_day` 是非空字符串而 `as_written` 不含它时，draft 报 `W_PART_OF_DAY` 告警，release 报 `E_RELEASE`：研究图层的标签会把它接在原文后面，原图并没有这样写。
+
+旧版（0.2.0、0.3.0）数据没有 `span`。读取方显示时按区间长度推：1 天当 `single_day`，2 天以上当 `unspecified`。写入 0.4.0 时照同一规则补键；要取 `some_day_within` 或 `throughout`，须由看过原图的步骤写出依据。
 
 ## v0.3 要素类型与几何
 
@@ -53,7 +73,7 @@ v0.2/v0.3 geometry 支持 `Point`、`MultiPoint`、`LineString`、`MultiLineStri
 
 `flood_front`（水边到达的位置）、`flood_extent`（浸水范围或其边界）、`flood_mainstream`（泛区内主流路线）、`breach`（决口）是四种不同的观测，不得互相推导。
 
-v0.3 继承 v0.2 的观测与派生规则；上述两类的 `observed: null` 报 `E_OBSERVED`。
+v0.3 继承 v0.2 的观测与派生规则（v0.4 在其上加区间读法，见上节）；上述两类的 `observed: null` 报 `E_OBSERVED`。
 
 ## v0.2 观测与派生
 
@@ -113,6 +133,6 @@ v0.3 继承 v0.2 的观测与派生规则；上述两类的 `observed: null` 报
 
 ## 以后再加
 
-- Name：P1-3 出现名称用例且读取方能定义字段时再加。
+- Name：P1-N（路线图子项，原编号 P1-3）出现名称用例且读取方能定义字段时再加。
 - Event / Relation：人物或事件关联被实现时再加。
 - Node / AccessRule / FlowObservation / Scenario：T1 出现样本需求时逐对象加入，而非预设空 schema。

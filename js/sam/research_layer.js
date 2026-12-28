@@ -52,7 +52,8 @@
     const starts = yearFronts.map((feature) => feature.properties.observed.date_from).filter(Boolean).sort();
     const ends = yearFronts.map((feature) => feature.properties.observed.date_to).filter(Boolean).sort();
     const visibleFronts = visible.filter((feature) => feature.properties.feature_type === 'flood_front' && feature.properties.observed);
-    const frontSummary = `本年 flood_front ${yearFronts.length} 个（日期范围 ${starts.length ? `[${starts[0]}, ${ends[ends.length - 1]}) 半开` : '无'}）${state.researchDate ? `；${state.researchDate} 可见 ${visibleFronts.length} 个` : ''}`;
+    const possibleCount = state.researchDate ? visible.filter((feature) => Core.observedStateOn(feature, state.researchDate) === 'possible').length : 0;
+    const frontSummary = `本年 flood_front ${yearFronts.length} 个（日期范围 ${starts.length ? `[${starts[0]}, ${ends[ends.length - 1]}) 半开` : '无'}）${state.researchDate ? `；${state.researchDate} 可见 ${visibleFronts.length} 个` : ''}${possibleCount ? `；四类中日期未定 ${possibleCount} 个` : ''}`;
     const counts = ['flood_front', 'flood_extent', 'flood_mainstream', 'breach'].map((type) => `${type} ${yearVisible.filter((feature) => feature.properties.feature_type === type).length} 个`).join('；');
     return `${meta.dataset_id}\nrevision ${meta.dataset_revision}; ${meta.stage}${meta.synthetic === true ? '\nSYNTHETIC / 非史料' : ''}\n年份 ${year}；可见 ${visible.length}；可绘制要素 ${drawable.length}；无几何要素 ${withoutGeometry}；压制旧条目 ${suppressed.length}；年代未知未显示 ${unknown}\n${frontSummary}\n本年 ${counts}${drawable.length === 0 ? '\n本年无研究数据' : ''}`;
   }
@@ -171,8 +172,9 @@
           const observed = feature.properties.observed;
           const derivation = feature.properties.derivation;
           const details = [feature.id, `valid [${valid.from_status === 'known' ? valid.from : valid.from_status}, ${valid.to_status === 'known' ? valid.to : valid.to_status}) half-open`];
-          if (state.dataset.meta.schema_version === '0.2.0' && observed !== null && observed !== undefined) details.push(`observed [${observed.date_from}, ${observed.date_to}) half-open; part_of_day=${observed.part_of_day}; as_written=${observed.as_written}`);
-          if (state.dataset.meta.schema_version === '0.2.0' && derivation !== null && derivation !== undefined) details.push(`derivation method=${derivation.method}; gcp_set_id=${derivation.gcp_set_id}; note=${derivation.note}`);
+          const hasObserved = state.dataset.meta.schema_version !== '0.1.0';
+          if (hasObserved && observed !== null && observed !== undefined) details.push(`observed [${observed.date_from}, ${observed.date_to}) half-open; part_of_day=${observed.part_of_day}; as_written=${observed.as_written}${Object.prototype.hasOwnProperty.call(observed, 'span') ? `; span=${observed.span}; span_basis=${observed.span_basis}` : ''}`);
+          if (hasObserved && derivation !== null && derivation !== undefined) details.push(`derivation method=${derivation.method}; gcp_set_id=${derivation.gcp_set_id}; note=${derivation.note}`);
           details.push(feature.properties.evidence_mode, feature.properties.review_state, claims);
           return details.join('\n');
         };
@@ -183,20 +185,21 @@
         };
         for (const feature of visible) {
           if (!state.enabled || !feature.geometry) continue;
+          const possible = Core.observedStateOn(feature, state.researchDate) === 'possible' ? ' sam-observed-possible' : '';
           if (feature.geometry.type === 'Point' || feature.geometry.type === 'MultiPoint') {
             for (const mark of Core.pointMarks(feature.geometry, (lon, lat) => this.projector.toScreen(lon, lat))) {
               const breach = feature.properties.feature_type === 'breach';
               const circle = document.createElementNS('http://www.w3.org/2000/svg', breach ? 'path' : 'circle');
               if (breach) circle.setAttribute('transform', `translate(${mark[0]} ${mark[1]})`);
               else { circle.setAttribute('cx', mark[0]); circle.setAttribute('cy', mark[1]); circle.setAttribute('r', '2.8'); }
-              circle.setAttribute('data-feature-id', feature.id); circle.setAttribute('class', breach ? 'sam-research-breach' : 'sam-research-point');
+              circle.setAttribute('data-feature-id', feature.id); circle.setAttribute('class', (breach ? 'sam-research-breach' : 'sam-research-point') + possible);
               circle.setAttribute('style', `--sam-front-fill:${frontColor(feature)}`);
               appendTitle(circle, feature); group.appendChild(circle);
               const labelText = ['flood_front', 'flood_extent', 'flood_mainstream', 'breach'].includes(feature.properties.feature_type) ? Core.observedLabel(feature) : '';
               if (labelText) {
                 const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
                 label.setAttribute('x', mark[0] + 4.5); label.setAttribute('y', mark[1] - 4.5);
-                label.setAttribute('class', 'sam-research-front-label'); label.textContent = labelText;
+                label.setAttribute('class', 'sam-research-front-label' + possible); label.textContent = labelText;
                 group.appendChild(label);
               }
             }
@@ -207,7 +210,7 @@
           const shape = feature.geometry.type.includes('Polygon') ? 'polygon' : 'line';
           const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           path.setAttribute('d', d); path.setAttribute('data-feature-id', feature.id);
-          path.setAttribute('class', `sam-research-${shape} sam-evidence-${feature.properties.evidence_mode} sam-type-${feature.properties.feature_type}`);
+          path.setAttribute('class', `sam-research-${shape} sam-evidence-${feature.properties.evidence_mode} sam-type-${feature.properties.feature_type}${possible}`);
           if (['flood_extent', 'flood_mainstream'].includes(feature.properties.feature_type)) path.setAttribute('style', `--sam-observed-color:${frontColor(feature)}`);
           if (shape === 'polygon') path.setAttribute('fill-rule', 'evenodd');
           appendTitle(path, feature); group.appendChild(path);
@@ -216,7 +219,7 @@
           if (labelMark) {
             const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
             label.setAttribute('x', labelMark[0] + 4.5); label.setAttribute('y', labelMark[1] - 4.5);
-            label.setAttribute('class', 'sam-research-front-label'); label.textContent = labelText;
+            label.setAttribute('class', 'sam-research-front-label' + possible); label.textContent = labelText;
             group.appendChild(label);
           }
         }
@@ -242,7 +245,7 @@
   Controller.prototype._buildTerrainRivers = wrappedBuildTerrainRivers;
 
   const style = document.createElement('style');
-  style.textContent = '.sam-research-line,.sam-research-polygon{fill:none;stroke:#9d1f31;stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:stroke}.sam-research-polygon{fill:#9d1f3133;pointer-events:all}.sam-research-point{fill:var(--sam-front-fill,#d98f9a);stroke:#9d1f31;stroke-width:.65;vector-effect:non-scaling-stroke;pointer-events:all}.sam-research-front-label{font-family:var(--serif-stack);font-size:6.2px;font-weight:600;fill:#9d1f31;pointer-events:none;paint-order:stroke fill;stroke:#fff7e6;stroke-width:1.3px;stroke-linejoin:round}.sam-research-breach{fill:none;stroke:var(--sam-front-fill,#9d1f31);stroke-width:1.2;vector-effect:non-scaling-stroke;pointer-events:stroke}.sam-evidence-reconstructed{stroke-dasharray:12 6}.sam-evidence-schematic{stroke-dasharray:2 5}.sam-evidence-hypothesis{stroke-dasharray:1 5;opacity:.55}.sam-research-line.sam-type-flood_extent{stroke:var(--sam-observed-color,#9d1f31);stroke-width:1.2;stroke-dasharray:none;opacity:1}.sam-research-line.sam-type-flood_mainstream{stroke:var(--sam-observed-color,#9d1f31);stroke-width:1.6;stroke-dasharray:5 3;opacity:1;filter:brightness(.75)}';
+  style.textContent = '.sam-research-line,.sam-research-polygon{fill:none;stroke:#9d1f31;stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:stroke}.sam-research-polygon{fill:#9d1f3133;pointer-events:all}.sam-research-point{fill:var(--sam-front-fill,#d98f9a);stroke:#9d1f31;stroke-width:.65;vector-effect:non-scaling-stroke;pointer-events:all}.sam-research-front-label{font-family:var(--serif-stack);font-size:6.2px;font-weight:600;fill:#9d1f31;pointer-events:none;paint-order:stroke fill;stroke:#fff7e6;stroke-width:1.3px;stroke-linejoin:round}.sam-research-breach{fill:none;stroke:var(--sam-front-fill,#9d1f31);stroke-width:1.2;vector-effect:non-scaling-stroke;pointer-events:stroke}.sam-evidence-reconstructed{stroke-dasharray:12 6}.sam-evidence-schematic{stroke-dasharray:2 5}.sam-evidence-hypothesis{stroke-dasharray:1 5;opacity:.55}.sam-research-line.sam-type-flood_extent{stroke:var(--sam-observed-color,#9d1f31);stroke-width:1.2;stroke-dasharray:none;opacity:1}.sam-research-line.sam-type-flood_mainstream{stroke:var(--sam-observed-color,#9d1f31);stroke-width:1.6;stroke-dasharray:5 3;opacity:1;filter:brightness(.75)}.sam-research-line.sam-observed-possible,.sam-research-polygon.sam-observed-possible,.sam-research-point.sam-observed-possible,.sam-research-breach.sam-observed-possible,.sam-research-front-label.sam-observed-possible{opacity:.45}';
   document.head.appendChild(style);
 
   let urls;

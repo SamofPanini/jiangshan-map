@@ -37,10 +37,35 @@
     return (dataset && Array.isArray(dataset.features) ? dataset.features : []).filter((feature) => isFeatureVisible(feature, year) && isObservedVisibleOn(feature, isoDate));
   }
 
-  function isObservedVisibleOn(feature, isoDate) {
+  const OBSERVED_TYPES = ['flood_front', 'flood_extent', 'flood_mainstream', 'breach'];
+  const OBSERVED_SPANS = ['single_day', 'some_day_within', 'throughout', 'unspecified'];
+
+  function shiftIsoDate(value, days) {
+    const [year, month, day] = value.split('-').map(Number);
+    const parsed = new Date(0);
+    parsed.setUTCFullYear(year, month - 1, day + days);
+    return `${String(parsed.getUTCFullYear()).padStart(4, '0')}-${String(parsed.getUTCMonth() + 1).padStart(2, '0')}-${String(parsed.getUTCDate()).padStart(2, '0')}`;
+  }
+
+  // P1-10: how a dated interval reads. Legacy (0.2/0.3) data has no span: one day is single_day, longer is unspecified.
+  function effectiveSpan(observed) {
+    if (!observed || !isIsoDate(observed.date_from) || !isIsoDate(observed.date_to) || observed.date_to <= observed.date_from) return null;
+    if (OBSERVED_SPANS.includes(observed.span)) return observed.span;
+    return shiftIsoDate(observed.date_from, 1) === observed.date_to ? 'single_day' : 'unspecified';
+  }
+
+  function observedStateOn(feature, isoDate) {
     const props = feature && feature.properties;
-    if (!isoDate || !props || !['flood_front', 'flood_extent', 'flood_mainstream', 'breach'].includes(props.feature_type) || props.observed == null) return true;
-    return Boolean(props.observed && typeof props.observed.date_from === 'string' && props.observed.date_from <= isoDate);
+    if (!isoDate || !props || !OBSERVED_TYPES.includes(props.feature_type) || props.observed == null) return 'unfiltered';
+    const observed = props.observed;
+    if (!(typeof observed.date_from === 'string' && observed.date_from <= isoDate)) return 'before';
+    const span = effectiveSpan(observed);
+    if ((span === 'some_day_within' || span === 'unspecified') && isoDate < shiftIsoDate(observed.date_to, -1)) return 'possible';
+    return 'observed';
+  }
+
+  function isObservedVisibleOn(feature, isoDate) {
+    return observedStateOn(feature, isoDate) !== 'before';
   }
 
   function observedLabel(feature) {
@@ -158,7 +183,7 @@
     return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day;
   }
 
-  const api = { parseResearchParams, parseResearchDate, isFeatureVisible, computeVisible, isObservedVisibleOn, observedLabel, isFrontVisibleOn, frontLabel, pointMarks, featureLabelAnchor, researchMarkerScale, computeSuppressed, checkLegacyDrift, researchMask, featurePathData };
+  const api = { parseResearchParams, parseResearchDate, isFeatureVisible, computeVisible, effectiveSpan, observedStateOn, isObservedVisibleOn, observedLabel, isFrontVisibleOn, frontLabel, pointMarks, featureLabelAnchor, researchMarkerScale, computeSuppressed, checkLegacyDrift, researchMask, featurePathData };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.SamResearchLayerCore = api;
 })(globalThis);

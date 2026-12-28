@@ -72,7 +72,7 @@
 
 ### 3.2 显示（`research_layer.js`）
 - `possible` 的要素（点、×、线、面）及其日期标签加类 `sam-observed-possible`，样式为降低不透明度（约 0.45），不改颜色、线宽、虚线。这样「已在范围内但日期未定」的东西看得见，又不会和确定的读成一样。
-- 横幅：现有两行保留；给了 `research_date` 时，在日期那行后加「其中日期未定 N 个」（N＝`possible` 的数目；为 0 时不加）。
+- 横幅：现有两行保留；给了 `research_date` 时，在日期那行后加「四类中日期未定 N 个」（N＝四类里 `possible` 的数目；为 0 时不加）。（2026-12-28 实现时由「其中日期未定」改：那一行前面的「可见 N 个」只数前锋，「其中」会被读成前锋里的数目。）
 - 提示框（`<title>`）：现在只在 `schema_version === '0.2.0'` 时显示 `observed` 与 `derivation`，0.3.0 数据看不到。改为 0.2.0 及以后都显示；0.4.0 再加 `span=…; span_basis=…`。
 - 样式仍由脚本注入的 `<style>` 提供，不动上游样式。
 
@@ -115,7 +115,7 @@ P1-9 §3.3 第 1 条写「前锋、决口从 v3 原样带入，测试断言去�
 7. `W_PART_OF_DAY`：0.4.0 draft 出现告警、release 报 `E_RELEASE`；0.3.0 同样内容不告警。
 8. 迁移：把 v3 复制一份，改成 0.4.0，按 §4.2 第 1、2 条补键 ⇒ 0 错误，且恰好一个 `W_PART_OF_DAY`，落在 `front-0625-0628`；再按第 3 条改 `part_of_day` ⇒ 0 告警。
 9. `observedStateOn`：对 `single_day`、`throughout`、`some_day_within`、`unspecified`、无 `span` 的 4 天区间、无 `span` 的 1 天区间，分别取 06-24、06-25、06-27、06-28、06-29 逐一断言；`observed: null` 与 `river_course` 为 `unfiltered`；不给日期为 `unfiltered`。P1-7 的 `isObservedVisibleOn` 用例结果不变。
-10. 胶水（DOM 桩）：`demo_v04` 带 `research_date=1938-06-26`：`some_day_within` 与 `unspecified` 的要素及标签带 `sam-observed-possible`，`throughout`、`single_day` 的不带；横幅有「其中日期未定 2 个」；注入的 CSS 有 `.sam-observed-possible` 规则；0.3.0 与 0.4.0 数据的提示框都含 `observed [`，0.4.0 的含 `span=`。
+10. 胶水（DOM 桩）：`demo_v04` 带 `research_date=1938-06-26`：`some_day_within` 与 `unspecified` 的要素及标签带 `sam-observed-possible`，`throughout`、`single_day` 的不带；横幅有「四类中日期未定 2 个」；注入的 CSS 有 `.sam-observed-possible` 规则；0.3.0 与 0.4.0 数据的提示框都含 `observed [`，0.4.0 的含 `span=`。
 11. 文档同步：CONTRACT.md 枚举表有 `OBSERVED_SPANS` 行且与导出一致；`SUPPORTED_SCHEMA_VERSIONS` 含 `0.4.0`；错误码表不变。
 12. 变异自检两处，贴命令与失败输出，再逐字节恢复：(a) 去掉「1 天 ⇔ `single_day`」的检查，第 5 条须失败；(b) 让 `some_day_within` 自 `date_from` 起即为 `observed`，第 9 条须失败。
 
