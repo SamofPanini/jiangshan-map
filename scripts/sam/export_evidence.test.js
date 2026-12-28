@@ -283,4 +283,60 @@ assert.equal(supHidden.features.length, 0);
 assert.deepEqual(supHidden.superseded_legacy_ids, []);
 ok('superseded_legacy_ids: listed (sorted) when the superseding feature is exported, empty when it is not visible');
 
+// 12 (acceptance R-1). The manifest ties itself to the inputs: four sha256 equal the files read, dataset identity equals meta.
+function assertTies(run, dir, args) {
+  const manifest = run.json('manifest.json');
+  const arg = (name) => args[args.indexOf(name) + 1];
+  const fileSha = (relative) => sha(fs.readFileSync(path.join(dir, relative)));
+  assert.equal(manifest.dataset.path, arg('--data'));
+  assert.equal(manifest.dataset.sha256, fileSha(arg('--data')), 'dataset sha256');
+  assert.equal(manifest.sources_file.path, arg('--sources'));
+  assert.equal(manifest.sources_file.sha256, fileSha(arg('--sources')), 'sources sha256');
+  assert.equal(manifest.legacy_inventory.path, arg('--legacy-inventory'));
+  assert.equal(manifest.legacy_inventory.sha256, fileSha(arg('--legacy-inventory')), 'legacy inventory sha256');
+  assert.equal(manifest.provenance.path, arg('--provenance'));
+  assert.equal(manifest.provenance.sha256, fileSha(arg('--provenance')), 'provenance sha256');
+  const meta = readJson(path.join(dir, arg('--data'))).meta;
+  for (const key of ['dataset_id', 'dataset_revision', 'schema_version', 'stage', 'synthetic']) assert.deepEqual(manifest.dataset[key], meta[key], `dataset.${key}`);
+}
+assertTies(state0614, repo, REAL);
+const demoArgs = synArgs(demo, 'docs/syn/demo_v04_provenance.json');
+assertTies(exported(exportIn(repo, [...demoArgs, '--year', '1938'])), repo, demoArgs);
+const releaseArgs = synArgs(allClear, 'docs/syn/release_provenance.json');
+assertTies(exported(exportIn(repo, [...releaseArgs, '--year', '1938'])), repo, releaseArgs);
+ok('manifest sha256 of dataset, sources, legacy inventory and provenance equal the files; dataset id, revision, schema version, stage, synthetic equal meta (real, demo, release)');
+
+// 13 (acceptance R-1). Each redistribution reason is written: an uncleared cited source, an uncleared feature licence.
+const allLayers = { catalog: 'cleared', page_image: 'cleared', derived_geometry: 'cleared', gcp_coordinates: 'CC0' };
+const sourceOpen = writeDataset(repo, 'data/syn/source_open.geojson', (data, sources) => {
+  releaseMutate(data, sources); data.meta.stage = 'draft'; data.meta.dataset_id = 'syn-source-open'; sources[0].license_status = 'unknown';
+});
+writeProvenance(repo, sourceOpen.dataRel, 'docs/syn/source_open_provenance.json', allLayers);
+const featureOpen = writeDataset(repo, 'data/syn/feature_open.geojson', (data, sources) => {
+  releaseMutate(data, sources); data.meta.stage = 'draft'; data.meta.dataset_id = 'syn-feature-open'; data.features[2].properties.license_status = 'restricted';
+});
+writeProvenance(repo, featureOpen.dataRel, 'docs/syn/feature_open_provenance.json', allLayers);
+commitAll(repo, 'redistribution reason fixtures');
+const sourceReasons = exported(exportIn(repo, [...synArgs(sourceOpen, 'docs/syn/source_open_provenance.json'), '--year', '1938'])).json('manifest.json');
+assert.equal(sourceReasons.redistribution, 'not_cleared');
+assert.ok(sourceReasons.redistribution_reasons.includes('cited source not cleared or synthetic: source-synthetic-demo'), sourceReasons.redistribution_reasons.join(' | '));
+const featureReasons = exported(exportIn(repo, [...synArgs(featureOpen, 'docs/syn/feature_open_provenance.json'), '--year', '1938'])).json('manifest.json');
+assert.equal(featureReasons.redistribution, 'not_cleared');
+assert.ok(featureReasons.redistribution_reasons.includes('license_status is not cleared for 1 exported feature(s): demo-v04-3'), featureReasons.redistribution_reasons.join(' | '));
+ok('redistribution_reasons names an uncleared cited source and an uncleared feature licence');
+
+// 14. The provenance manifest must resolve to this repository's root, not a sub-directory that happens to end the path.
+const rooted = writeDataset(repo, 'data/syn/rooted.geojson');
+writeProvenance(repo, rooted.dataRel, 'docs/syn/rooted_provenance.json');
+const shortProv = readJson(path.join(repo, 'docs/syn/rooted_provenance.json'));
+shortProv.dataset.path = 'syn/rooted.geojson';
+for (const source of Object.values(shortProv.sources)) {
+  source.record = { path: null, sha256: null, status: 'not_in_repo', location: 'synthetic elsewhere', reason: 'synthetic: no repository link' };
+  for (const fact of [source.archive, source.archive_ref, source.document_date, source.url, ...Object.values(source.license)]) fact.evidence = [{ url: 'https://example.org/evidence', accessed: '2026-12-28' }];
+}
+fs.writeFileSync(path.join(repo, 'docs/syn/rooted_provenance.json'), `${JSON.stringify(shortProv, null, 1)}\n`);
+commitAll(repo, 'provenance with a shortened dataset path');
+refused(exportIn(repo, [...synArgs(rooted, 'docs/syn/rooted_provenance.json'), '--year', '1938']), /resolves the repository root to .*\/data, not /);
+ok('a provenance manifest whose dataset.path resolves to a sub-directory root is refused');
+
 process.stdout.write(`export_evidence.test.js: ${passed} cases passed\n`);

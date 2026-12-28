@@ -172,4 +172,77 @@ manifest.code = {"git_head":"de094a0…","dirty":true,"dirty_files":[" M js/sam/
 - 浏览器端导出（P1-S）调用同一 `assemble` 逻辑时，`git_head` 拿不到，建议届时写资源 sha256 并在清单里标明「非 git 版本」，不要填空值冒充。
 - v4（P1-9b）数据出来后，示例导出要重做一份；导出器不用改。
 
+## 6. 返工 R-1（验收 B，2026-12-28；验收记录在分支 `claude/project-thread-xmveex` `d7fdc30` 的 `docs/sam/audit/P1-12_acceptance.md`）
+
+只补测试，导出器与示例未改（`scripts/sam/export_evidence.js` 与 `docs/sam/audit/P1-12_sample/` 与 `de094a0`／`7717ea2` 逐字节相同）。`export_evidence.test.js` 增至 14 项：
+
+- 第 12 项：清单里数据、来源、旧条目清单、出处清单四个路径与 sha256 等于实际文件；`dataset_id`、`dataset_revision`、`schema_version`、`stage`、`synthetic` 等于数据 `meta`。真实数据、demo_v04、合成 release 三份各核一次。
+- 第 13 项：两份合成 draft 数据，一份被引来源 `license_status` 为 unknown，一份某要素为 restricted，分别检查 `redistribution_reasons` 里写出了对应那一条原因。
+- 第 14 项（另加）：出处清单的 `dataset.path` 只写到 `syn/rooted.geojson`、其余链接都不指向仓库文件时，校验器把根目录算成 `…/data`，导出器拒绝。原来的测试抓不到这条（验收方 A15）。
+
+```
+$ node scripts/sam/export_evidence.test.js
+…（1–11 同前）
+ok 12 manifest sha256 of dataset, sources, legacy inventory and provenance equal the files; dataset id, revision, schema version, stage, synthetic equal meta (real, demo, release)
+ok 13 redistribution_reasons names an uncleared cited source and an uncleared feature licence
+ok 14 a provenance manifest whose dataset.path resolves to a sub-directory root is refused
+export_evidence.test.js: 14 cases passed
+```
+
+验收方变异脚本（取自 `d7fdc30`，`node docs/sam/audit/P1-12_acceptance_mutants.js <仓库根>`）：
+
+```
+CAUGHT A1 notice dropped (after ok 7)
+CAUGHT A2 notice text changed (after ok 7)
+CAUGHT A3 manifest provenance sha256 wrong (after ok 11)
+CAUGHT A4 manifest dataset sha256 wrong (after ok 11)
+CAUGHT A5 provenance.json re-serialized not byte copy (after ok 8)
+CAUGHT A6 conflict candidates dropped (after ok 9)
+CAUGHT A7 unverified list emptied (after ok 9)
+CAUGHT A8 draft stage ignored for redistribution (after ok 7)
+CAUGHT A9 cited source licence ignored (after ok 12)
+CAUGHT A10 feature license_status ignored (after ok 12)
+CAUGHT A11 validation warnings dropped (after ok 9)
+CAUGHT A12 spatial_error dropped from manifest features (after ok 2)
+CAUGHT A13 dating_uncertainty dropped (after ok 2)
+CAUGHT A14 --interpretation filter not applied (after ok 6)
+CAUGHT A15 provenance path not tied to repo root (after ok 13)
+CAUGHT A16 code sha of exporter not recorded (after ok 9)
+CAUGHT A17 dataset revision missing (after ok 11)
+CAUGHT A18 legacy inventory sha missing (after ok 11)
+SURVIVED A19 claim source unknown not refused
+CAUGHT A20 input outside repo allowed (after ok 4)
+19/20; restored=true
+```
+
+A19（被引来源不在来源文件里时不拒绝）存活，属于到不了的分支：`validateDataset` 对未知 `source_id` 先报 `E_SOURCE_REF`（`research_contract.js` 第 202 行），导出器在那一步就停，走不到这条防御判断。保留这条判断，不为它造测试。
+
+执行方变异脚本已并入 A3、A4、A9、A10、A17、A18（M15–M20），另加 M21（=A15）：
+
+```
+CAUGHT M1 own date filter instead of computeVisible (task §7-10) (exit 1; last passing case ok 0; node:assert:150)
+CAUGHT M2 display_state not from observedStateOn (exit 1; last passing case ok 1; node:assert:150)
+CAUGHT M3 dirty tree not refused (exit 1; last passing case ok 5; node:assert:150)
+CAUGHT M4 untracked inputs not counted as dirty (exit 1; last passing case ok 5; node:assert:150)
+CAUGHT M5 several interpretations not refused (exit 1; last passing case ok 6; node:assert:150)
+CAUGHT M6 any present licence layer counts as cleared (exit 1; last passing case ok 7; node:assert:150)
+CAUGHT M7 provenance errors ignored (exit 1; last passing case ok 4; node:assert:150)
+CAUGHT M8 dataset validation errors ignored (exit 1; last passing case ok 4; node:assert:150)
+CAUGHT M9 existing --out not refused (exit 1; last passing case ok 4; node:assert:883)
+CAUGHT M10 sources.json not limited to cited sources (exit 1; last passing case ok 3; node:assert:150)
+CAUGHT M11 export time written into the manifest (exit 1; last passing case ok 8; node:internal/assert/utils:77)
+CAUGHT M12 unverified provenance shown as present (exit 1; last passing case ok 9; node:assert:150)
+CAUGHT M13 --allow-dirty export not marked dirty (exit 1; last passing case ok 5; node:assert:150)
+CAUGHT M14 suppressed legacy ids not from computeSuppressed (exit 1; last passing case ok 10; node:assert:150)
+CAUGHT M15 (A3) manifest provenance sha256 wrong (exit 1; last passing case ok 11; node:assert:150)
+CAUGHT M16 (A4) manifest dataset sha256 wrong (exit 1; last passing case ok 11; node:assert:150)
+CAUGHT M17 (A9) cited source licence ignored (exit 1; last passing case ok 12; node:internal/assert/utils:77)
+CAUGHT M18 (A10) feature license_status ignored (exit 1; last passing case ok 12; node:internal/assert/utils:77)
+CAUGHT M19 (A17) dataset revision missing (exit 1; last passing case ok 11; node:assert:150)
+CAUGHT M20 (A18) legacy inventory sha256 missing (exit 1; last passing case ok 11; node:assert:150)
+CAUGHT M21 provenance root not tied to the repository (exit 1; last passing case ok 13; node:assert:150)
+P1-12 mutants: 21/21 caught; exporter restored byte for byte
+(exit 0)
+```
+
 P1-12 DONE

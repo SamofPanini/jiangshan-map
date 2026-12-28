@@ -27,6 +27,14 @@ const MUTANTS = [
   ['M12 unverified provenance shown as present', 'const out = { status: fact.status,', "const out = { status: 'present',"],
   ['M13 --allow-dirty export not marked dirty', 'dirty: gitInfo.dirtyFiles.length > 0,', 'dirty: false,'],
   ['M14 suppressed legacy ids not from computeSuppressed', 'superseded_legacy_ids: core.computeSuppressed(visible, true),', 'superseded_legacy_ids: [],'],
+  // Acceptance R-1: the acceptor's A3, A4, A9, A10, A17, A18 (docs/sam/audit/P1-12_acceptance_mutants.js), merged here.
+  ['M15 (A3) manifest provenance sha256 wrong', 'sha256: inputs.provenance.sha256,\n      check:', "sha256: 'x' + inputs.provenance.sha256.slice(1),\n      check:"],
+  ['M16 (A4) manifest dataset sha256 wrong', 'sha256: inputs.data.sha256,', 'sha256: inputs.sources.sha256,'],
+  ['M17 (A9) cited source licence ignored', 'if (unclearedSources.length) reasons.push', 'if (false) reasons.push'],
+  ['M18 (A10) feature license_status ignored', 'if (unclearedFeatures.length) reasons.push', 'if (false) reasons.push'],
+  ['M19 (A17) dataset revision missing', 'dataset_revision: meta.dataset_revision,', ''],
+  ['M20 (A18) legacy inventory sha256 missing', 'legacy_inventory: { path: inputs.legacy.rel, sha256: inputs.legacy.sha256 },', 'legacy_inventory: { path: inputs.legacy.rel },'],
+  ['M21 provenance root not tied to the repository', 'if (provenanceResult.root !== root) throw', 'if (false) throw'],
 ];
 
 const original = fs.readFileSync(target);
