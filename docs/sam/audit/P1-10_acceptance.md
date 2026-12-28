@@ -71,3 +71,11 @@ R-5（执行）ROADMAP §6 第 3 条的标题仍是「契约 v0.3 待议」，Sa
 第二个看真实数据 `http://localhost:8765/?research=data/sam/huanghe1938/huanghe1938_bmap_v3.geojson&research_sources=data/sam/huanghe1938/fronts_sources.json&research_date=1938-06-26`。预期「25～28日」前锋两点变淡，标签仍显示「25～28日 06.28」（v3 旧错，v4 改），鼠标悬停时提示框里能看到 `observed [1938-06-25, 1938-06-29) half-open`。关掉研究图层或去掉 `research_date`，应与改动前相同。
 
 这两项看过无误，P1-10 即可合入 main；合入前请一并处理 §5 的文字返工，或明确让它们随下一棒处理。
+
+## 7. 返工复核（8729ea5）与合入
+
+Sam 2026-12-28 定为「五处都修再合入」，并同意改 RELIGION_LAYER_PLAN。执行方在 `8729ea5` 提交返工。`git diff 9d58bbb..8729ea5` 只涉及 6 个 `.md` 文件，没有任何代码或数据改动。五处都已到位：RELIGION_LAYER_PLAN 第 35 行改为「P1-N（地名候选，路线图原编号 P1-3）」；P1-9 草稿 §3.3 第 4 条去掉「18.30」，§5 两条过时待办划掉并注明已改；CONTRACT 第 39 行改为「v0.3 起」，第 82 行改为「v0.2–v0.4」；报告 §2.6 改为 145 个浮点值、最大差 1.4e-14 度，并写明跨机器逐字节断言必然失败；ROADMAP §6 第 3 条标题改为「已裁」。执行方另把 ROADMAP、RELIGION_LAYER_PLAN 补进任务单白名单，把 §7 的「0 告警」改成如实写法，并修了报告里一处指向不存在小节的引用；这三处都是文字，与验收意见一致。
+
+在 `8729ea5` 上重跑：JS 四套 exit 0；Python 四套里三套 exit 0，`build_huanghe1938_bmap_v3_test.py` 仍是那条既有的浮点失败；`node scripts/validate_atlas.js` passed，exit 0；独立探针 27/27；14 处变异全部被抓，恢复后 sha 前缀与 §3 相同。复核通过，评分仍为 A。
+
+合入方式：按仓库惯例（main 上已有 `--no-ff` 合入执行分支的先例，验收件放 `docs/sam/audit/` 并随交付进 main），先把执行分支 `8729ea5` 用 `--no-ff` 合入 main，再把本验收分支用 `--no-ff` 合入，两次合入互不冲突（本分支只新增 `docs/sam/audit/P1-10_acceptance*`）。浏览器终验仍由 Sam 按 §6 做，不阻断合入；若终验发现问题，另开返工单。ROADMAP 第 6 项与 §6 第 3 条里的「待验收」「待合入」字样留给下一棒更新，本次合入不改执行方文件。
