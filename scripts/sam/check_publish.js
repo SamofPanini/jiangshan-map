@@ -73,8 +73,27 @@ function indexStatuses(tree) {
   return out;
 }
 
+// Reasons are compared after trimming and collapsing whitespace, so a trailing space does not count as a new reason.
+const normalizeReason = (reason) => (typeof reason === 'string' ? reason.replace(/\s+/g, ' ').trim() : reason);
+
+// Is an evidence item that was not on the fact at the baseline really from after the baseline?
+//   path: only if the file did not exist at the baseline, or its anchor text is not in the baseline version of the file;
+//   url: only if accessed on or after the baseline commit date;
+//   command: never on its own (its output can be written at will); it needs a qualifying path or url beside it.
+// readBaseFile(path) returns the file's bytes at the baseline, or null when the path did not exist there.
+function evidenceIsNew(item, baselineDate, readBaseFile) {
+  if (!isObject(item)) return false;
+  if (Object.prototype.hasOwnProperty.call(item, 'path')) {
+    if (typeof item.path !== 'string' || typeof item.anchor !== 'string' || item.anchor === '') return false;
+    const before = readBaseFile(item.path);
+    return before === null || !before.toString('utf8').includes(item.anchor);
+  }
+  if (Object.prototype.hasOwnProperty.call(item, 'url')) return typeof item.accessed === 'string' && item.accessed >= baselineDate;
+  return false;
+}
+
 // Compare the provenance manifest at the export's commit with the accepted baseline. Returns errors and notes.
-function compareProvenance(base, current, baselineDate) {
+function compareProvenance(base, current, baselineDate, readBaseFile = () => null) {
   const errors = [];
   const notes = [];
   const err = (code, pointer, message) => errors.push({ code, pointer, message });
@@ -88,15 +107,15 @@ function compareProvenance(base, current, baselineDate) {
     const isLink = Object.prototype.hasOwnProperty.call(c, 'sha256') && Object.prototype.hasOwnProperty.call(c, 'path');
     if (b.status !== c.status) {
       notes.push(`CHANGED ${pointer} ${b.status} -> ${c.status}`);
-      const reasonKept = typeof b.reason === 'string' && b.reason.trim() !== '' && c.reason === b.reason;
+      const reasonKept = typeof b.reason === 'string' && normalizeReason(b.reason) !== '' && normalizeReason(c.reason) === normalizeReason(b.reason);
       if (reasonKept) err('E_FLIP_REASON', pointer, `status changed ${b.status} -> ${c.status} but the ${b.status} reason was kept unchanged: ${JSON.stringify(b.reason).slice(0, 120)}`);
       if (c.status === 'present' && b.status !== 'present') {
         if (isFact) {
-          const added = (Array.isArray(c.evidence) ? c.evidence : []).filter((item) => !(Array.isArray(b.evidence) ? b.evidence : []).some((old) => same(old, item)));
-          const qualifies = (item) => isObject(item) && (Object.prototype.hasOwnProperty.call(item, 'path') || Object.prototype.hasOwnProperty.call(item, 'command')
-            || (Object.prototype.hasOwnProperty.call(item, 'url') && typeof item.accessed === 'string' && item.accessed >= baselineDate));
-          if (added.length === 0) err('E_FLIP_EVIDENCE', pointer, `status changed ${b.status} -> present with no evidence that was not already recorded at the baseline`);
-          else if (!added.some(qualifies)) err('E_FLIP_EVIDENCE', pointer, `status changed ${b.status} -> present but every new evidence url was accessed before the baseline (${baselineDate})`);
+          // Evidence already on the fact or on any of its conflict candidates at the baseline is old evidence.
+          const oldEvidence = [...(Array.isArray(b.evidence) ? b.evidence : []), ...(Array.isArray(b.candidates) ? b.candidates.flatMap((candidate) => (isObject(candidate) && Array.isArray(candidate.evidence) ? candidate.evidence : [])) : [])];
+          const added = (Array.isArray(c.evidence) ? c.evidence : []).filter((item) => !oldEvidence.some((old) => same(old, item)));
+          if (added.length === 0) err('E_FLIP_EVIDENCE', pointer, `status changed ${b.status} -> present with no evidence that was not already recorded at the baseline (on the fact or its candidates)`);
+          else if (!added.some((item) => evidenceIsNew(item, baselineDate, readBaseFile))) err('E_FLIP_EVIDENCE', pointer, `status changed ${b.status} -> present but no added evidence is from after the baseline (${baselineDate}): a path must be a new file or a new anchor text, a url must be accessed on or after the baseline, a command does not count on its own`);
           if (b.status === 'conflict') {
             const candidates = Array.isArray(b.candidates) ? b.candidates.map((candidate) => (isObject(candidate) ? candidate.value : undefined)) : [];
             if (!candidates.some((value) => same(value, c.value))) err('E_FLIP_CONFLICT', pointer, `conflict resolved to ${JSON.stringify(c.value)}, which is not one of the recorded candidates ${JSON.stringify(candidates)}`);
@@ -209,7 +228,11 @@ function run(argv) {
         let base = null;
         try { base = JSON.parse(baseBuffer.stdout.toString('utf8')); } catch (error) { err('E_BASELINE', '/provenance/path', `cannot parse the baseline manifest: ${error.message}`); }
         if (base !== null) {
-          const compared = compareProvenance(base, current, baselineDate);
+          const readBaseFile = (relative) => {
+            const shown = gitRaw(root, ['show', `${baseline}:${relative}`]);
+            return shown.status === 0 ? shown.stdout : null;
+          };
+          const compared = compareProvenance(base, current, baselineDate, readBaseFile);
           errors.push(...compared.errors);
           lines.push(`check_publish: provenance changes since baseline ${compared.notes.length}`);
           for (const note of compared.notes) lines.push(`NOTE ${note}`);
@@ -242,4 +265,4 @@ if (require.main === module) {
   process.exitCode = result.code;
 }
 
-module.exports = { run, parseArgs, compareProvenance, indexStatuses };
+module.exports = { run, parseArgs, compareProvenance, indexStatuses, evidenceIsNew, normalizeReason };

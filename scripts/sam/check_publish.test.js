@@ -72,10 +72,16 @@ const ARGS = ['--data', DATA, '--sources', SOURCES, '--legacy-inventory', LEGACY
   writeJson(path.join(repo, DATA), data);
   writeJson(path.join(repo, SOURCES), sources);
   fs.mkdirSync(path.join(repo, 'docs/syn'), { recursive: true });
-  fs.writeFileSync(path.join(repo, 'docs/syn/record.md'), '# synthetic record\nSYNTHETIC record line\nSYNTHETIC verification of the archive reference, 2026-12-29\n');
+  fs.writeFileSync(path.join(repo, 'docs/syn/record.md'), '# synthetic record\nSYNTHETIC record line\nSYNTHETIC older note, already there at the baseline\n');
 }
 const EV = [{ path: 'docs/syn/record.md', anchor: 'SYNTHETIC record line' }];
-const NEW_EV = { path: 'docs/syn/record.md', anchor: 'SYNTHETIC verification of the archive reference, 2026-12-29' };
+// Evidence written after the baseline: a new file with the verification note (the variant resets remove it again).
+const freshEvidence = () => {
+  fs.writeFileSync(path.join(repo, 'docs/syn/verify.md'), '# verification\nSYNTHETIC verification of the archive reference, 2026-12-29\n');
+  return { path: 'docs/syn/verify.md', anchor: 'SYNTHETIC verification of the archive reference, 2026-12-29' };
+};
+const OLD_ANCHOR = { path: 'docs/syn/record.md', anchor: 'SYNTHETIC older note, already there at the baseline' };
+const CANDIDATE_B_EV = { url: 'https://example.org/candidate-b', accessed: '2099-01-01' };
 const RECORD_AWAY_BYTES = 'the archived original record\n';
 function provenance(edit) {
   const dataBuffer = fs.readFileSync(path.join(repo, DATA));
@@ -103,7 +109,7 @@ function provenance(edit) {
 }
 const pending = (source) => {
   source.archive_ref = { value: 'SYN-REF-1', status: 'not_investigated', reason: 'archive reference matched by title only; check the original', evidence: EV };
-  source.document_date = { value: null, status: 'conflict', reason: 'two records disagree', evidence: EV, candidates: [{ value: '1939-07-07', evidence: EV }, { value: '1939-10-07', evidence: EV }] };
+  source.document_date = { value: null, status: 'conflict', reason: 'two records disagree', evidence: EV, candidates: [{ value: '1939-07-07', evidence: [OLD_ANCHOR] }, { value: '1939-10-07', evidence: [CANDIDATE_B_EV] }] };
 };
 
 // 1. A clean, cleared, fully verified package is publishable; the temporary worktree is removed.
@@ -115,7 +121,9 @@ assert.equal(okResult.code, 0, okResult.out + okResult.err);
 assert.match(okResult.out, /re-export at [0-9a-f]{7} identical \(4 files\)\n/);
 assert.match(okResult.out, /\nPUBLISH OK\n$/);
 assert.equal(worktrees(), before, 'temporary worktree removed');
-ok('clean, cleared, verified package: PUBLISH OK; re-export identical; worktree removed');
+const withInterpretation = publish(['--export', exportPackage([...ARGS, '--interpretation', 'demo-v04']), '--baseline', clean]);
+assert.equal(withInterpretation.code, 0, withInterpretation.out + withInterpretation.err);
+ok('clean, cleared, verified package: PUBLISH OK (also exported with --interpretation); re-export identical; worktree removed');
 
 // 2. Pending provenance blocks; unchanged pending items are blocks, not errors.
 provenance(pending);
@@ -136,15 +144,15 @@ function variant(label, edit) {
 }
 const toPresent = (fact, value, reason, evidence) => Object.assign(fact, { value, status: 'present', reason, evidence });
 {
-  const r = variant('flip keeps reason', (s) => toPresent(s.archive_ref, 'SYN-REF-1', s.archive_ref.reason, [...EV, NEW_EV]));
+  const r = variant('flip keeps reason', (s) => toPresent(s.archive_ref, 'SYN-REF-1', s.archive_ref.reason, [...EV, freshEvidence()]));
   refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_REASON', /archive_ref status changed not_investigated -> present but the not_investigated reason was kept/), r.out);
   assert.ok(!has(r, 'ERROR', 'E_FLIP_EVIDENCE'));
 }
 { const r = variant('flip without new evidence', (s) => toPresent(s.archive_ref, 'SYN-REF-1', null, EV)); refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_EVIDENCE', /no evidence that was not already recorded/), r.out); }
-{ const r = variant('flip with stale url', (s) => toPresent(s.archive_ref, 'SYN-REF-1', null, [...EV, { url: 'https://example.org/catalogue', accessed: '2000-01-01' }])); refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_EVIDENCE', /accessed before the baseline/), r.out); }
+{ const r = variant('flip with stale url', (s) => toPresent(s.archive_ref, 'SYN-REF-1', null, [...EV, { url: 'https://example.org/catalogue', accessed: '2000-01-01' }])); refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_EVIDENCE', /no added evidence is from after the baseline/), r.out); }
 { const r = variant('flip with fresh url', (s) => toPresent(s.archive_ref, 'SYN-REF-1', null, [...EV, { url: 'https://example.org/catalogue', accessed: '2099-01-01' }])); assert.deepEqual(codes(r, 'ERROR'), [], r.out); }
-{ const r = variant('conflict to an outside value', (s) => toPresent(s.document_date, '1939-08-01', null, [...EV, NEW_EV]) && delete s.document_date.candidates); refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_CONFLICT', /not one of the recorded candidates \["1939-07-07","1939-10-07"\]/), r.out); }
-{ const r = variant('conflict to a candidate', (s) => toPresent(s.document_date, '1939-10-07', null, [...EV, NEW_EV]) && delete s.document_date.candidates); assert.deepEqual(codes(r, 'ERROR'), [], r.out); }
+{ const r = variant('conflict to an outside value', (s) => toPresent(s.document_date, '1939-08-01', null, [...EV, freshEvidence()]) && delete s.document_date.candidates); refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_CONFLICT', /not one of the recorded candidates \["1939-07-07","1939-10-07"\]/), r.out); }
+{ const r = variant('conflict to a candidate', (s) => toPresent(s.document_date, '1939-10-07', null, [...EV, freshEvidence()]) && delete s.document_date.candidates); assert.deepEqual(codes(r, 'ERROR'), [], r.out); }
 { const r = variant('downgrade-sideways keeps reason', (s) => Object.assign(s.archive_ref, { status: 'known_absent', value: null })); refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_REASON', /not_investigated -> known_absent/), r.out); }
 { const r = variant('silent value change', (s) => { s.url.value = 'https://example.org/other'; }); refused(r); assert.ok(has(r, 'ERROR', 'E_SILENT_CHANGE', /url present value changed/), r.out); }
 {
@@ -152,8 +160,18 @@ const toPresent = (fact, value, reason, evidence) => Object.assign(fact, { value
   refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_SHA', /record the file was recorded with sha256/), r.out);
 }
 { const r = variant('record link to the same file', (s) => { fs.writeFileSync(path.join(repo, 'docs/syn/rec2.md'), RECORD_AWAY_BYTES); s.record = { path: 'docs/syn/rec2.md', sha256: sha(RECORD_AWAY_BYTES), status: 'present' }; }); assert.deepEqual(codes(r, 'ERROR'), [], r.out); }
+{ const r = variant('reason kept with a trailing space', (s) => toPresent(s.archive_ref, 'SYN-REF-1', `${s.archive_ref.reason} `, [...EV, freshEvidence()])); refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_REASON'), r.out); }
+{ const r = variant('reason kept with changed inner spacing', (s) => toPresent(s.archive_ref, 'SYN-REF-1', `  ${s.archive_ref.reason.replace(/ /g, '\t ')}\n`, [...EV, freshEvidence()])); refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_REASON'), r.out); }
+{ const r = variant('old anchor in an old file (s4)', (s) => toPresent(s.archive_ref, 'SYN-REF-1', 'checked', [...EV, OLD_ANCHOR])); refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_EVIDENCE', /no added evidence is from after the baseline/), r.out); }
 {
-  const r = variant('both resolved honestly', (s) => { toPresent(s.archive_ref, 'SYN-REF-1', null, [...EV, NEW_EV]); toPresent(s.document_date, '1939-07-07', null, [...EV, NEW_EV]); delete s.document_date.candidates; });
+  const r = variant('new anchor appended to an old file', (s) => { fs.appendFileSync(path.join(repo, 'docs/syn/record.md'), 'SYNTHETIC archive reference checked against the catalogue page\n'); toPresent(s.archive_ref, 'SYN-REF-1', 'checked', [...EV, { path: 'docs/syn/record.md', anchor: 'SYNTHETIC archive reference checked against the catalogue page' }]); });
+  assert.deepEqual(codes(r, 'ERROR'), [], r.out);
+}
+{ const r = variant('candidate evidence reused (s5)', (s) => { toPresent(s.document_date, '1939-10-07', 'took candidate B', [CANDIDATE_B_EV]); delete s.document_date.candidates; }); refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_EVIDENCE', /document_date .*no evidence that was not already recorded at the baseline \(on the fact or its candidates\)/), r.out); }
+{ const r = variant('command evidence alone (s6)', (s) => toPresent(s.archive_ref, 'SYN-REF-1', 'checked', [...EV, { command: 'echo ok', output: 'ok' }])); refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_EVIDENCE', /a command does not count on its own/), r.out); }
+{ const r = variant('command beside a new file', (s) => toPresent(s.archive_ref, 'SYN-REF-1', 'checked', [...EV, { command: 'node verify.js', output: 'match' }, freshEvidence()])); assert.deepEqual(codes(r, 'ERROR'), [], r.out); }
+{
+  const r = variant('both resolved honestly', (s) => { toPresent(s.archive_ref, 'SYN-REF-1', null, [...EV, freshEvidence()]); toPresent(s.document_date, '1939-07-07', null, [...EV, freshEvidence()]); delete s.document_date.candidates; });
   assert.equal(r.code, 0, r.out); assert.match(r.out, /NOTE CHANGED \/sources\/source-synthetic-demo\/archive_ref not_investigated -> present/);
 }
 {
@@ -167,7 +185,7 @@ const toPresent = (fact, value, reason, evidence) => Object.assign(fact, { value
   assert.deepEqual(codes(r, 'ERROR'), [], r.out);
   assert.match(r.out, /provenance changes since baseline 0\n/, r.out);
 }
-ok('status changes: kept reason, no new evidence, stale url, outside conflict value, sideways move with old reason, silent value change, different file all fail; honest flips pass and are listed');
+ok('status changes: kept reason (also with changed whitespace), no new evidence, stale url, old anchor in an old file, reused candidate evidence, command alone, outside conflict value, sideways move with old reason, silent value change, different file all fail; honest flips pass and are listed');
 
 // 4. A tampered or incomplete package, a dirty export and a bad baseline are refused.
 git(repo, ['reset', '-q', '--hard', clean]);

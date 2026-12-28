@@ -29,6 +29,11 @@ const MUTANTS = [
   ['C14 package file set not checked', PUB, 'if (!same(names, PACKAGE_FILES)) {', 'if (false) {'],
   ['C15 current checker errors not reported', PUB, 'for (const item of checked.errors) err(', 'for (const item of []) err('],
   ['C16 gaps keyed by position, not by ring', PUB, "typeof item.ring === 'string' ? `ring:${item.ring}` : ", ''],
+  // Acceptance R-1 / R-2 (P1-13 acceptance §6).
+  ['C20 candidate evidence not treated as old', PUB, "...(Array.isArray(b.candidates) ? b.candidates.flatMap(", '...([] && b.candidates.flatMap('],
+  ['C21 path evidence counts without the baseline anchor check', PUB, "return before === null || !before.toString('utf8').includes(item.anchor);", 'return true;'],
+  ['C22 command evidence counts on its own', PUB, "  if (Object.prototype.hasOwnProperty.call(item, 'url')) return typeof item.accessed === 'string' && item.accessed >= baselineDate;\n  return false;", "  if (Object.prototype.hasOwnProperty.call(item, 'url')) return typeof item.accessed === 'string' && item.accessed >= baselineDate;\n  return true;"],
+  ['C23 reasons compared without normalising whitespace', PUB, "const normalizeReason = (reason) => (typeof reason === 'string' ? reason.replace(/\\s+/g, ' ').trim() : reason);", 'const normalizeReason = (reason) => reason;'],
   ['C17 lastrevid type not checked', PROV, 'if (!(Number.isInteger(v.lastrevid) && v.lastrevid > 0)) err(', 'if (false) err('],
   ['C18 three-mismatch stop not applied', PROV, 'if (mismatches.length >= GCP_MISMATCH_STOP) err(', 'if (false) err('],
   ['C19 stop already at two mismatches', PROV, 'const GCP_MISMATCH_STOP = 3;', 'const GCP_MISMATCH_STOP = 2;'],
