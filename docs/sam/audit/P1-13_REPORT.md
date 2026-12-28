@@ -2,7 +2,7 @@
 
 - 任务单：[`docs/sam/tasks/P1-13_prepublish_check_TASK.md`](../tasks/P1-13_prepublish_check_TASK.md)
 - 执行：频道执行线程，2026-12-28（Sam「做发布前检查」）；基线 main `1828136`（P1-12 已合入）；分支 `claude/project-thread-cui0g0`（P1-12 合入后按同名从 main 重开）
-- 提交：`6e66098`（检查器、出处校验两条、测试、变异脚本）→ `2140952`（本报告、任务单、ROADMAP 与一处测试修正）→ `2b65cd6`（返工 R-1、R-2，见 §6）→ 本节记录
+- 提交：`6e66098`（检查器、出处校验两条、测试、变异脚本）→ `2140952`（本报告、任务单、ROADMAP 与一处测试修正）→ `2b65cd6`（返工 R-1、R-2，见 §6）→ `ed554a8`（返工 R-3，见 §7）→ `1fcabe5`（R-3 测试修正）→ 本节记录
 - 状态：待验收；未合入 main
 
 ## 1. 交付物清单
@@ -111,6 +111,8 @@ P1-13 mutants: 19/19 caught; files restored byte for byte
 
 ## 4. 待 Sam 定（都已按建议先做）
 
+**Sam 2026-12-28「都照建议」：下表三项全部按建议定案**，已记入任务单抬头，现行实现无需改动。验收方关于 D-V2 的补充（基线靠人写明容易选错，例如误填成导出提交本身就看不见任何改动）记为下一单：在仓库里记一份已验收出处清单的哈希，检查改为自动读取基线。
+
 | # | 事项 | 建议（已照做） |
 |---|---|---|
 | D-V1 | 「已核」要不要附结构化的核实记录（核实人、日期、方法、所据原件页） | 现在先用「换理由＋新证据＋网址日期不早于基线」；出处清单下次升格式（0.2，与 D-E3 的许可机读字段一起）时加 `verified: {by, on, method, evidence}`，届时检查改成必须有这一块 |
@@ -210,5 +212,89 @@ SURVIVED B12 redistribution reasons empty -> no block
 非阻塞项：N-2 已写进发布步骤（下）；N-1（基线选晚了会看不到改动）与 B9（新增、删除节点只出 `NOTE`）未改，前者等 D-V2 的「已验收出处清单」记录文件，后者不影响判定。
 
 **发布步骤（补 N-2）**：导出 → `check_publish.js --export <包> --baseline <最后验收合入出处清单的提交>` → 只有 `PUBLISH OK` 才对外。检查中途被强行中断时，系统临时目录里可能留下一个工作树，用 `git worktree prune` 清掉。
+
+## 7. 返工 R-3（复验仍 B，2026-12-28；记录在 `claude/project-thread-xmveex` `744238d` §9）
+
+修在 `ed554a8`，只改 `check_publish.js` 的新证据判定、其测试与变异脚本。
+
+- **证据路径不得是出处清单本身**（s11）：在清单里改写理由、再用清单自己当路径证据、锚文字就是新理由，不算新证据。
+- **网址取用日期不得晚于导出提交日期**（s13）：`accessed` 必须落在「基线提交日期 ≤ accessed ≤ 导出提交日期」之间（导出提交日期取 `git show -s --format=%cs <git_head>`）。
+- **锚文字在基线整棵树里搜**（验收方建议的低成本收紧，s8）：`git grep -F -q -e <锚文字> <基线> --`，在基线的任何文件里出现过就算旧证据；新建文件抄旧内容因此被拦。原来「只看基线里同一文件」那一步被这条覆盖，已删去。锚文字含换行时，`git grep` 会按行拆成几个模式、任一行命中即算旧，只会更严。
+
+这条收紧有一个副作用：锚文字太普通（例如在别的文档里也出现过的短语）也会被当成旧证据。写核实记录时锚文字要取有区别的句子。测试里的锚文字因此加了随机串，因为测试文件本身就在基线树里。
+
+测试（`check_publish.test.js` 第 3 项再加 3 个变体，「诚实的网址」改用基线日期）：7 项全过；`check_provenance.test.js` 65 项、`export_evidence.test.js` 14 项照旧全过。
+
+验收方场景（`scen.sh` 只改仓库路径，`BASE_SHA=ed554a8`）在真实数据上：
+
+| 场景 | 错误数 | 说明 |
+|---|---|---|
+| s1 只改状态 | 2（`E_FLIP_REASON`、`E_FLIP_EVIDENCE`） | 拦下 |
+| s2 理由末尾加空格 | 2 | 拦下 |
+| s3 网址早于基线 | 1 | 拦下 |
+| s4 旧文件旧句子 | 1 | 拦下 |
+| s5 挪用候选证据 | 1 | 拦下 |
+| s6 只有命令证据 | 1 | 拦下 |
+| s7 编造网址、当天日期 | 0 | 残余风险（离线无法辨真伪），留给 D-V1 的 0.2 `verified` 块 |
+| s8 新建文件抄旧内容 | 1 | 拦下（本轮新拦） |
+| s9 旧句子加一个「。」 | 0 | 残余风险，见下 |
+| s10 命令证据配早于基线的网址 | 1 | 拦下 |
+| s11 出处清单自证 | 1 | 拦下（本轮新拦） |
+| s12 `accessed` 非日期 | 导出器拒绝 | 出处校验器先拦 |
+| s13 网址日期 2099-12-31 | 1 | 拦下（本轮新拦） |
+
+**残余风险（写明，不在本单处理）**：s9 这类在基线之后对旧文字做微小改动（加标点、换一个字）再当锚文字，机械检查认作新文字；s7 编造网址并填当天日期，离线无法辨别。两者最终靠 D-V1 的结构化核实记录（`verified` 块要求指向基线之后提交的核实记录文件）与人工复核 `NOTE CHANGED` 行来挡。
+
+变异：执行方脚本加 C24（出处清单可自证）、C25（网址可晚于导出提交），C21 改为「去掉整树搜索」，共 25 个；验收方 12 个：
+
+首轮复跑 C24 漏网：s11 测试的锚文字恰好也写在测试文件里，被整树搜索先拦下，自证规则没被单独测到。`1fcabe5` 把该变体的理由与锚文字改成带随机串，再全量复跑：
+
+```
+CAUGHT C1 status change keeping the old reason allowed (check_publish.test.js exit 1; last passing ok 2)
+CAUGHT C2 flip to present without new evidence allowed (check_publish.test.js exit 1; last passing ok 2)
+CAUGHT C3 new evidence url date not checked against the baseline (check_publish.test.js exit 1; last passing ok 2)
+CAUGHT C4 conflict resolved outside the candidates allowed (check_publish.test.js exit 1; last passing ok 2)
+CAUGHT C5 not_in_repo file replaced by another file allowed (check_publish.test.js exit 1; last passing ok 2)
+CAUGHT C6 present value changed with the same evidence allowed (check_publish.test.js exit 1; last passing ok 2)
+CAUGHT C7 re-export not compared (check_publish.test.js exit 1; last passing ok 3)
+CAUGHT C8 provenance.json sha256 not compared (check_publish.test.js exit 1; last passing ok 3)
+CAUGHT C9 dirty export allowed (check_publish.test.js exit 1; last passing ok 3)
+CAUGHT C10 unverified provenance does not block (check_publish.test.js exit 1; last passing ok 1)
+CAUGHT C11 uncleared licence does not block (check_publish.test.js exit 1; last passing ok 5)
+CAUGHT C12 GCP mismatch does not block (check_publish.test.js exit 1; last passing ok 5)
+CAUGHT C13 baseline need not be an ancestor (check_publish.test.js exit 1; last passing ok 3)
+CAUGHT C14 package file set not checked (check_publish.test.js exit 1; last passing ok 3)
+CAUGHT C15 current checker errors not reported (check_publish.test.js exit 1; last passing ok 6)
+CAUGHT C16 gaps keyed by position, not by ring (check_publish.test.js exit 1; last passing ok 2)
+CAUGHT C20 candidate evidence not treated as old (check_publish.test.js exit 1; last passing ok 0)
+CAUGHT C21 path evidence counts without the baseline-tree anchor search (check_publish.test.js exit 1; last passing ok 2)
+CAUGHT C22 command evidence counts on its own (check_publish.test.js exit 1; last passing ok 2)
+CAUGHT C23 reasons compared without normalising whitespace (check_publish.test.js exit 1; last passing ok 2)
+CAUGHT C24 the provenance manifest may be its own evidence (check_publish.test.js exit 1; last passing ok 2)
+CAUGHT C25 url accessed after the export commit allowed (check_publish.test.js exit 1; last passing ok 2)
+CAUGHT C17 lastrevid type not checked (check_provenance.test.js exit 1; last passing ok 61)
+CAUGHT C18 three-mismatch stop not applied (check_provenance.test.js exit 1; last passing ok 61)
+CAUGHT C19 stop already at two mismatches (check_provenance.test.js exit 1; last passing ok 61)
+P1-13 mutants: 25/25 caught; files restored byte for byte
+(exit 0)
+
+# 验收方 node docs/sam/audit/P1-13_acceptance_mutants.js <仓库根>（取自 8a9531c，在 ed554a8 上跑）
+CAUGHT B1 baseline missing manifest ignored (check_publish.test.js after ok 3)
+CAUGHT B2 baseline date replaced by epoch (check_publish.test.js after ok 2)
+CAUGHT B3 git_head existence not checked (check_publish.test.js after ok 3)
+CAUGHT B4 --interpretation not passed on re-export (check_publish.test.js after ok 0)
+CAUGHT B5 worktree not removed (check_publish.test.js after ok 0)
+CAUGHT B6 lastrevid 0 accepted (check_provenance.test.js after ok 61)
+CAUGHT B7 stop only at 4 mismatches (check_provenance.test.js after ok 61)
+CAUGHT B8 present->present with same evidence only checked when status changes (check_publish.test.js after ok 2)
+SURVIVED B9 NEW nodes not noted, removed nodes not noted
+CAUGHT B10 flips away from present unchecked for reason (check_publish.test.js after ok 2)
+CAUGHT B11 unverified blocks only for not_investigated (check_publish.test.js after ok 1)
+SURVIVED B12 redistribution reasons empty -> no block
+10/12; restored=true
+(exit 0)
+```
+
+验收方 B9、B12 存活，判断同 §6。
 
 P1-13 DONE
