@@ -1,7 +1,7 @@
 'use strict';
 
-const SCHEMA_VERSION = '0.3.0';
-const SUPPORTED_SCHEMA_VERSIONS = Object.freeze(['0.1.0', '0.2.0', '0.3.0']);
+const SCHEMA_VERSION = '0.4.0';
+const SUPPORTED_SCHEMA_VERSIONS = Object.freeze(['0.1.0', '0.2.0', '0.3.0', '0.4.0']);
 const REGIONS = Object.freeze({ cn: Object.freeze({ bbox: Object.freeze([70, 15, 140, 56]) }) });
 const STAGES = Object.freeze(['draft', 'release']);
 const INTERVALS = Object.freeze(['half_open']);
@@ -15,6 +15,7 @@ const ABSENT_REASONS = Object.freeze(['not_located', 'unknown_extent', 'restrict
 const SUPPORTS = Object.freeze(['geometry', 'dating', 'name', 'existence']);
 const GEOMETRY_TYPES = Object.freeze(['Point', 'MultiPoint', 'LineString', 'MultiLineString', 'Polygon', 'MultiPolygon']);
 const DERIVATION_METHODS = Object.freeze(['place_anchor', 'georef_affine', 'georef_polynomial', 'digitized_modern', 'manual_sketch']);
+const OBSERVED_SPANS = Object.freeze(['single_day', 'some_day_within', 'throughout', 'unspecified']);
 
 const TOP_KEYS = ['type', 'meta', 'features'];
 const META_KEYS = ['schema_version', 'dataset_id', 'dataset_revision', 'region', 'stage', 'synthetic', 'description'];
@@ -25,6 +26,7 @@ const VALID_KEYS = ['from', 'to', 'interval', 'from_status', 'to_status'];
 const CLAIM_KEYS = ['claim_id', 'source_id', 'supports', 'locator'];
 const GEOMETRY_KEYS = ['type', 'coordinates'];
 const OBSERVED_KEYS = ['date_from', 'date_to', 'part_of_day', 'as_written'];
+const OBSERVED_V04_KEYS = [...OBSERVED_KEYS, 'span', 'span_basis'];
 const DERIVATION_KEYS = ['method', 'gcp_set_id', 'note'];
 const SOURCE_KEYS = ['source_id', 'title', 'author_or_org', 'edition', 'url', 'source_kind', 'license_status', 'accessed', 'synthetic'];
 
@@ -73,7 +75,8 @@ function validateDataset({ dataset, sources, legacyInventory }) {
   unknown(meta, META_KEYS, '/meta');
   required(meta, META_KEYS, '/meta');
   const schemaVersion = meta.schema_version;
-  const isV03 = schemaVersion === '0.3.0';
+  const isV04 = schemaVersion === '0.4.0';
+  const isV03 = schemaVersion === '0.3.0' || isV04;
   const isV02 = schemaVersion === '0.2.0' || isV03;
   if (own(meta, 'schema_version') && !SUPPORTED_SCHEMA_VERSIONS.includes(schemaVersion)) add('E_SCHEMA_VERSION', '/meta/schema_version', `must be one of: ${SUPPORTED_SCHEMA_VERSIONS.join(', ')}`);
   for (const key of ['dataset_id', 'dataset_revision', 'description']) if (own(meta, key)) string(meta[key], pointer('/meta', key));
@@ -164,7 +167,8 @@ function validateDataset({ dataset, sources, legacyInventory }) {
     if (properties.region !== meta.region) add('E_REGION', `${propsPath}/region`, 'feature region must equal meta.region');
     validateValid(properties.valid, `${propsPath}/valid`, add, object, unknown, required, integer);
     if (isV02) {
-      validateObserved(properties.observed, `${propsPath}/observed`, properties, add, object, unknown, required, isV03);
+      validateObserved(properties.observed, `${propsPath}/observed`, properties, add, object, unknown, required, isV03, isV04);
+      if (isV04) checkPartOfDay(properties.observed, `${propsPath}/observed/part_of_day`, meta.stage, add, warn, object);
       validateDerivation(properties.derivation, `${propsPath}/derivation`, add, object, unknown, required);
       if (meta.stage === 'draft' && feature.geometry !== null && properties.derivation === null) warn('W_NO_DERIVATION', `${propsPath}/derivation`, 'draft feature geometry has no derivation');
     }
@@ -227,7 +231,7 @@ function validateRelease(feature, properties, featurePath, isV02, add) {
   if (isV02 && feature.geometry !== null && properties.derivation === null) add('E_RELEASE', `${featurePath}/properties/derivation`, 'release feature geometry requires derivation');
 }
 
-function validateObserved(observed, path, properties, add, object, unknown, required, isV03) {
+function validateObserved(observed, path, properties, add, object, unknown, required, isV03, isV04 = false) {
   if (observed === null) {
     if (properties.feature_type === 'flood_front') add('E_OBSERVED', path, 'flood_front requires a non-null observed value');
     if (isV03 && ['breach', 'flood_mainstream'].includes(properties.feature_type)) add('E_OBSERVED', path, `${properties.feature_type} requires a non-null observed value`);
@@ -237,8 +241,9 @@ function validateObserved(observed, path, properties, add, object, unknown, requ
     add('E_TYPE', path, 'observed must be an object or null');
     return;
   }
-  unknown(observed, OBSERVED_KEYS, path);
-  required(observed, OBSERVED_KEYS, path);
+  const observedKeys = isV04 ? OBSERVED_V04_KEYS : OBSERVED_KEYS;
+  unknown(observed, observedKeys, path);
+  required(observed, observedKeys, path);
   const fromValid = isIsoDate(observed.date_from);
   const toValid = isIsoDate(observed.date_to);
   if (!fromValid || !toValid || (fromValid && toValid && observed.date_to <= observed.date_from)) add('E_OBSERVED', path, 'observed dates must be real YYYY-MM-DD values with date_to after date_from');
@@ -255,6 +260,41 @@ function validateObserved(observed, path, properties, add, object, unknown, requ
       if (year > valid.to || (year === valid.to && monthDay > '01-01')) add('E_OBSERVED', `${path}/date_to`, 'observed date_to must not exceed valid to year boundary');
     }
   }
+  if (isV04) validateSpan(observed, path, fromValid && toValid && observed.date_to > observed.date_from, add);
+}
+
+function validateSpan(observed, path, intervalValid, add) {
+  const own = (key) => Object.prototype.hasOwnProperty.call(observed, key);
+  if (own('span') && !OBSERVED_SPANS.includes(observed.span)) add('E_ENUM', `${path}/span`, `must be one of: ${OBSERVED_SPANS.join(', ')}`);
+  if (own('span_basis') && !(observed.span_basis === null || typeof observed.span_basis === 'string')) add('E_TYPE', `${path}/span_basis`, 'must be a string or null');
+  if (!OBSERVED_SPANS.includes(observed.span)) return;
+  if (intervalValid) {
+    const days = dayCount(observed.date_from, observed.date_to);
+    if (observed.span === 'single_day' && days !== 1) add('E_OBSERVED', `${path}/span`, 'single_day requires an observed interval of exactly one day');
+    if (observed.span !== 'single_day' && days === 1) add('E_OBSERVED', `${path}/span`, `${observed.span} requires an observed interval of at least two days`);
+  }
+  if (!own('span_basis') || !(observed.span_basis === null || typeof observed.span_basis === 'string')) return;
+  const basis = observed.span_basis;
+  if (observed.span === 'single_day' && basis !== null) add('E_OBSERVED', `${path}/span_basis`, 'single_day requires a null span_basis');
+  if (['some_day_within', 'throughout'].includes(observed.span) && (basis === null || basis.trim() === '')) add('E_OBSERVED', `${path}/span_basis`, `${observed.span} requires a non-empty span_basis`);
+}
+
+function checkPartOfDay(observed, path, stage, add, warn, object) {
+  if (!object(observed) || typeof observed.part_of_day !== 'string' || observed.part_of_day === '' || typeof observed.as_written !== 'string') return;
+  if (observed.as_written.includes(observed.part_of_day)) return;
+  const message = 'part_of_day is not written in as_written; the label would append text the source does not show';
+  if (stage === 'release') add('E_RELEASE', path, message);
+  else warn('W_PART_OF_DAY', path, message);
+}
+
+function dayCount(from, to) {
+  const utc = (value) => {
+    const [year, month, day] = value.split('-').map(Number);
+    const parsed = new Date(0);
+    parsed.setUTCFullYear(year, month - 1, day);
+    return parsed.getTime();
+  };
+  return Math.round((utc(to) - utc(from)) / 86400000);
 }
 
 function validateDerivation(derivation, path, add, object, unknown, required) {
@@ -438,6 +478,7 @@ const api = {
   SUPPORTS,
   GEOMETRY_TYPES,
   DERIVATION_METHODS,
+  OBSERVED_SPANS,
   validateDataset,
 };
 

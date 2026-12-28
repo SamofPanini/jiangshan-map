@@ -1,0 +1,353 @@
+{
+  "type": "FeatureCollection",
+  "meta": {
+    "schema_version": "0.4.0",
+    "dataset_id": "demo_v04",
+    "dataset_revision": "demo-v04",
+    "region": "cn",
+    "stage": "draft",
+    "synthetic": true,
+    "description": "synthetic demo for v0.4 observed span mechanics, not historical"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "demo-v04-1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.0,
+          34.0
+        ]
+      },
+      "properties": {
+        "region": "cn",
+        "feature_type": "breach",
+        "waterbody_id": "synthetic-v04",
+        "segment_id": "breach-0624",
+        "interpretation_id": "demo-v04",
+        "valid": {
+          "from": 1938,
+          "to": 1939,
+          "interval": "half_open",
+          "from_status": "known",
+          "to_status": "known"
+        },
+        "original_dating": "24日",
+        "evidence_mode": "schematic",
+        "review_state": "proposed",
+        "dating_uncertainty": {
+          "years": null,
+          "reason": "synthetic demo"
+        },
+        "spatial_error": {
+          "meters": null,
+          "reason": "synthetic demo"
+        },
+        "geometry_absent_reason": null,
+        "license_status": "unknown",
+        "claims": [
+          {
+            "claim_id": "v04-1-claim",
+            "source_id": "source-synthetic-demo",
+            "supports": [
+              "geometry",
+              "dating"
+            ],
+            "locator": "Synthetic v0.4 fixture"
+          }
+        ],
+        "supersedes": [],
+        "observed": {
+          "date_from": "1938-06-24",
+          "date_to": "1938-06-25",
+          "part_of_day": null,
+          "as_written": "24日",
+          "span": "single_day",
+          "span_basis": null
+        },
+        "derivation": {
+          "method": "place_anchor",
+          "gcp_set_id": null,
+          "note": "synthetic grid geometry"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "demo-v04-2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.5,
+          34.5
+        ]
+      },
+      "properties": {
+        "region": "cn",
+        "feature_type": "flood_front",
+        "waterbody_id": "synthetic-v04",
+        "segment_id": "front-0625",
+        "interpretation_id": "demo-v04",
+        "valid": {
+          "from": 1938,
+          "to": 1939,
+          "interval": "half_open",
+          "from_status": "known",
+          "to_status": "known"
+        },
+        "original_dating": "25日",
+        "evidence_mode": "schematic",
+        "review_state": "proposed",
+        "dating_uncertainty": {
+          "years": null,
+          "reason": "synthetic demo"
+        },
+        "spatial_error": {
+          "meters": null,
+          "reason": "synthetic demo"
+        },
+        "geometry_absent_reason": null,
+        "license_status": "unknown",
+        "claims": [
+          {
+            "claim_id": "v04-2-claim",
+            "source_id": "source-synthetic-demo",
+            "supports": [
+              "geometry",
+              "dating"
+            ],
+            "locator": "Synthetic v0.4 fixture"
+          }
+        ],
+        "supersedes": [],
+        "observed": {
+          "date_from": "1938-06-25",
+          "date_to": "1938-06-26",
+          "part_of_day": null,
+          "as_written": "25日",
+          "span": "single_day",
+          "span_basis": null
+        },
+        "derivation": {
+          "method": "place_anchor",
+          "gcp_set_id": null,
+          "note": "synthetic grid geometry"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "demo-v04-3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.0,
+          34.5
+        ]
+      },
+      "properties": {
+        "region": "cn",
+        "feature_type": "flood_front",
+        "waterbody_id": "synthetic-v04",
+        "segment_id": "front-0625-0628",
+        "interpretation_id": "demo-v04",
+        "valid": {
+          "from": 1938,
+          "to": 1939,
+          "interval": "half_open",
+          "from_status": "known",
+          "to_status": "known"
+        },
+        "original_dating": "25～28日",
+        "evidence_mode": "schematic",
+        "review_state": "proposed",
+        "dating_uncertainty": {
+          "years": null,
+          "reason": "synthetic demo"
+        },
+        "spatial_error": {
+          "meters": null,
+          "reason": "synthetic demo"
+        },
+        "geometry_absent_reason": null,
+        "license_status": "unknown",
+        "claims": [
+          {
+            "claim_id": "v04-3-claim",
+            "source_id": "source-synthetic-demo",
+            "supports": [
+              "geometry",
+              "dating"
+            ],
+            "locator": "Synthetic v0.4 fixture"
+          }
+        ],
+        "supersedes": [],
+        "observed": {
+          "date_from": "1938-06-25",
+          "date_to": "1938-06-29",
+          "part_of_day": null,
+          "as_written": "25～28日",
+          "span": "some_day_within",
+          "span_basis": "synthetic: invented basis for the some_day_within case"
+        },
+        "derivation": {
+          "method": "place_anchor",
+          "gcp_set_id": null,
+          "note": "synthetic grid geometry"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "demo-v04-4",
+      "geometry": {
+        "type": "MultiLineString",
+        "coordinates": [
+          [
+            [
+              114.0,
+              33.5
+            ],
+            [
+              115.0,
+              33.5
+            ]
+          ],
+          [
+            [
+              114.0,
+              33.0
+            ],
+            [
+              115.0,
+              33.0
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "region": "cn",
+        "feature_type": "flood_extent",
+        "waterbody_id": "synthetic-v04",
+        "segment_id": "extent-0625-0628-throughout",
+        "interpretation_id": "demo-v04",
+        "valid": {
+          "from": 1938,
+          "to": 1939,
+          "interval": "half_open",
+          "from_status": "known",
+          "to_status": "known"
+        },
+        "original_dating": "25～28日",
+        "evidence_mode": "schematic",
+        "review_state": "proposed",
+        "dating_uncertainty": {
+          "years": null,
+          "reason": "synthetic demo"
+        },
+        "spatial_error": {
+          "meters": null,
+          "reason": "synthetic demo"
+        },
+        "geometry_absent_reason": null,
+        "license_status": "unknown",
+        "claims": [
+          {
+            "claim_id": "v04-4-claim",
+            "source_id": "source-synthetic-demo",
+            "supports": [
+              "geometry",
+              "dating"
+            ],
+            "locator": "Synthetic v0.4 fixture"
+          }
+        ],
+        "supersedes": [],
+        "observed": {
+          "date_from": "1938-06-25",
+          "date_to": "1938-06-29",
+          "part_of_day": null,
+          "as_written": "25～28日",
+          "span": "throughout",
+          "span_basis": "synthetic: invented basis for the throughout case"
+        },
+        "derivation": {
+          "method": "place_anchor",
+          "gcp_set_id": null,
+          "note": "synthetic grid geometry"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "demo-v04-5",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            114.0,
+            35.0
+          ],
+          [
+            115.0,
+            35.0
+          ]
+        ]
+      },
+      "properties": {
+        "region": "cn",
+        "feature_type": "flood_extent",
+        "waterbody_id": "synthetic-v04",
+        "segment_id": "extent-0625-0628-unspecified",
+        "interpretation_id": "demo-v04",
+        "valid": {
+          "from": 1938,
+          "to": 1939,
+          "interval": "half_open",
+          "from_status": "known",
+          "to_status": "known"
+        },
+        "original_dating": "25～28日",
+        "evidence_mode": "schematic",
+        "review_state": "proposed",
+        "dating_uncertainty": {
+          "years": null,
+          "reason": "synthetic demo"
+        },
+        "spatial_error": {
+          "meters": null,
+          "reason": "synthetic demo"
+        },
+        "geometry_absent_reason": null,
+        "license_status": "unknown",
+        "claims": [
+          {
+            "claim_id": "v04-5-claim",
+            "source_id": "source-synthetic-demo",
+            "supports": [
+              "geometry",
+              "dating"
+            ],
+            "locator": "Synthetic v0.4 fixture"
+          }
+        ],
+        "supersedes": [],
+        "observed": {
+          "date_from": "1938-06-25",
+          "date_to": "1938-06-29",
+          "part_of_day": null,
+          "as_written": "25～28日",
+          "span": "unspecified",
+          "span_basis": null
+        },
+        "derivation": {
+          "method": "place_anchor",
+          "gcp_set_id": null,
+          "note": "synthetic grid geometry"
+        }
+      }
+    }
+  ]
+}

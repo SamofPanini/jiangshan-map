@@ -201,6 +201,70 @@ assert.deepEqual(resultCodes(v03Feature('flood_extent', multi03)), new Set());
 assert.deepEqual(resultCodes(v03Feature('flood_extent', multi03, null)), new Set());
 process.stdout.write('PASS P1-7 version enums + v0.2 extent Point + v0.3 geometry and observed negative/positive cases\n');
 
+// P1-10: contract v0.4 observed span. Each case isolates one rule so unrelated errors cannot mask it.
+const realSources = JSON.parse(fs.readFileSync(path.join(root, 'data', 'sam', 'huanghe1938', 'fronts_sources.json'), 'utf8'));
+const realInventory04 = JSON.parse(fs.readFileSync(realLegacy, 'utf8'));
+function v04Feature(dateTo, span, spanBasis, extra = {}) {
+  const item = v03Feature('flood_front', point03, { date_from: '1938-06-25', date_to: dateTo, part_of_day: null, as_written: '25日', span, span_basis: spanBasis, ...extra });
+  item.meta.schema_version = '0.4.0';
+  return item;
+}
+function v04Result(dataset) {
+  return validateDataset({ dataset, sources: memorySources, legacyInventory: memoryLegacy });
+}
+const v03WithSpan = v03Feature('flood_front', point03, { date_from: '1938-06-25', date_to: '1938-06-26', part_of_day: null, as_written: '25日', span: 'single_day', span_basis: null });
+assert.deepEqual(resultCodes(v03WithSpan), new Set(['E_UNKNOWN_KEY']), '0.3.0 must keep span/span_basis unknown');
+assert.equal(v04Result(v03WithSpan).errors.filter((error) => error.code === 'E_UNKNOWN_KEY').length, 2, '0.3.0 must report both new keys as unknown');
+assert.deepEqual(resultCodes(v04Feature('1938-06-26', 'single_day', null)), new Set(), 'one-day single_day must pass');
+const missingSpan = v04Feature('1938-06-26', 'single_day', null); delete missingSpan.features[0].properties.observed.span;
+assert.deepEqual(resultCodes(missingSpan), new Set(['E_REQUIRED']), '0.4.0 span is required');
+const missingBasis = v04Feature('1938-06-26', 'single_day', null); delete missingBasis.features[0].properties.observed.span_basis;
+assert.deepEqual(resultCodes(missingBasis), new Set(['E_REQUIRED']), '0.4.0 span_basis is required');
+assert.deepEqual(resultCodes(v04Feature('1938-06-26', 'daily', null)), new Set(['E_ENUM']), 'unknown span must fail');
+assert.deepEqual(resultCodes(v04Feature('1938-06-26', 'single_day', 3)), new Set(['E_TYPE']), 'non-string span_basis must fail');
+assert.deepEqual(resultCodes(v04Feature('1938-06-26', 'some_day_within', 'basis')), new Set(['E_OBSERVED']), 'one day cannot be some_day_within');
+assert.deepEqual(resultCodes(v04Feature('1938-06-29', 'single_day', null)), new Set(['E_OBSERVED']), 'four days cannot be single_day');
+for (const span of ['some_day_within', 'throughout', 'unspecified']) assert.deepEqual(resultCodes(v04Feature('1938-06-29', span, 'legend note p10')), new Set(), `four-day ${span} with basis must pass`);
+assert.deepEqual(resultCodes(v04Feature('1938-06-29', 'throughout', null)), new Set(['E_OBSERVED']), 'throughout needs a basis');
+assert.deepEqual(resultCodes(v04Feature('1938-06-29', 'some_day_within', '  ')), new Set(['E_OBSERVED']), 'blank basis is not a basis');
+assert.deepEqual(resultCodes(v04Feature('1938-06-26', 'single_day', 'x')), new Set(['E_OBSERVED']), 'single_day forbids a basis');
+assert.deepEqual(resultCodes(v04Feature('1938-06-29', 'unspecified', null)), new Set(), 'unspecified permits null basis');
+assert.deepEqual(resultCodes(v04Feature('1938-06-29', 'unspecified', 'x')), new Set(), 'unspecified permits a string basis');
+assert.deepEqual(resultCodes(v04Feature('1938-02-30', 'single_day', null)), new Set(['E_OBSERVED']), 'invalid dates still fail without a duplicate span error');
+const partDraft = v04Feature('1938-06-29', 'unspecified', null, { part_of_day: '06.28', as_written: '25～28日' });
+assert.deepEqual(v04Result(partDraft).warnings.filter((item) => item.code === 'W_PART_OF_DAY').map((item) => item.path), ['/features/0/properties/observed/part_of_day'], 'draft part_of_day outside as_written must warn');
+const partWritten = v04Feature('1938-06-26', 'single_day', null, { part_of_day: '夕', as_written: '25日夕' });
+assert.equal(v04Result(partWritten).warnings.filter((item) => item.code === 'W_PART_OF_DAY').length, 0, 'part_of_day inside as_written must not warn');
+const partRelease = structuredClone(partDraft); partRelease.meta.stage = 'release';
+assert.ok(v04Result(partRelease).errors.some((error) => error.code === 'E_RELEASE' && error.path === '/features/0/properties/observed/part_of_day'), 'release part_of_day outside as_written must fail');
+const partV03 = v03Feature('flood_front', point03, { date_from: '1938-06-25', date_to: '1938-06-29', part_of_day: '06.28', as_written: '25～28日' });
+assert.equal(v04Result(partV03).warnings.filter((item) => item.code === 'W_PART_OF_DAY').length, 0, '0.3.0 must not gain the new warning');
+
+// Migration rule (task §4.2): v3 copied to 0.4.0 with spans filled by interval length.
+const v3Real = JSON.parse(fs.readFileSync(path.join(root, 'data', 'sam', 'huanghe1938', 'huanghe1938_bmap_v3.geojson'), 'utf8'));
+const migrated = structuredClone(v3Real);
+migrated.meta.schema_version = '0.4.0';
+let multiDay = 0;
+for (const item of migrated.features) {
+  const observed = item.properties.observed;
+  if (!observed) continue;
+  const days = Math.round((Date.parse(`${observed.date_to}T00:00:00Z`) - Date.parse(`${observed.date_from}T00:00:00Z`)) / 86400000);
+  observed.span = days === 1 ? 'single_day' : 'unspecified';
+  observed.span_basis = null;
+  if (days !== 1) multiDay += 1;
+}
+assert.equal(multiDay, 1, 'v3 has exactly one multi-day interval');
+const migratedResult = validateDataset({ dataset: migrated, sources: realSources, legacyInventory: realInventory04 });
+assert.deepEqual(migratedResult.errors, [], 'migrated v3 must validate as 0.4.0');
+const partWarnings = migratedResult.warnings.filter((item) => item.code === 'W_PART_OF_DAY');
+assert.equal(partWarnings.length, 1, 'migrated v3 must expose exactly one part_of_day defect');
+const warnedIndex = Number(partWarnings[0].path.split('/')[2]);
+assert.equal(migrated.features[warnedIndex].properties.segment_id, 'front-0625-0628');
+assert.equal(migrated.features[warnedIndex].properties.observed.part_of_day, '06.28');
+migrated.features[warnedIndex].properties.observed.part_of_day = null;
+assert.equal(validateDataset({ dataset: migrated, sources: realSources, legacyInventory: realInventory04 }).warnings.filter((item) => item.code === 'W_PART_OF_DAY').length, 0, 'fixed part_of_day must clear the warning');
+process.stdout.write('PASS P1-10 v0.3 compatibility + v0.4 span keys, enum, length rule, basis rule, W_PART_OF_DAY + v3 migration rule\n');
+
 const releaseWithNullClaim = JSON.parse(fs.readFileSync(data, 'utf8'));
 const releaseSources = JSON.parse(fs.readFileSync(sources, 'utf8'));
 releaseWithNullClaim.meta.stage = 'release';
@@ -223,7 +287,7 @@ const documented = new Set([...contractDocument.matchAll(/`(E_[A-Z_]+)`/g)].map(
 const implemented = new Set(['E_TOP_SHAPE', 'E_SCHEMA_VERSION', 'E_REQUIRED', 'E_UNKNOWN_KEY', 'E_TYPE', 'E_ENUM', 'E_REGION', 'E_DUP_ID', 'E_INTERVAL', 'E_NULL_REASON', 'E_GEOM_ABSENT', 'E_GEOM_TYPE', 'E_GEOM_FEATURE', 'E_EMPTY', 'E_COORD', 'E_REGION_BBOX', 'E_LINE', 'E_POINT_DUP', 'E_RING', 'E_SELF_INTERSECT', 'E_SOURCE_REF', 'E_LEGACY_REF', 'E_OBSERVED', 'E_DERIVATION', 'E_RELEASE']);
 assert.deepEqual(documented, implemented, 'CONTRACT.md error-code table must match the implementation');
 
-const enumNames = ['STAGES', 'INTERVALS', 'ENDPOINT_STATUSES', 'FEATURE_TYPES', 'EVIDENCE_MODES', 'REVIEW_STATES', 'LICENSE_STATUSES', 'SOURCE_KINDS', 'ABSENT_REASONS', 'SUPPORTS', 'GEOMETRY_TYPES', 'DERIVATION_METHODS'];
+const enumNames = ['STAGES', 'INTERVALS', 'ENDPOINT_STATUSES', 'FEATURE_TYPES', 'EVIDENCE_MODES', 'REVIEW_STATES', 'LICENSE_STATUSES', 'SOURCE_KINDS', 'ABSENT_REASONS', 'SUPPORTS', 'GEOMETRY_TYPES', 'DERIVATION_METHODS', 'OBSERVED_SPANS'];
 for (const name of enumNames) {
   const row = contractDocument.match(new RegExp(`^\\| \`${name}\` \\| (.+) \\|$`, 'm'));
   assert.ok(row, `CONTRACT.md must document ${name}`);

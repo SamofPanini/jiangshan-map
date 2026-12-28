@@ -163,6 +163,54 @@ async function main() {
   process.stdout.write('PASS P1-7 r2 non-scaling strokes + breach screen size at CTM 1 and 13 + invalid CTM\n');
   process.stdout.write('PASS P1-7 date filters + labels + aliases + rendered marks, styles, counts\n');
 
+  // P1-10: interval reading. Dates 06-24..06-29 against a 4-day [06-25, 06-29) interval.
+  const spanFeature = (span, dateTo = '1938-06-29', type = 'flood_front') => ({ properties: { feature_type: type, observed: { date_from: '1938-06-25', date_to: dateTo, as_written: '25～28日', part_of_day: null, ...(span === undefined ? {} : { span, span_basis: null }) } } });
+  const days = ['1938-06-24', '1938-06-25', '1938-06-27', '1938-06-28', '1938-06-29'];
+  const expectedStates = [
+    ['single_day', '1938-06-26', ['before', 'observed', 'observed', 'observed', 'observed']],
+    ['throughout', '1938-06-29', ['before', 'observed', 'observed', 'observed', 'observed']],
+    ['some_day_within', '1938-06-29', ['before', 'possible', 'possible', 'observed', 'observed']],
+    ['unspecified', '1938-06-29', ['before', 'possible', 'possible', 'observed', 'observed']],
+    [undefined, '1938-06-29', ['before', 'possible', 'possible', 'observed', 'observed']],
+    [undefined, '1938-06-26', ['before', 'observed', 'observed', 'observed', 'observed']],
+  ];
+  for (const [span, dateTo, states] of expectedStates) {
+    assert.deepEqual(days.map((day) => Core.observedStateOn(spanFeature(span, dateTo), day)), states, `${span} to ${dateTo}`);
+    assert.deepEqual(days.map((day) => Core.isObservedVisibleOn(spanFeature(span, dateTo), day)), states.map((state) => state !== 'before'), `${span} visibility`);
+  }
+  assert.equal(Core.effectiveSpan(spanFeature(undefined).properties.observed), 'unspecified', 'legacy multi-day reads as unspecified');
+  assert.equal(Core.effectiveSpan(spanFeature(undefined, '1938-06-26').properties.observed), 'single_day', 'legacy one day reads as single_day');
+  assert.equal(Core.effectiveSpan({ date_from: '1938-06-25', date_to: '1938-06-25' }), null, 'empty interval has no span');
+  assert.equal(Core.observedStateOn({ properties: { feature_type: 'flood_extent', observed: null } }, '1938-06-25'), 'unfiltered');
+  assert.equal(Core.observedStateOn({ properties: { feature_type: 'river_course', observed: { date_from: '1938-06-25', date_to: '1938-06-29' } } }, '1938-06-24'), 'unfiltered');
+  assert.equal(Core.observedStateOn(spanFeature('some_day_within'), null), 'unfiltered');
+  assert.equal(Core.observedStateOn(spanFeature('some_day_within', '1939-01-02'), '1938-12-31'), 'possible', 'month and year boundaries');
+  assert.equal(Core.observedStateOn(spanFeature('some_day_within', '1939-01-02'), '1939-01-01'), 'observed', 'last day across a year boundary');
+  const v04 = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/research_demo/demo_v04.geojson'), 'utf8'));
+  const v04Harness = makeGlueHarness({ dataset: v04, search: '?research=demo.geojson&research_sources=sources.json&research_date=1938-06-26' });
+  await flush();
+  const v04Group = v04Harness.svg.querySelector('#grp-sam-research');
+  assert.ok(v04Group, v04Harness.errors.join('\n'));
+  const v04Shapes = v04Group.children.filter((child) => child.attributes['data-feature-id']);
+  assert.deepEqual(v04Shapes.map((child) => child.attributes['data-feature-id']), ['demo-v04-1', 'demo-v04-2', 'demo-v04-3', 'demo-v04-4', 'demo-v04-5']);
+  const possibleIds = v04Shapes.filter((child) => /(^| )sam-observed-possible( |$)/.test(child.attributes.class)).map((child) => child.attributes['data-feature-id']);
+  assert.deepEqual(possibleIds, ['demo-v04-3', 'demo-v04-5'], 'only some_day_within and unspecified are drawn as possible');
+  const v04Labels = v04Group.children.filter((child) => child.name === 'text');
+  assert.equal(v04Labels.length, 5);
+  assert.equal(v04Labels.filter((child) => /sam-observed-possible/.test(child.attributes.class)).length, 2, 'labels follow their features');
+  assert.match(v04Harness.document.body.children[0].children[0].textContent, /1938-06-26 可见 2 个；四类中日期未定 2 个/);
+  const v04Css = v04Harness.document.head.children.map((child) => child.textContent).join(' ');
+  assert.match(v04Css, /\.sam-research-line\.sam-observed-possible,[^{]*\.sam-research-front-label\.sam-observed-possible\{opacity:\.45\}/);
+  assert.ok(v04Css.indexOf('sam-observed-possible') > v04Css.indexOf('.sam-research-line.sam-type-flood_extent{'), 'possible rule must come after the type rule that sets opacity:1');
+  const titleOf = (group, id) => group.children.find((child) => child.attributes['data-feature-id'] === id).children.find((child) => child.name === 'title').textContent;
+  assert.match(titleOf(v04Group, 'demo-v04-3'), /observed \[1938-06-25, 1938-06-29\) half-open; .*span=some_day_within; span_basis=synthetic/);
+  assert.match(titleOf(v03Group, 'demo-v03-3'), /observed \[1938-06-14, 1938-06-15\) half-open/, '0.3.0 tooltips must show observed');
+  assert.doesNotMatch(titleOf(v03Group, 'demo-v03-3'), /span=/, '0.3.0 tooltips have no span');
+  const v04NoDate = makeGlueHarness({ dataset: v04 }); await flush();
+  assert.equal(v04NoDate.svg.querySelector('#grp-sam-research').children.filter((child) => /sam-observed-possible/.test(child.attributes.class || '')).length, 0, 'without research_date nothing is possible');
+  assert.doesNotMatch(v04NoDate.document.body.children[0].children[0].textContent, /日期未定/);
+  process.stdout.write('PASS P1-10 observedStateOn table + legacy spans + possible classes, labels, panel count, CSS order, tooltips\n');
+
   const timed = demo.features[0];
   assert.equal(Core.isFeatureVisible(timed, 1937), false);
   assert.equal(Core.isFeatureVisible(timed, 1938), true);
