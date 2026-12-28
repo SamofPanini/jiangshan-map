@@ -2,7 +2,7 @@
 
 - 任务单：[`docs/sam/tasks/P1-13_prepublish_check_TASK.md`](../tasks/P1-13_prepublish_check_TASK.md)
 - 执行：频道执行线程，2026-12-28（Sam「做发布前检查」）；基线 main `1828136`（P1-12 已合入）；分支 `claude/project-thread-cui0g0`（P1-12 合入后按同名从 main 重开）
-- 提交：`6e66098`（检查器、出处校验两条、测试、变异脚本）→ 本报告、任务单、ROADMAP 与一处测试修正的提交
+- 提交：`6e66098`（检查器、出处校验两条、测试、变异脚本）→ `2140952`（本报告、任务单、ROADMAP 与一处测试修正）→ `2b65cd6`（返工 R-1、R-2，见 §6）→ 本节记录
 - 状态：待验收；未合入 main
 
 ## 1. 交付物清单
@@ -121,5 +121,94 @@ P1-13 mutants: 19/19 caught; files restored byte for byte
 
 - 发布步骤可固定成两条命令：导出（P1-12）后立即跑本检查，`PUBLISH OK` 才对外。
 - 原件到位、档号与日期核实后，按本检查的规则改出处清单：删去待核理由、加上指向核实记录的证据，再跑一次，应只剩许可类阻断。
+
+## 6. 返工 R-1、R-2（验收 B，2026-12-28；验收记录在分支 `claude/project-thread-xmveex` `8a9531c` 的 `docs/sam/audit/P1-13_acceptance.md`）
+
+验收方找到三种绕过「改成已核必须附新证据」的写法（场景 s4、s5、s6），都报 0 错误。修在 `2b65cd6`，只改 `check_publish.js` 的比对规则与其测试、变异脚本；导出器、出处校验器、数据未动。
+
+**R-1：新证据必须是基线之后才有的。** 由非 present 改成 present 时，`evidence` 里比基线多出来的条目，至少要有一条满足：
+- 路径证据：该路径在基线里不存在，或其锚文字在基线版本的该文件里找不到（`git show <基线>:<路径>`）。指向旧文件里原有句子的路径不算（s4）。
+- 网址证据：`accessed` 不早于基线提交日期（原规则）。
+- 命令证据：单独不算（s6）；与一条合格的路径或网址同列时可以保留。
+- 基线里该事实 `candidates[].evidence` 已有的条目一律算旧证据（s5）。
+
+**R-2：理由比对规范化。** 比较前去掉首尾空白、把连续空白压成一个空格，所以「只在原理由末尾加空格」或改了内部空白，照样报 `E_FLIP_REASON`（s2）。
+
+测试（`check_publish.test.js` 仍为 7 项，第 3 项加 7 个变体，第 1 项加一次带 `--interpretation` 的导出以补上验收方 B4 的缺口）：
+
+```
+ok 1 clean, cleared, verified package: PUBLISH OK (also exported with --interpretation); re-export identical; worktree removed
+ok 2 pending archive reference and date conflict block publication without errors
+ok 3 status changes: kept reason (also with changed whitespace), no new evidence, stale url, old anchor in an old file, reused candidate evidence, command alone, outside conflict value, sideways move with old reason, silent value change, different file all fail; honest flips pass and are listed
+ok 4 extra or missing file, edited manifest, edited features, edited provenance, unknown commit, dirty export, baseline off-line or without the manifest are refused
+ok 5 missing, unknown or duplicate arguments, a non-commit baseline and an unreadable package exit 2
+ok 6 real v3 sample: refused with only B_UNVERIFIED (archive_ref, document_date, …) and B_NOT_CLEARED; GCP mismatches block, unexplained value changes are errors
+ok 7 provenance accepted by the export-time checker is re-checked with the current one (string lastrevid is an error)
+check_publish.test.js: 7 cases passed
+```
+
+验收方场景脚本（`scen.sh` 改为克隆本仓库、检出 `2b65cd6`，其余不变）在真实数据上重跑：
+
+| 场景 | 结果 |
+|---|---|
+| s1 只改状态，理由与证据原样 | `E_FLIP_REASON` + `E_FLIP_EVIDENCE` |
+| s2 理由末尾加空格 | `E_FLIP_REASON` + `E_FLIP_EVIDENCE`（返工前只有后者） |
+| s4 路径证据指向基线已有文件里的旧句子 | `E_FLIP_EVIDENCE`（返工前 0 错误） |
+| s5 冲突取第一候选、挪用该候选的旧证据 | `E_FLIP_EVIDENCE`（返工前 0 错误） |
+| s6 只加 `echo ok` 命令证据 | `E_FLIP_EVIDENCE`（返工前 0 错误） |
+
+各场景另有 26 条与此无关的 `BLOCK`（转载与其余待核项），与验收记录一致。s7（编造的当天网址）离线无法判断真假，按验收意见留给 D-V1 的 0.2 `verified` 块。
+
+变异：执行方脚本加 C20–C23（候选证据不当旧证据、路径不核基线锚文字、命令单独算数、理由不规范化）共 23 个；验收方 12 个：
+
+```
+CAUGHT C1 status change keeping the old reason allowed (check_publish.test.js exit 1; last passing ok 2)
+CAUGHT C2 flip to present without new evidence allowed (check_publish.test.js exit 1; last passing ok 2)
+CAUGHT C3 new evidence url date not checked (check_publish.test.js exit 1; last passing ok 2)
+CAUGHT C4 conflict resolved outside the candidates allowed (check_publish.test.js exit 1; last passing ok 2)
+CAUGHT C5 not_in_repo file replaced by another file allowed (check_publish.test.js exit 1; last passing ok 2)
+CAUGHT C6 present value changed with the same evidence allowed (check_publish.test.js exit 1; last passing ok 2)
+CAUGHT C7 re-export not compared (check_publish.test.js exit 1; last passing ok 3)
+CAUGHT C8 provenance.json sha256 not compared (check_publish.test.js exit 1; last passing ok 3)
+CAUGHT C9 dirty export allowed (check_publish.test.js exit 1; last passing ok 3)
+CAUGHT C10 unverified provenance does not block (check_publish.test.js exit 1; last passing ok 1)
+CAUGHT C11 uncleared licence does not block (check_publish.test.js exit 1; last passing ok 5)
+CAUGHT C12 GCP mismatch does not block (check_publish.test.js exit 1; last passing ok 5)
+CAUGHT C13 baseline need not be an ancestor (check_publish.test.js exit 1; last passing ok 3)
+CAUGHT C14 package file set not checked (check_publish.test.js exit 1; last passing ok 3)
+CAUGHT C15 current checker errors not reported (check_publish.test.js exit 1; last passing ok 6)
+CAUGHT C16 gaps keyed by position, not by ring (check_publish.test.js exit 1; last passing ok 2)
+CAUGHT C20 candidate evidence not treated as old (check_publish.test.js exit 1; last passing ok 0)
+CAUGHT C21 path evidence counts without the baseline anchor check (check_publish.test.js exit 1; last passing ok 2)
+CAUGHT C22 command evidence counts on its own (check_publish.test.js exit 1; last passing ok 2)
+CAUGHT C23 reasons compared without normalising whitespace (check_publish.test.js exit 1; last passing ok 2)
+CAUGHT C17 lastrevid type not checked (check_provenance.test.js exit 1; last passing ok 61)
+CAUGHT C18 three-mismatch stop not applied (check_provenance.test.js exit 1; last passing ok 61)
+CAUGHT C19 stop already at two mismatches (check_provenance.test.js exit 1; last passing ok 61)
+P1-13 mutants: 23/23 caught; files restored byte for byte
+(exit 0)
+
+# 验收方 node docs/sam/audit/P1-13_acceptance_mutants.js <仓库根>（取自 8a9531c）
+CAUGHT B1 baseline missing manifest ignored (check_publish.test.js after ok 3)
+CAUGHT B2 baseline date replaced by epoch (check_publish.test.js after ok 2)
+CAUGHT B3 git_head existence not checked (check_publish.test.js after ok 3)
+CAUGHT B4 --interpretation not passed on re-export (check_publish.test.js after ok 0)
+CAUGHT B5 worktree not removed (check_publish.test.js after ok 0)
+CAUGHT B6 lastrevid 0 accepted (check_provenance.test.js after ok 61)
+CAUGHT B7 stop only at 4 mismatches (check_provenance.test.js after ok 61)
+CAUGHT B8 present->present with same evidence only checked when status changes (check_publish.test.js after ok 2)
+SURVIVED B9 NEW nodes not noted, removed nodes not noted
+CAUGHT B10 flips away from present unchecked for reason (check_publish.test.js after ok 2)
+CAUGHT B11 unverified blocks only for not_investigated (check_publish.test.js after ok 1)
+SURVIVED B12 redistribution reasons empty -> no block
+10/12; restored=true
+(exit 0)
+```
+
+验收方 12 个里 B4 返工前漏网，现已抓到（第 1 项加了带 `--interpretation` 的导出）；B9、B12 仍存活，与验收方判断相同：B9 只影响 `NOTE` 行，B12 走不到（包必须先逐字节等于导出器输出，而导出器在 not_cleared 时一定写原因）。
+
+非阻塞项：N-2 已写进发布步骤（下）；N-1（基线选晚了会看不到改动）与 B9（新增、删除节点只出 `NOTE`）未改，前者等 D-V2 的「已验收出处清单」记录文件，后者不影响判定。
+
+**发布步骤（补 N-2）**：导出 → `check_publish.js --export <包> --baseline <最后验收合入出处清单的提交>` → 只有 `PUBLISH OK` 才对外。检查中途被强行中断时，系统临时目录里可能留下一个工作树，用 `git worktree prune` 清掉。
 
 P1-13 DONE
