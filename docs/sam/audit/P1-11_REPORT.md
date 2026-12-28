@@ -8,10 +8,10 @@
 
 | 路径 | 内容 |
 |---|---|
-| `data/sam/huanghe1938/provenance_v3.json` | 新建。`sam-provenance/0.1` 清单：v3 的 15 个要素各一条；2 个来源、8 张页图、42 个读数臂（B 图读数 24、14日夕 描线 18）、9 处裁定、1 套控制点（26 点逐点链到地名表）、1 次生成。sha256 `aefee331b4610f1102fe2d84d8eaea51f8ee218f11fe6b6c29d4644e7da8870a`（第二轮，含 22 点复核；第一轮为 `09beb70a…`） |
+| `data/sam/huanghe1938/provenance_v3.json` | 新建。`sam-provenance/0.1` 清单：v3 的 15 个要素各一条；2 个来源、8 张页图、42 个读数臂（B 图读数 24、14日夕 描线 18）、9 处裁定、1 套控制点（26 点逐点链到地名表）、1 次生成。sha256 `d1815e120b55f3e5174be889c22de2d12afdca7c7dde7b6e5fd1ded2a7b4a8d9`（第三轮，验收返工后；第二轮 `aefee331…` 含 22 点复核，第一轮 `09beb70a…`） |
 | `scripts/sam/check_provenance.js` | 新建。fail-closed 校验器（§2.1） |
-| `scripts/sam/check_provenance.test.js` | 新建。单 §9 必测 1–7 加 9 条反例，共 26 项 |
-| `js/sam/research_layer_core.js` | 改。`parseResearchParams` 接可选 `research_provenance`；新增 `checkProvenanceManifest`、`provenanceFactText`、`provenanceSummary` |
+| `scripts/sam/check_provenance.test.js` | 新建。单 §9 必测 1–7 加反例；验收返工后共 48 项（§2.8） |
+| `js/sam/research_layer_core.js` | 改（单 §6 白名单外，见 §3 第 6 条）。`parseResearchParams` 接可选 `research_provenance`；新增 `checkProvenanceManifest`、`provenanceFactText`、`provenanceSummary` |
 | `js/sam/research_layer.js` | 改。带 `research_provenance` 时：取清单、核对它属于已加载的数据、给每个画出的要素加点击（点要素加透明圆、线要素加 16 px 透明描边作触控区）、状态面板显示所选要素的出处链与「关闭出处」按钮、URL 状态保留参数。不带该参数时行为与改动前相同 |
 | `scripts/sam/research_layer_core.test.js` | 改。增 P1-11 一组断言（§2.2） |
 | `docs/sam/tasks/P1-11_provenance_TASK.md` | 改抬头三行：状态、Sam 五项裁定、本棒执行范围（协调方点名要求记裁定） |
@@ -24,7 +24,7 @@
 - 链接 `{path, sha256, status}`，`present` 时校验器重算 sha256；`not_in_repo` 须有 `location` 与 `reason`。事实 `{value, status, reason, evidence}`；`conflict` 时 `value: null` 且 `candidates` 至少两条，各带出处。
 - 「记了一个值但没核过」写 `not_investigated` 并保留该值（如档号 `C04121393700`），面板显示为「C04121393700 ［not_investigated］」。读数模型按 D-P3 写推定值，状态 `not_in_repo`（权威记录是本机运行文件，不在仓库），`reason` 注明「按文档推定，本机运行记录未核」。
 - 许可四层挂在各自来源下：JACAR 来源记 `catalog`、`page_image`、`derived_geometry`，Wikidata 来源记 `gcp_coordinates`；每层带 `export_label`，交 P1-12 原样用作导出标注。校验器要求四层都有且各只记一次。
-- 页图的 sha256 与 `input_run.log` 的 INPUT 行、B 图读数文件的 sha256 与同一日志逐条比对（单 §10 第 2 条的机械化）。控制点逐点比对：名称（直接相同，或在 `bmap_georef.py` 的 `ALIASES` 里有映射）、地名表序号与 `name_on_map`、`source_kind`、`source_url`、`checked_by_main_session`、经纬度与控制点文件完全相等；有非 Wikidata 来源即报错。
+- 页图的 sha256 与 `input_run.log` 的 INPUT 行、B 图读数文件的 sha256 与同一日志逐条比对（单 §10 第 2 条的机械化）。控制点逐点比对：名称（直接相同，或在 `bmap_georef.py` 的 `ALIASES` 里有映射）、地名表序号与 `name_on_map`、`source_kind`、`source_url`、`checked_by_main_session`、经纬度与控制点文件完全相等；有非 Wikidata 来源即报错。验收返工后又加两组（§2.8）：控制点复核记录要与地名表、条目号和自身算术一致；每个页内位置要能在所引 claim 的 locator 原文里按原数值找到。
 - 裁定条目指向文档并给一段锚文字，校验器核文字仍在文档里。
 
 ## 2｜验证结果（逐项）
@@ -103,7 +103,7 @@ JACAR「資料画像の利用について」（https://www.jacar.archives.go.jp/
 
 本机起 `python3 -m http.server 8765 --bind 127.0.0.1 --directory <仓库根>`，切到本分支，打开：
 
-1. `http://127.0.0.1:8765/?research=data/sam/huanghe1938/huanghe1938_bmap_v3.geojson&research_sources=data/sam/huanghe1938/fronts_sources.json&research_provenance=data/sam/huanghe1938/provenance_v3.json`，年份拨到 1938。预期：右下状态面板多一行「点选（或轻触）一个研究要素查看出处」；点任一前锋点、决口叉或 14日夕 线（线的触控区约 16 px 宽），面板列出档案与档号（带［not_investigated］）、送付状日期「冲突：1939-07-07／昭和十四年十月七日（1939-10-07）（不择一）」、页、页内位置数、读数份数与模型（注「按文档推定」）、裁定文档与节、配准（bmap-r2-dedup，poly2，留一最大 8215.54 m；26 点，主会话核过 4 点，Wikidata 复核 22 点）、生成器与 `@43a336f`、四层许可；按「关闭出处」回到提示行；拖动或缩放地图后选择保持。iPad 竖屏上轻触同样生效，面板过长时可在面板内滚动。
+1. `http://127.0.0.1:8765/?research=data/sam/huanghe1938/huanghe1938_bmap_v3.geojson&research_sources=data/sam/huanghe1938/fronts_sources.json&research_provenance=data/sam/huanghe1938/provenance_v3.json`，年份拨到 1938。预期：右下状态面板多一行「点选（或轻触）一个研究要素查看出处」；点任一前锋点、决口叉或 14日夕 线（线的触控区约 16 px 宽），面板列出档案与档号（带［not_investigated］）、送付状日期「冲突：1939-07-07／昭和十四年十月七日（1939-10-07）（不择一）」、页、页内位置数、读数份数与模型（注「按文档推定」）、裁定文档与节、配准（「bmap-r2-dedup，poly2，留一最大 8215.54 m；控制点 26 个，主会话核过 4 个；坐标与 Wikidata 条目一致 22 个（抄录核对，不等于地名同定）」）、生成器与 `@43a336f`、四层许可；按「关闭出处」回到提示行；拖动或缩放地图后选择保持。iPad 竖屏上轻触同样生效，面板过长时可在面板内滚动。
 2. 同一地址去掉 `&research_provenance=…`：面板与改动前一样，没有出处行，点要素没有反应。
 3. 只留 `?research_provenance=data/sam/huanghe1938/provenance_v3.json`：左下或面板显示「研究图层未启用／配置错误」。
 
@@ -146,6 +146,19 @@ Sam 2026-12-28「两件都做」后补做。对 26 点里地名表未记主会�
 
 复核后同一清单的校验：`PROVENANCE OK`，L5 行变为 `present=28 … not_investigated=4`；`--require-complete` 剩 25 条 `E_INCOMPLETE`（控制点 4、页图渲染 8、页图同一文件 8、档号 1、送付状日期 1、来源 url 1、页图许可 1、衍生几何许可 1）。
 
+### 2.8 验收返工（R-1～R-4，第三轮）
+
+验收记录在 `sam/p1-11-acceptance-j4vaa5` 的 `docs/sam/audit/P1-11_acceptance.md`（验的是 `be4e803`，评 B、小修）。按 R-1～R-4 修；判据（1″ 还是逐轴 0.5″）与地名同定的标法按协调方指示不动，等 Sam 定；R-5（主会话 4 点复核进清单）是可选项，这轮没做。
+
+- **R-1** 校验器核控制点复核记录：`value` 严格八键；`qid` 必须等于 `source_url` 末段，且证据里有该条目的网址；`repo_lat/lon` 必须与地名表该条逐位相同；`diff_m` 由两组坐标按同一球半径（6371008.8 m）重算，差不超过 0.1 m；`verdict` 必须与判据一致。判据仍是「大圆距离 ≤31 m」，写成校验器里的常量 `RECHECK_MATCH_M`，Sam 若改逐轴判据只改这一处与清单的 `field` 说明。新错误码 `E_RECHECK`。
+- **R-2** 校验器核页内位置：每个 locator 的页号与 (x, y) 必须能在 `from` 指向的那条数据 claim 的 `locator` 原文里找到（`p06 (664.0,661.7)` 与 `p06 注记 (842,811)` 两种写法），数值按原文比，差 1e-4 像素也不放过。新错误码 `E_LOCATOR_TEXT`。
+- **R-3** 测试从 26 项加到 48 项：补上验收 §5.2 存活的 8 个变异各一条（事实缺 reason、冲突择值、非 Wikidata 单独触发、只删一层许可、locator 指向他页、裁定锚文字、`not_in_repo` 缺 location、路径穿越，另加证据路径穿越）；R-1 八条（含「如实记录的 mismatch 应通过」）；R-2 四条；真实清单上的四种篡改（`diff_m`、`repo_lat`、`qid`、locator x）各自失败。原「缺许可层」一条保留并改名为「license 清空」，另加只删 `page_image` 一层的用例。
+- **R-4** 文字：清单里 3 处「报告 §2.3」改为 §2.5（清单 sha256 随之变为 `d1815e12…`）；任务单抬头 11d 一句改为第二轮已做；§3 补第 6 条（`research_layer_core.js` 在白名单外）；面板配准一行改为「坐标与 Wikidata 条目一致 N 个（抄录核对，不等于地名同定）」，只数 `verdict: match` 的点。
+
+变异检查：在 `git archive` 出的副本上用验收方的 `mutants.py`（20 个变异）跑，结果 `killed 20/20`；另对这轮新加的检查自写 8 个变异（关掉 qid、证据网址、仓库坐标、距离重算、判定、键检查、locator 原文、locator 页号比较），`killed 8/8`。
+
+第三轮实跑：校验器 `PROVENANCE OK`（清单 sha256 `d1815e120b55f3e5174be889c22de2d12afdca7c7dde7b6e5fd1ded2a7b4a8d9`，L5 `present=28 not_investigated=4`），`--require-complete` 仍为 25 条；`check_provenance.test.js` exit 0「48 cases passed」；`research_layer_core.test.js`、`validate_research.test.js`、`georef_core.test.js`、`hydro_inventory.test.js` 都 exit 0；Python 三套 exit 0，`build_huanghe1938_bmap_v3_test.py` 仍是那条旧的跨机器浮点失败；`validate_research.js` 对 v3 exit 0；`node scripts/validate_atlas.js` exit 0，`✓ Jiangshan Atlas validation (full) passed in 18909.4 ms:`。
+
 ## 3｜规格偏差
 
 1. **11d 先缓后做**。第一轮因单 §7 与协调方「不自行大批联网核坐标」的指示有张力，只标了状态；Sam 2026-12-28「两件都做」后第二轮补做，结果见 §2.7。复核用 Wikidata 的机读数据接口而非条目网页，取的是同一份 P625；判据「≤1 角秒」是我定的，单里没规定。
@@ -153,7 +166,8 @@ Sam 2026-12-28「两件都做」后补做。对 26 点里地名表未记主会�
 3. **任务单抬头改了三行**，白名单外；是协调方点名要求记裁定。
 4. **清单格式的补充约定**（§1.1）：单 §4 没规定「记了值但未核」的写法、许可层挂在哪里、证据怎么写成可机械核对的形式，我按上面的方式定了，校验器按此执行。若要改，改的是清单与校验器两处，不涉数据。
 5. **点选查看的出错处理**：清单文件取不到时，按现有研究图层的 fail-closed 做法整层报「加载失败」；清单与数据对不上（数据集 id、修订号、要素集合）时，地图照常显示，只在面板写「出处清单不可用」，点击无反应。浏览器端不重算 sha256，完整核对交校验器。
-6. 未改：`fronts_sources.json` 与三份黄河数据、契约、`index.html`、上游代码。
+6. **`js/sam/research_layer_core.js` 在单 §6 白名单外**。§6 只列了 `research_layer.js` 与它的测试；参数解析与三个纯函数放进 core，是为了和现有研究图层一样能在 Node 里直接测，界面胶水仍在 `research_layer.js`。不带 `research_provenance` 时 core 的既有函数行为不变（原有测试照旧通过）。第一轮漏报，验收 R-4 指出后补记。
+7. 未改：`fronts_sources.json` 与三份黄河数据、契约、`index.html`、上游代码。
 
 ## 4｜七处差距的处理
 

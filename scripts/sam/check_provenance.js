@@ -16,6 +16,11 @@ const FACT_STATUSES = [...LINK_STATUSES, 'conflict'];
 const RINGS = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'];
 const LICENSE_LAYERS = ['catalog', 'page_image', 'derived_geometry', 'gcp_coordinates'];
 const COORD_SYSTEMS = ['page_px', 'mosaic_px'];
+// GCP recheck criterion (P1-11 report §2.7): great-circle distance <= 31 m (about 1 arc-second of latitude).
+// Whether to switch to per-axis <= 0.5" + 0.01" (acceptance §5.4) is pending Sam's ruling; change it here only.
+const RECHECK_MATCH_M = 31;
+const RECHECK_DIFF_TOLERANCE_M = 0.1;
+const RECHECK_KEYS = ['qid', 'lastrevid', 'wikidata_lat', 'wikidata_lon', 'repo_lat', 'repo_lon', 'diff_m', 'verdict'];
 const TOP_KEYS = ['provenance_schema', 'dataset', 'sources', 'pages', 'arms', 'arbitrations', 'gcp_sets', 'builds', 'features'];
 
 class UsageError extends Error {}
@@ -48,6 +53,20 @@ const nonEmpty = (value) => typeof value === 'string' && value.trim() !== '';
 const isSha = (value) => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
 const safeRelative = (value) => typeof value === 'string' && value !== '' && !value.startsWith('/') && !value.includes('\\')
   && !/^[A-Za-z]:/.test(value) && value.split('/').every((segment) => segment !== '' && segment !== '.' && segment !== '..');
+
+function greatCircleMeters(lat1, lon1, lat2, lon2) {
+  const rad = (degrees) => degrees * Math.PI / 180;
+  const h = Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lon2 - lon1) / 2) ** 2;
+  return 2 * 6371008.8 * Math.asin(Math.sqrt(h));
+}
+
+// Page-pixel positions written in a claim locator, e.g. "p06 (664.0,661.7) [...]" or "p06 注记 (842,811)".
+function locatorPositions(text) {
+  const out = [];
+  if (typeof text !== 'string') return out;
+  for (const match of text.matchAll(/(p\d{2,3})\s+(?:注记\s+)?\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)/g)) out.push({ page: match[1], x: Number(match[2]), y: Number(match[3]) });
+  return out;
+}
 
 function readJson(file, label) {
   let buffer;
@@ -266,6 +285,22 @@ function validate(manifest, dataset, context) {
       if (point.name !== point.gazetteer_name_on_map && !(aliasBuffer !== null && aliasBuffer.toString('utf8').includes(`'${point.gazetteer_name_on_map}':'${point.name}'`))) err('E_GCP', `${q}/name`, `no alias rule maps ${point.gazetteer_name_on_map} to ${point.name}`);
       for (const key of ['source_kind', 'source_url', 'checked_by_main_session']) if (record[key] !== point[key]) err('E_GCP', `${q}/${key}`, `gazetteer has ${JSON.stringify(record[key])}`);
       if (gp && (gp.lat !== record.lat || gp.lon !== record.lon)) err('E_GCP', `${q}`, `gcp coordinates (${gp.lat}, ${gp.lon}) differ from gazetteer (${record.lat}, ${record.lon})`);
+      // R-1: a present recheck must agree with the gazetteer, its own QID and its own arithmetic.
+      const recheck = point.wikidata_recheck;
+      if (isObject(recheck) && recheck.status === 'present') {
+        const r = `${q}/wikidata_recheck/value`;
+        const v = recheck.value;
+        if (!strictKeys(v, r, RECHECK_KEYS)) return;
+        if (!(typeof v.qid === 'string' && /^Q\d+$/.test(v.qid)) || point.source_url !== `https://www.wikidata.org/wiki/${v.qid}`) err('E_RECHECK', `${r}/qid`, `qid ${v.qid} does not match source_url ${point.source_url}`);
+        if (!(Array.isArray(recheck.evidence) && recheck.evidence.some((item) => isObject(item) && item.url === `https://www.wikidata.org/wiki/${v.qid}`))) err('E_RECHECK', `${q}/wikidata_recheck/evidence`, `no evidence url for ${v.qid}`);
+        if (v.repo_lat !== record.lat || v.repo_lon !== record.lon) err('E_RECHECK', `${r}/repo_lat`, `repo coordinates (${v.repo_lat}, ${v.repo_lon}) differ from gazetteer (${record.lat}, ${record.lon})`);
+        const numbers = [v.wikidata_lat, v.wikidata_lon, v.repo_lat, v.repo_lon, v.diff_m];
+        if (!numbers.every(Number.isFinite)) { err('E_RECHECK', r, 'coordinates and diff_m must be finite numbers'); return; }
+        const distance = greatCircleMeters(v.repo_lat, v.repo_lon, v.wikidata_lat, v.wikidata_lon);
+        if (Math.abs(distance - v.diff_m) > RECHECK_DIFF_TOLERANCE_M) err('E_RECHECK', `${r}/diff_m`, `recomputed distance is ${distance.toFixed(2)} m`);
+        const verdict = distance <= RECHECK_MATCH_M ? 'match' : 'mismatch';
+        if (v.verdict !== verdict) err('E_RECHECK', `${r}/verdict`, `distance ${distance.toFixed(2)} m gives ${verdict} under the ${RECHECK_MATCH_M} m criterion`);
+      }
     });
     if (nonWikidata.length) err('E_GCP_NON_WIKIDATA', `${p}/points`, `control points not from Wikidata: ${nonWikidata.join(', ')}`);
     gcpSummaries.push(`gcp ${id} points=${set.points.length} wikidata=${wikidata} checked_by_main_session=${checked}`);
@@ -340,6 +375,10 @@ function validate(manifest, dataset, context) {
       if (!Number.isFinite(locator.x) || !Number.isFinite(locator.y)) err('E_TYPE', q, 'x and y must be finite numbers');
       if (!COORD_SYSTEMS.includes(locator.coord_system)) err('E_TYPE', `${q}/coord_system`, `coord_system must be one of ${COORD_SYSTEMS.join(', ')}`);
       if (!Array.isArray(entry.claim_ids) || !entry.claim_ids.includes(locator.from)) err('E_REF', `${q}/from`, `locator source ${locator.from} is not one of this feature's claims`);
+      // R-2: the page and pixel position must be written, with these values, in the cited claim's locator text.
+      const claim = claims.find((item) => item && item.claim_id === locator.from);
+      const page = Object.prototype.hasOwnProperty.call(pages, locator.page_id) && isObject(pages[locator.page_id]) ? pages[locator.page_id].page_no : null;
+      if (claim && !locatorPositions(claim.locator).some((pos) => pos.page === page && pos.x === locator.x && pos.y === locator.y)) err('E_LOCATOR_TEXT', q, `claim ${locator.from} locator text has no ${page} (${locator.x},${locator.y})`);
       count('L3', 'present', q);
     });
     ringHas('L3', locators.length > 0);

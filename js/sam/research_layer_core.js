@@ -68,7 +68,7 @@
     const set = entry.gcp_set && manifest.gcp_sets ? manifest.gcp_sets[entry.gcp_set] : null;
     if (set) {
       const points = Array.isArray(set.points) ? set.points : [];
-      lines.push(`配准：${entry.gcp_set}，${provenanceFactText(set.transform)}，留一最大 ${provenanceFactText(set.loo_max_m)} m；控制点 ${points.length} 个，主会话核过 ${points.filter((point) => point.checked_by_main_session === true).length} 个，对 Wikidata 原页复核 ${points.filter((point) => point.wikidata_recheck && point.wikidata_recheck.status === 'present').length} 个`);
+      lines.push(`配准：${entry.gcp_set}，${provenanceFactText(set.transform)}，留一最大 ${provenanceFactText(set.loo_max_m)} m；控制点 ${points.length} 个，主会话核过 ${points.filter((point) => point.checked_by_main_session === true).length} 个；坐标与 Wikidata 条目一致 ${points.filter((point) => point.wikidata_recheck && point.wikidata_recheck.status === 'present' && point.wikidata_recheck.value && point.wikidata_recheck.value.verdict === 'match').length} 个（抄录核对，不等于地名同定）`);
     } else lines.push('配准：［缺］');
     const build = entry.build && manifest.builds ? manifest.builds[entry.build] : null;
     lines.push(build ? `生成：${String(build.generator && build.generator.path || '').split('/').pop()} @${String(provenanceFactText(build.generated_at_commit)).slice(0, 7)}` : '生成：［缺］');
