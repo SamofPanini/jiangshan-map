@@ -2239,15 +2239,30 @@
      "source_url": "https://www.wikidata.org/wiki/Q13675699",
      "checked_by_main_session": false,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "本棒按协调方指示不自行批量联网核坐标；逐点对 Wikidata 原页留待单 §7 11d",
+      "value": {
+       "qid": "Q13675699",
+       "lastrevid": 2526583198,
+       "wikidata_lat": 34.73109,
+       "wikidata_lon": 114.0254595,
+       "repo_lat": 34.73109,
+       "repo_lon": 114.02546,
+       "diff_m": 0.0,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q13675699",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2526583198，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 中牟 | Q13675699 |"
        }
-      ]
+      ],
+      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
      }
     },
     {
@@ -2258,15 +2273,30 @@
      "source_url": "https://www.wikidata.org/wiki/Q10908122",
      "checked_by_main_session": false,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "本棒按协调方指示不自行批量联网核坐标；逐点对 Wikidata 原页留待单 §7 11d",
+      "value": {
+       "qid": "Q10908122",
+       "lastrevid": 2580999788,
+       "wikidata_lat": 34.29164,
+       "wikidata_lon": 114.20125,
+       "repo_lat": 34.29166667,
+       "repo_lon": 114.20138889,
+       "diff_m": 13.1,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q10908122",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2580999788，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 南曹集 | Q10908122 |"
        }
-      ]
+      ],
+      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
      }
     },
     {
@@ -2277,15 +2307,30 @@
      "source_url": "https://www.wikidata.org/wiki/Q10918408",
      "checked_by_main_session": false,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "本棒按协调方指示不自行批量联网核坐标；逐点对 Wikidata 原页留待单 §7 11d",
+      "value": {
+       "qid": "Q10918408",
+       "lastrevid": 2581002140,
+       "wikidata_lat": 34.10685,
+       "wikidata_lon": 114.49614,
+       "repo_lat": 34.10694444,
+       "repo_lon": 114.49611111,
+       "diff_m": 10.8,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q10918408",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2581002140，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 呂潭 | Q10918408 |"
        }
-      ]
+      ],
+      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
      }
     },
     {
@@ -2296,15 +2341,30 @@
      "source_url": "https://www.wikidata.org/wiki/Q198061",
      "checked_by_main_session": false,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "本棒按协调方指示不自行批量联网核坐标；逐点对 Wikidata 原页留待单 §7 11d",
+      "value": {
+       "qid": "Q198061",
+       "lastrevid": 2575882283,
+       "wikidata_lat": 33.62502,
+       "wikidata_lon": 114.6418,
+       "repo_lat": 33.625,
+       "repo_lon": 114.64166667,
+       "diff_m": 12.5,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q198061",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2575882283，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 周家口 | Q198061 |"
        }
-      ]
+      ],
+      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
      }
     },
     {
@@ -2315,15 +2375,30 @@
      "source_url": "https://www.wikidata.org/wiki/Q10926336",
      "checked_by_main_session": false,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "本棒按协调方指示不自行批量联网核坐标；逐点对 Wikidata 原页留待单 §7 11d",
+      "value": {
+       "qid": "Q10926336",
+       "lastrevid": 2526555773,
+       "wikidata_lat": 34.7399,
+       "wikidata_lon": 113.81801,
+       "repo_lat": 34.74,
+       "repo_lon": 113.81805556,
+       "diff_m": 11.9,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q10926336",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2526555773，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 圃田集 | Q10926336 |"
        }
-      ]
+      ],
+      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
      }
     },
     {
@@ -2334,15 +2409,30 @@
      "source_url": "https://www.wikidata.org/wiki/Q10929324",
      "checked_by_main_session": false,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "本棒按协调方指示不自行批量联网核坐标；逐点对 Wikidata 原页留待单 §7 11d",
+      "value": {
+       "qid": "Q10929324",
+       "lastrevid": 2526556407,
+       "wikidata_lat": 34.065555555556,
+       "wikidata_lon": 114.86277777778,
+       "repo_lat": 34.06555556,
+       "repo_lon": 114.86277778,
+       "diff_m": 0.0,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q10929324",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2526556407，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 太康 | Q10929324 |"
        }
-      ]
+      ],
+      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
      }
     },
     {
@@ -2353,15 +2443,30 @@
      "source_url": "https://www.wikidata.org/wiki/Q10929418",
      "checked_by_main_session": false,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "本棒按协调方指示不自行批量联网核坐标；逐点对 Wikidata 原页留待单 §7 11d",
+      "value": {
+       "qid": "Q10929418",
+       "lastrevid": 2526556521,
+       "wikidata_lat": 34.41185,
+       "wikidata_lon": 114.19774,
+       "repo_lat": 34.41194444,
+       "repo_lon": 114.19777778,
+       "diff_m": 11.1,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q10929418",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2526556521，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 尉氏 | Q10929418 |"
        }
-      ]
+      ],
+      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
      }
     },
     {
@@ -2372,15 +2477,30 @@
      "source_url": "https://www.wikidata.org/wiki/Q11053848",
      "checked_by_main_session": false,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "本棒按协调方指示不自行批量联网核坐标；逐点对 Wikidata 原页留待单 §7 11d",
+      "value": {
+       "qid": "Q11053848",
+       "lastrevid": 2523419488,
+       "wikidata_lat": 34.21432,
+       "wikidata_lon": 114.5648,
+       "repo_lat": 34.21444444,
+       "repo_lon": 114.56472222,
+       "diff_m": 15.6,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q11053848",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2523419488，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 崔橋 | Q11053848 |"
        }
-      ]
+      ],
+      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
      }
     },
     {
@@ -2393,7 +2513,7 @@
      "wikidata_recheck": {
       "value": null,
       "status": "not_investigated",
-      "reason": "地名表记主会话核过（checked_by_main_session: true），核对记录本身未入仓库；本棒未再对 Wikidata 原页复核",
+      "reason": "地名表记主会话核过（checked_by_main_session: true），核对记录本身未入仓库；2026-12-28 复核按 Sam 指示只做其余 22 点，这 4 点未再对 Wikidata 原页复核",
       "evidence": [
        {
         "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
@@ -2412,7 +2532,7 @@
      "wikidata_recheck": {
       "value": null,
       "status": "not_investigated",
-      "reason": "地名表记主会话核过（checked_by_main_session: true），核对记录本身未入仓库；本棒未再对 Wikidata 原页复核",
+      "reason": "地名表记主会话核过（checked_by_main_session: true），核对记录本身未入仓库；2026-12-28 复核按 Sam 指示只做其余 22 点，这 4 点未再对 Wikidata 原页复核",
       "evidence": [
        {
         "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
@@ -2431,7 +2551,7 @@
      "wikidata_recheck": {
       "value": null,
       "status": "not_investigated",
-      "reason": "地名表记主会话核过（checked_by_main_session: true），核对记录本身未入仓库；本棒未再对 Wikidata 原页复核",
+      "reason": "地名表记主会话核过（checked_by_main_session: true），核对记录本身未入仓库；2026-12-28 复核按 Sam 指示只做其余 22 点，这 4 点未再对 Wikidata 原页复核",
       "evidence": [
        {
         "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
@@ -2448,15 +2568,30 @@
      "source_url": "https://www.wikidata.org/wiki/Q11082280",
      "checked_by_main_session": false,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "本棒按协调方指示不自行批量联网核坐标；逐点对 Wikidata 原页留待单 §7 11d",
+      "value": {
+       "qid": "Q11082280",
+       "lastrevid": 2523424254,
+       "wikidata_lat": 33.3547,
+       "wikidata_lon": 115.18921,
+       "repo_lat": 33.35472222,
+       "repo_lon": 115.18916667,
+       "diff_m": 4.7,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q11082280",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2523424254，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 新安 | Q11082280 |"
        }
-      ]
+      ],
+      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
      }
     },
     {
@@ -2467,15 +2602,30 @@
      "source_url": "https://www.wikidata.org/wiki/Q11083966",
      "checked_by_main_session": false,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "本棒按协调方指示不自行批量联网核坐标；逐点对 Wikidata 原页留待单 §7 11d",
+      "value": {
+       "qid": "Q11083966",
+       "lastrevid": 2523425032,
+       "wikidata_lat": 33.54754,
+       "wikidata_lon": 114.84738,
+       "repo_lat": 33.5475,
+       "repo_lon": 114.8475,
+       "diff_m": 12.0,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q11083966",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2523425032，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 新站 | Q11083966 |"
        }
-      ]
+      ],
+      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
      }
     },
     {
@@ -2486,15 +2636,30 @@
      "source_url": "https://www.wikidata.org/wiki/Q11090585",
      "checked_by_main_session": false,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "本棒按协调方指示不自行批量联网核坐标；逐点对 Wikidata 原页留待单 §7 11d",
+      "value": {
+       "qid": "Q11090585",
+       "lastrevid": 2523426333,
+       "wikidata_lat": 34.83462,
+       "wikidata_lon": 114.67545,
+       "repo_lat": 34.83472222,
+       "repo_lon": 114.67555556,
+       "diff_m": 14.9,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q11090585",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2523426333，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 曲興集 | Q11090585 |"
        }
-      ]
+      ],
+      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
      }
     },
     {
@@ -2505,15 +2670,30 @@
      "source_url": "https://www.wikidata.org/wiki/Q10929458",
      "checked_by_main_session": false,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "本棒按协调方指示不自行批量联网核坐标；逐点对 Wikidata 原页留待单 §7 11d",
+      "value": {
+       "qid": "Q10929458",
+       "lastrevid": 2526556563,
+       "wikidata_lat": 34.55064,
+       "wikidata_lon": 114.76878,
+       "repo_lat": 34.55055556,
+       "repo_lon": 114.76888889,
+       "diff_m": 13.7,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q10929458",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2526556563，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 杞縣 | Q10929458 |"
        }
-      ]
+      ],
+      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
      }
     },
     {
@@ -2526,7 +2706,7 @@
      "wikidata_recheck": {
       "value": null,
       "status": "not_investigated",
-      "reason": "地名表记主会话核过（checked_by_main_session: true），核对记录本身未入仓库；本棒未再对 Wikidata 原页复核",
+      "reason": "地名表记主会话核过（checked_by_main_session: true），核对记录本身未入仓库；2026-12-28 复核按 Sam 指示只做其余 22 点，这 4 点未再对 Wikidata 原页复核",
       "evidence": [
        {
         "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
@@ -2543,15 +2723,30 @@
      "source_url": "https://www.wikidata.org/wiki/Q11129810",
      "checked_by_main_session": false,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "本棒按协调方指示不自行批量联网核坐标；逐点对 Wikidata 原页留待单 §7 11d",
+      "value": {
+       "qid": "Q11129810",
+       "lastrevid": 2526572049,
+       "wikidata_lat": 33.4493447,
+       "wikidata_lon": 114.9014572,
+       "repo_lat": 33.449345,
+       "repo_lon": 114.90145694,
+       "diff_m": 0.0,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q11129810",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2526572049，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 水寨集 | Q11129810 |"
        }
-      ]
+      ],
+      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
      }
     },
     {
@@ -2562,15 +2757,30 @@
      "source_url": "https://www.wikidata.org/wiki/Q13965907",
      "checked_by_main_session": false,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "本棒按协调方指示不自行批量联网核坐标；逐点对 Wikidata 原页留待单 §7 11d",
+      "value": {
+       "qid": "Q13965907",
+       "lastrevid": 2581034609,
+       "wikidata_lat": 33.81104,
+       "wikidata_lon": 114.66626,
+       "repo_lat": 33.81111111,
+       "repo_lon": 114.66638889,
+       "diff_m": 14.3,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q13965907",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2581034609，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 清河驛 | Q13965907 |"
        }
-      ]
+      ],
+      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
      }
     },
     {
@@ -2581,15 +2791,30 @@
      "source_url": "https://www.wikidata.org/wiki/Q10929327",
      "checked_by_main_session": false,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "本棒按协调方指示不自行批量联网核坐标；逐点对 Wikidata 原页留待单 §7 11d",
+      "value": {
+       "qid": "Q10929327",
+       "lastrevid": 2523412028,
+       "wikidata_lat": 34.4262,
+       "wikidata_lon": 115.06731,
+       "repo_lat": 34.42611111,
+       "repo_lon": 115.06722222,
+       "diff_m": 12.7,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q10929327",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2523412028，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 睢縣 | Q10929327 |"
        }
-      ]
+      ],
+      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
      }
     },
     {
@@ -2600,15 +2825,30 @@
      "source_url": "https://www.wikidata.org/wiki/Q10929368",
      "checked_by_main_session": false,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "本棒按协调方指示不自行批量联网核坐标；逐点对 Wikidata 原页留待单 §7 11d",
+      "value": {
+       "qid": "Q10929368",
+       "lastrevid": 2526556492,
+       "wikidata_lat": 34.83367,
+       "wikidata_lon": 114.81517,
+       "repo_lat": 34.83361111,
+       "repo_lon": 114.81527778,
+       "diff_m": 11.8,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q10929368",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2526556492，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 蘭封 | Q10929368 |"
        }
-      ]
+      ],
+      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
      }
     },
     {
@@ -2619,15 +2859,30 @@
      "source_url": "https://www.wikidata.org/wiki/Q11087397",
      "checked_by_main_session": false,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "本棒按协调方指示不自行批量联网核坐标；逐点对 Wikidata 原页留待单 §7 11d",
+      "value": {
+       "qid": "Q11087397",
+       "lastrevid": 2526568011,
+       "wikidata_lat": 33.787723,
+       "wikidata_lon": 114.5291854,
+       "repo_lat": 33.78772306,
+       "repo_lon": 114.529185,
+       "diff_m": 0.0,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q11087397",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2526568011，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 西華 | Q11087397 |"
        }
-      ]
+      ],
+      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
      }
     },
     {
@@ -2638,15 +2893,30 @@
      "source_url": "https://www.wikidata.org/wiki/Q10929535",
      "checked_by_main_session": false,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "本棒按协调方指示不自行批量联网核坐标；逐点对 Wikidata 原页留待单 §7 11d",
+      "value": {
+       "qid": "Q10929535",
+       "lastrevid": 2526556678,
+       "wikidata_lat": 34.47695,
+       "wikidata_lon": 114.47185,
+       "repo_lat": 34.47694444,
+       "repo_lon": 114.47194444,
+       "diff_m": 8.7,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q10929535",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2526556678，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 通許 | Q10929535 |"
        }
-      ]
+      ],
+      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
      }
     },
     {
@@ -2657,15 +2927,30 @@
      "source_url": "https://www.wikidata.org/wiki/Q13977217",
      "checked_by_main_session": false,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "本棒按协调方指示不自行批量联网核坐标；逐点对 Wikidata 原页留待单 §7 11d",
+      "value": {
+       "qid": "Q13977217",
+       "lastrevid": 2523449613,
+       "wikidata_lat": 33.55999,
+       "wikidata_lon": 115.13765,
+       "repo_lat": 33.56,
+       "repo_lon": 115.13777778,
+       "diff_m": 11.9,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q13977217",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2523449613，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 錢店 | Q13977217 |"
        }
-      ]
+      ],
+      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
      }
     },
     {
@@ -2676,15 +2961,30 @@
      "source_url": "https://www.wikidata.org/wiki/Q208471",
      "checked_by_main_session": false,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "本棒按协调方指示不自行批量联网核坐标；逐点对 Wikidata 原页留待单 §7 11d",
+      "value": {
+       "qid": "Q208471",
+       "lastrevid": 2589437930,
+       "wikidata_lat": 34.795,
+       "wikidata_lon": 114.345,
+       "repo_lat": 34.795,
+       "repo_lon": 114.345,
+       "diff_m": 0.0,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q208471",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2589437930，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 開封 | Q208471 |"
        }
-      ]
+      ],
+      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
      }
     },
     {
@@ -2695,15 +2995,30 @@
      "source_url": "https://www.wikidata.org/wiki/Q10929326",
      "checked_by_main_session": false,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "本棒按协调方指示不自行批量联网核坐标；逐点对 Wikidata 原页留待单 §7 11d",
+      "value": {
+       "qid": "Q10929326",
+       "lastrevid": 2526556410,
+       "wikidata_lat": 33.7321,
+       "wikidata_lon": 114.88244,
+       "repo_lat": 33.73222222,
+       "repo_lon": 114.8825,
+       "diff_m": 14.7,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q10929326",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2526556410，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 陳州 | Q10929326 |"
        }
-      ]
+      ],
+      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
      }
     },
     {
@@ -2714,15 +3029,30 @@
      "source_url": "https://www.wikidata.org/wiki/Q2962659",
      "checked_by_main_session": false,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "本棒按协调方指示不自行批量联网核坐标；逐点对 Wikidata 原页留待单 §7 11d",
+      "value": {
+       "qid": "Q2962659",
+       "lastrevid": 2523463937,
+       "wikidata_lat": 34.67102,
+       "wikidata_lon": 114.52907,
+       "repo_lat": 34.67111111,
+       "repo_lon": 114.52916667,
+       "diff_m": 13.4,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q2962659",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2523463937，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 陳留 | Q2962659 |"
        }
-      ]
+      ],
+      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
      }
     }
    ]
