@@ -202,6 +202,24 @@ const identityOf = (m) => m.gcp_sets['set-1'].points[0].identity;
   { const m = clone(realValue); byName(m, '周家口').identity.value.level = 'successor_unit'; fails(runReal(m), 'E_IDENTITY', /gives containing_unit/); }
   { const m = clone(realValue); byName(m, '南曹集').wikidata_recheck.value.dlon_arcsec = 0.1; fails(runReal(m), 'E_RECHECK', /recomputed longitude difference/); }
   ok('real v3 manifest: 周家口 and 開封 are containing_unit, 24 successor_unit, 26 matches; tampering fails');
+  // P1-13: lastrevid type; P1-11 §8 stop rule (3 or more honest mismatches stop, 2 do not).
+  { const m = clone(realValue); point(m).wikidata_recheck.value.lastrevid = String(point(m).wikidata_recheck.value.lastrevid); fails(runReal(m), 'E_RECHECK', /lastrevid must be a positive integer/); }
+  { const m = clone(realValue); point(m).wikidata_recheck.value.lastrevid = 0; fails(runReal(m), 'E_RECHECK', /lastrevid must be a positive integer/); }
+  { const m = clone(realValue); point(m).wikidata_recheck.value.lastrevid = 1.5; fails(runReal(m), 'E_RECHECK', /lastrevid must be a positive integer/); }
+  const shift = (item) => {
+    const v = item.wikidata_recheck.value;
+    v.wikidata_lat = v.repo_lat + 0.001;
+    v.dlat_arcsec = Math.abs(v.wikidata_lat - v.repo_lat) * 3600;
+    v.dlon_arcsec = Math.abs(v.wikidata_lon - v.repo_lon) * 3600;
+    const rad = (d) => d * Math.PI / 180;
+    const h = Math.sin(rad(v.wikidata_lat - v.repo_lat) / 2) ** 2 + Math.cos(rad(v.repo_lat)) * Math.cos(rad(v.wikidata_lat)) * Math.sin(rad(v.wikidata_lon - v.repo_lon) / 2) ** 2;
+    v.diff_m = 2 * 6371008.8 * Math.asin(Math.sqrt(h));
+    v.verdict = 'mismatch';
+  };
+  const points = (m) => m.gcp_sets['bmap-r2-dedup'].points;
+  { const m = clone(realValue); points(m).slice(0, 2).forEach(shift); const result = runReal(m); assert.equal(result.code, 0, result.stdout); assert.doesNotMatch(result.stdout, /E_GCP_MISMATCH_STOP/); }
+  { const m = clone(realValue); points(m).slice(0, 3).forEach(shift); const result = runReal(m); fails(result, 'E_GCP_MISMATCH_STOP', /3 control points do not match Wikidata/); assert.equal((result.stdout.match(/^ERROR /gm) || []).length, 1, result.stdout); }
+  ok('real v3 manifest: lastrevid must be a positive integer; 2 honest mismatches pass, 3 stop (P1-11 §8)');
 }
 
 // 6. CLI: unknown or missing arguments exit non-zero; identical input gives identical bytes.
