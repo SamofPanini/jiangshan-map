@@ -4,6 +4,8 @@
 
 ## 1. 结论
 
+> **复验（2026-12-28，`6e34c87`）：R-1～R-4 全部落实，云端部分通过，见 §9。** 以下 §1–§8 是对 `be4e803` 的首轮记录，保留原样。
+
 评分 B，退回小修：R-1～R-4（§6）修完、由验收方复验后即可算云端部分通过，不需要重做。出处清单的内容经独立复核是对的：15 个要素各有一条，指向的文件都在、sha256 都对得上，三份黄河数据、地名表、控制点文件、契约和上游代码一个字节都没动，送付状日期两说并存没有择一，档号仍标未核，没有任何坐标或日期由模型补造。校验器对结构性的破坏是真的 fail-closed（自写 24 项结构探针全部拒绝）。
 
 扣分归属如下。执行方：清单里自己加的两组数值（控制点复核记录、页内像素坐标）明明能离线对照，校验器却没核，改了也照样 `PROVENANCE OK`；测试套件对校验器做 20 个变异只杀死 12 个，报告说测过的「缺许可层」实际测到的是另一条分支；`js/sam/research_layer_core.js` 在任务单 §6 白名单之外，报告没列为偏差；三处文字过期。规格方：单 §5 只要求结构检查，「状态值本身是不是真的」（例如把未核的档号改成已核）没有机器能拦，这是单的设计边界，不算执行失误；单也没给清单生成脚本和 Wikidata 复核脚本在仓库里留位置，所以清单本身不能重生成；「1 角秒」判据单里没规定。
@@ -70,7 +72,7 @@ struct_diffs=0 nonfloat_diffs=0 floats=332 differing_floats=145 max_abs_diff=1.4
 
 在 `git archive` 出来的仓库副本上逐项破坏、跑校验器、还原。结构类 24 项全部按预期拒绝（基线通过）：要素的 L2／L4／L5 清空又不写缺口（`E_RING_EMPTY`）；读数文件 sha256 在清单里改、在磁盘上改（`E_SHA_MISMATCH`）；指向不存在的文件（`E_FILE_MISSING`）；`../` 路径（`E_PATH`）；`present` 而 sha256 为 null；`not_in_repo` 缺 `location`；未核事实缺 `reason`；冲突只剩一个候选、冲突却择了值（`E_CONFLICT`）；证据锚文字不在文件里、证据文件不存在、裁定锚文字不在文档里（`E_ANCHOR`）；数据坐标末位改一个数字（`E_DATASET_SHA`）；地名表改一个控制点坐标并把 sha256 重新钉上（`E_GCP`）；控制点改成非 Wikidata 来源（`E_GCP_NON_WIKIDATA`）；要素改名（多一缺一）；页内位置指向本要素以外的页；未知顶层键；删掉页图许可层；`--require-complete`。
 
-语义类 9 项里 7 项放行（`PROVENANCE OK`），分两类：
+语义类 9 项里 8 项放行（`PROVENANCE OK`），分两类（复验时更正：首轮这里误写为 7 项，按下列两类实数是 4＋4）：
 
 1. **能离线核却没核（执行方）**：控制点复核记录里 `diff_m` 改成 900 而 `verdict` 仍是 match；`repo_lat` 改得与地名表不同；`qid` 改得与 `source_url` 不同；某要素第一个页内位置 x 挪 500 像素，已不对应数据 `claims[].locator` 里的那段文字。这四组值清单自己写了、对照物就在仓库里，校验器应当核（R-1、R-2）。我另外用脚本核了真实清单：22 点的 `repo_lat/lon` 与地名表逐位相同、`qid` 与 `source_url` 一致、`diff_m` 重算差都不到 0.1 m，所以**现有数据没问题，问题在没人看守**。
 2. **状态本身是否属实（规格边界）**：把档号的 `not_investigated` 改成 `present`（证据原文还写着「按标题对应」）、把送付状日期的冲突直接定成 1939-07-07 并删掉候选、把读数模型从「按文档推定」改成 `present`、给一个前锋要素挂上不相干的 14日夕 描线读数，都能通过。单 §5 没要求这类检查，校验器本来就只能看结构；但这意味着「未完成项被当完成」只靠人看 diff 才能发现。建议（不作本单返工）：P1-12 或发布前加一条「状态只能往完成方向走，且每次从 `not_investigated`／`conflict` 变成 `present`，必须新增一条指向页图（L2）或公开网页的证据」的比对检查，对照上一版已提交的清单。
@@ -151,3 +153,53 @@ iPad 竖屏上请特别看三件事：轻触一个前锋点，是被地图的拖
 风险有四点。其一，仓库是公开的，清单里写了 JACAR 条款摘要和「推定为防衛研究所提供」，但没有页图、没有原文段落，按 AGENTS §7 可以公开；只是档号未核，「防卫研究所」这层推定若错了，公开记录里要再改一次。其二，原件到了之后清单会重写（sha256 变），main 上会多一次改动，代价小。其三，校验器的语义缺口（§5.1 第 2 类）合进 main 后仍在，后来者若直接把 `not_investigated` 改成 `present`，没有机器会拦，要靠评审。其四，main 上仍有一条 v3 逐字节测试长期失败，这不是本单引入的，但合入时最好在 ROADMAP 里点名它由 P1-9b 处理，免得被当成新回归。
 
 不合的代价是等原件。D5 送付状页与 B 图 8 页还没上传，等待时间不定；如果你打算这几天就传，一起补验再合也可以。
+
+## 9. 复验（`be4e803..6e34c87`）
+
+复验对象是执行方返工提交 `6e34c87`（「fix(sam): P1-11 acceptance rework R-1..R-4」），改了 7 个文件：校验器、校验器测试、`research_layer_core.js` 一行面板文字及其测试一行、清单 3 处节号、报告、任务单抬头一行。`git diff --quiet be4e803 6e34c87` 对三份黄河数据、来源记录、地名表、契约、`index.html`、`validate_atlas.js`、`research_layer.js` 为真。所有检查都在 `git archive 6e34c87` 出的副本上跑，跑完核对清单与原文件逐字节相同。
+
+**结论：通过。** 首轮评分 B 记的是 `be4e803` 交付时的状态，不改；返工本身没有新的扣分，四项都按要求做到，而且做得比要求的紧（例如 R-1 还要求证据里有该条目网址、`value` 严格八键）。判据、同定标法、是否先合入 main 三件仍等 Sam，本线程没有合入。
+
+### 9.1 实跑
+
+JS 五套 exit 0：`check_provenance.test.js`「48 cases passed」（26 → 48）；`research_layer_core.test.js`、`validate_research.test.js`、`georef_core.test.js`、`hydro_inventory.test.js` 照旧全过。Python 三套 exit 0，`build_huanghe1938_bmap_v3_test.py` 仍是那条在 main 上也失败的跨机器浮点断言（§4），没有新失败。
+
+```text
+check_provenance: provenance data/sam/huanghe1938/provenance_v3.json sha256=d1815e120b55f3e5174be889c22de2d12afdca7c7dde7b6e5fd1ded2a7b4a8d9 features=15 sources=2 pages=8 arms=42 arbitrations=9 gcp_sets=1 builds=1
+ring L5 present=28 not_in_repo=0 not_investigated=4 no_access=0 known_absent=0 conflict=0
+gaps not_investigated=24 conflict=1
+PROVENANCE OK
+--require-complete: exit 1, E_INCOMPLETE=25, 其他错误 0
+node scripts/validate_atlas.js: exit 0（末行 110 curated regional/rival regime profiles verified）
+```
+
+清单只变了 3 处「§2.3 → §2.5」，sha256 由 `aefee331…` 变为 `d1815e12…`，报告已跟着改。
+
+### 9.2 重放首轮探针与变异
+
+`probe.js` 重放 33 项：结构类 24 项照旧全部拒绝；首轮放行的 8 项里，执行方可修的 4 项现在都被拦下——`diff_m`=900 而判 match、`repo_lat` 与地名表不同、`qid` 与 `source_url` 不同（三者都报 `E_RECHECK`），页内位置 x 挪 500 像素（`E_LOCATOR_TEXT`）。仍然放行的 4 项都是 §5.1 第 2 类的规格边界：把未核档号改成 `present`、把送付状日期冲突直接定成一个值、把「按文档推定」的读数模型改成 `present`、给要素挂不相干的读数臂。这几项不是本单要求，处理建议见 §5.1。
+
+`mutants.py` 重放首轮 20 个变异：**killed 20/20**（首轮 12/20）。
+
+### 9.3 针对新检查的补充探针（`probe2.js`）与变异（`mutants2.py`）
+
+| 探针 | 结果 |
+|---|---|
+| 页内位置 y 挪 0.1 像素 | 拒绝，`E_LOCATOR_TEXT` |
+| 同一 claim 原文里写着的另一个位置互换 | 通过（应当通过） |
+| 如实记录的 mismatch（Wikidata 坐标挪约 40 km，`diff_m` 重算，`verdict: mismatch`） | 通过（应当通过：记录如实，结论交 §10 的停止规则） |
+| 复核证据网址指向别的条目 | 拒绝，`E_RECHECK` |
+| 复核记录多一个键 | 拒绝，`E_KEY_UNKNOWN` |
+| `verdict` 写 mismatch 而距离只有 15 m | 拒绝，`E_RECHECK` |
+| `lastrevid` 写成字符串 `"latest"` | **通过**（未查类型） |
+
+对新加的 8 条检查做变异（关掉 qid、证据网址、仓库坐标、距离重算、判定各一条，判据从 31 m 放宽到 3100 m，locator 原文比对整条关掉，比对时忽略 y）：**killed 8/8**。执行方自报的另 8 个变异我没有逐一复现，但覆盖的是同一批检查，以上结果足以说明测试能抓住它们。
+
+### 9.4 遗留（均不阻塞）
+
+- `lastrevid` 未查是否为正整数；它是复核可追溯的关键（Wikidata 坐标会被改），建议顺手加一行类型检查。
+- 如实记录的 mismatch 会通过，这是对的；但单 §10「3 点以上不符即停」目前只靠人读，建议校验器在汇总行里报 `recheck mismatch=N`，N≥3 时非零退出。
+- 判据仍是常量 31 m（`RECHECK_MATCH_M`），代码注释写明待 Sam 定；改成逐轴 0.5″＋0.01″ 时 26 点仍全部通过（§5.3、§5.4 已核）。
+- 地名同定的标法（§5.5）未动，面板文字已改成「坐标与 Wikidata 条目一致 22 个（抄录核对，不等于地名同定）」，不会再被读成同定已核。
+- R-5（主会话 4 点复核进清单）执行方本轮没做，可选；我在 §5.3 核过的结果仍只在本记录里。
+- 浏览器终验仍是 Sam 的，网址与要看的三件事见 §7，面板配准一行的预期文字以本节为准。
