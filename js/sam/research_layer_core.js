@@ -7,13 +7,77 @@
     const params = new URLSearchParams(search || '');
     const data = params.get('research');
     const sources = params.get('research_sources');
-    if (data === null && sources === null) return { enabled: false, error: null };
+    if (data === null && sources === null) return params.get('research_provenance') === null ? { enabled: false, error: null } : { enabled: false, error: 'research_provenance needs research and research_sources' };
     if (!data || !sources) return { enabled: false, error: 'research and research_sources must be supplied together' };
     const invalid = (value) => !/^[A-Za-z0-9_./-]+$/.test(value)
       || value.startsWith('/') || !/\.(?:geojson|json)$/.test(value)
       || value.split('/').some((segment) => segment === '' || segment === '..');
     if (invalid(data) || invalid(sources)) return { enabled: false, error: 'research paths must be repository-relative paths without .. segments' };
-    return { enabled: true, dataPath: data, sourcesPath: sources, error: null };
+    const provenance = params.get('research_provenance');
+    if (provenance === null) return { enabled: true, dataPath: data, sourcesPath: sources, error: null };
+    if (invalid(provenance)) return { enabled: false, error: 'research paths must be repository-relative paths without .. segments' };
+    return { enabled: true, dataPath: data, sourcesPath: sources, provenancePath: provenance, error: null };
+  }
+
+  // P1-11: provenance manifest (sam-provenance/0.1) shown on click/tap. The full mechanical check is
+  // scripts/sam/check_provenance.js; the browser only refuses a manifest that does not belong to the loaded dataset.
+  function checkProvenanceManifest(manifest, dataset) {
+    const errors = [];
+    const isObj = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+    if (!isObj(manifest) || manifest.provenance_schema !== 'sam-provenance/0.1') return ['provenance_schema must be sam-provenance/0.1'];
+    const meta = dataset && dataset.meta ? dataset.meta : {};
+    if (!isObj(manifest.dataset) || manifest.dataset.dataset_id !== meta.dataset_id) errors.push(`dataset_id ${isObj(manifest.dataset) ? manifest.dataset.dataset_id : '?'} != ${meta.dataset_id}`);
+    if (!isObj(manifest.dataset) || manifest.dataset.dataset_revision !== meta.dataset_revision) errors.push(`dataset_revision ${isObj(manifest.dataset) ? manifest.dataset.dataset_revision : '?'} != ${meta.dataset_revision}`);
+    for (const key of ['sources', 'pages', 'arms', 'arbitrations', 'gcp_sets', 'builds']) if (!isObj(manifest[key])) errors.push(`${key} must be an object`);
+    if (!Array.isArray(manifest.features)) return errors.concat(['features must be an array']);
+    const listed = manifest.features.map((entry) => entry && entry.feature_id);
+    const ids = (dataset && Array.isArray(dataset.features) ? dataset.features : []).map((feature) => feature.id);
+    if (new Set(listed).size !== listed.length) errors.push('feature listed twice');
+    for (const id of ids) if (!listed.includes(id)) errors.push(`no provenance for ${id}`);
+    for (const id of listed) if (!ids.includes(id)) errors.push(`provenance for unknown feature ${id}`);
+    return errors;
+  }
+
+  function provenanceFactText(fact) {
+    if (!fact || typeof fact !== 'object') return '［缺］';
+    if (fact.status === 'present') return String(fact.value);
+    if (fact.status === 'conflict') return `冲突：${(fact.candidates || []).map((candidate) => candidate.value).join('／')}（不择一）`;
+    return `${fact.value === null || fact.value === undefined ? '' : `${fact.value} `}［${fact.status}］`;
+  }
+
+  function provenanceSummary(manifest, featureId) {
+    const entry = manifest && Array.isArray(manifest.features) ? manifest.features.find((item) => item && item.feature_id === featureId) : null;
+    if (!entry) return `出处 ${featureId}
+清单里没有这个要素`;
+    const pick = (table, ids) => (ids || []).map((id) => [id, table && table[id]]).filter(([, value]) => value);
+    const lines = [`出处 ${featureId}`];
+    const sourceIds = [...new Set(pick(manifest.pages, entry.pages).map(([, page]) => page.source_id))];
+    for (const [, source] of pick(manifest.sources, sourceIds)) {
+      lines.push(`档案：${provenanceFactText(source.archive)}；档号 ${provenanceFactText(source.archive_ref)}`);
+      lines.push(`文件日期：${provenanceFactText(source.document_date)}`);
+    }
+    const pages = pick(manifest.pages, entry.pages);
+    const away = pages.filter(([, page]) => page.image && page.image.status !== 'present').length;
+    lines.push(`页：${entry.pages.join('、') || '［缺］'}${away ? `（页图不在仓库 ${away} 张，sha256 已记）` : ''}`);
+    lines.push(`页内位置：${(entry.locators || []).length} 处（${[...new Set((entry.locators || []).map((locator) => locator.coord_system))].join('、') || '无'}）`);
+    const arms = pick(manifest.arms, entry.arms);
+    const models = [...new Set(arms.map(([, arm]) => arm.reader && arm.reader.value ? String(arm.reader.value).split('（')[0] : '［缺］'))].sort();
+    const inferred = arms.some(([, arm]) => arm.reader && arm.reader.status !== 'present');
+    lines.push(`读数：${arms.length} 份（${models.join('、')}）${inferred ? '；模型按文档推定，运行记录不在仓库' : ''}`);
+    lines.push(`裁定：${pick(manifest.arbitrations, entry.arbitrations).map(([, item]) => `${String(item.doc && item.doc.path || '').split('/').pop()} ${item.section}`).join('；') || '［缺］'}`);
+    const set = entry.gcp_set && manifest.gcp_sets ? manifest.gcp_sets[entry.gcp_set] : null;
+    if (set) {
+      const points = Array.isArray(set.points) ? set.points : [];
+      lines.push(`配准：${entry.gcp_set}，${provenanceFactText(set.transform)}，留一最大 ${provenanceFactText(set.loo_max_m)} m；控制点 ${points.length} 个，主会话核过 ${points.filter((point) => point.checked_by_main_session === true).length} 个，对 Wikidata 原页复核 ${points.filter((point) => point.wikidata_recheck && point.wikidata_recheck.status === 'present').length} 个`);
+    } else lines.push('配准：［缺］');
+    const build = entry.build && manifest.builds ? manifest.builds[entry.build] : null;
+    lines.push(build ? `生成：${String(build.generator && build.generator.path || '').split('/').pop()} @${String(provenanceFactText(build.generated_at_commit)).slice(0, 7)}` : '生成：［缺］');
+    const layerNames = { catalog: '目录', page_image: '页图', derived_geometry: '衍生几何', gcp_coordinates: '控制点坐标' };
+    const licence = [];
+    for (const source of Object.values(manifest.sources || {})) for (const [layer, fact] of Object.entries(source.license || {})) licence.push(`${layerNames[layer] || layer} ${provenanceFactText(fact)}`);
+    lines.push(`许可：${licence.join('｜')}`);
+    for (const gap of entry.gaps || []) lines.push(`缺口 ${gap.ring}：［${gap.status}］${gap.reason}`);
+    return lines.join('\n');
   }
 
   function parseResearchDate(search) {
@@ -183,7 +247,7 @@
     return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day;
   }
 
-  const api = { parseResearchParams, parseResearchDate, isFeatureVisible, computeVisible, effectiveSpan, observedStateOn, isObservedVisibleOn, observedLabel, isFrontVisibleOn, frontLabel, pointMarks, featureLabelAnchor, researchMarkerScale, computeSuppressed, checkLegacyDrift, researchMask, featurePathData };
+  const api = { parseResearchParams, checkProvenanceManifest, provenanceFactText, provenanceSummary, parseResearchDate, isFeatureVisible, computeVisible, effectiveSpan, observedStateOn, isObservedVisibleOn, observedLabel, isFrontVisibleOn, frontLabel, pointMarks, featureLabelAnchor, researchMarkerScale, computeSuppressed, checkLegacyDrift, researchMask, featurePathData };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.SamResearchLayerCore = api;
 })(globalThis);

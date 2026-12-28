@@ -2,7 +2,7 @@
 
 (function bootstrapResearchLayer(window) {
   const rawParams = new URLSearchParams(window.location.search);
-  if (!rawParams.has('research') && !rawParams.has('research_sources')) return;
+  if (!rawParams.has('research') && !rawParams.has('research_sources') && !rawParams.has('research_provenance')) return;
   (function installResearchLayer() {
   const Core = window.SamResearchLayerCore;
   const Contract = window.SamResearchContract;
@@ -26,7 +26,8 @@
 
   let researchDate = null;
   try { researchDate = Core.parseResearchDate(window.location.search); } catch (error) { parsed.error = error.message; }
-  const state = { ready: false, enabled: true, dataset: null, sources: null, inventory: null, researchDate, error: parsed.error, errors: [] };
+  const state = { ready: false, enabled: true, dataset: null, sources: null, inventory: null, researchDate, error: parsed.error, errors: [], provenance: null, provenanceError: null, selected: null };
+  const wantsProvenance = Boolean(parsed.provenancePath);
   let panel;
 
   function reportError(category, errors) {
@@ -81,7 +82,26 @@
       label.append(input, ' 显示研究图层');
       panel.appendChild(label);
     }
+    if (!state.error && wantsProvenance) {
+      // P1-11: provenance on click/tap (tooltips are invisible on iPad).
+      const box = document.createElement('div');
+      box.className = 'sam-provenance';
+      if (state.provenanceError) box.textContent = `出处清单不可用：${state.provenanceError}`;
+      else if (!state.provenance) box.textContent = '出处清单加载中…';
+      else if (state.selected === null) box.textContent = '点选（或轻触）一个研究要素查看出处';
+      else {
+        const body = document.createElement('div');
+        body.textContent = Core.provenanceSummary(state.provenance, state.selected);
+        const close = document.createElement('button');
+        close.type = 'button'; close.textContent = '关闭出处';
+        close.addEventListener('click', () => { state.selected = null; renderPanel(); });
+        box.append(body, close);
+      }
+      panel.appendChild(box);
+    }
   }
+  const selectFeature = (id) => { if (!state.provenance) return; state.selected = id; renderPanel(); };
+  const makeSelectable = (node, feature) => { if (wantsProvenance) node.addEventListener('click', () => selectFeature(feature.id)); };
 
   if (parsed.error) { reportError('配置错误', [{ code: 'E_CONFIG', path: '/', message: parsed.error }]); return; }
   const Controller = window.HistoricalAtlasController;
@@ -100,6 +120,7 @@
     params.set('research', parsed.dataPath);
     params.set('research_sources', parsed.sourcesPath);
     if (researchDate !== null) params.set('research_date', researchDate);
+    if (wantsProvenance) params.set('research_provenance', parsed.provenancePath);
     return params;
   };
   wrappedUrlStateParams[wrapperMarker] = true;
@@ -122,6 +143,7 @@
     const viewportWidth = typeof window.innerWidth === 'number' ? window.innerWidth : 1280;
     const scale = Core.researchMarkerScale(controller.camera && controller.camera.w, viewportWidth);
     group.querySelectorAll('.sam-research-point').forEach((point) => point.setAttribute('r', (2.8 * scale).toFixed(3)));
+    group.querySelectorAll('.sam-research-hit-point').forEach((point) => point.setAttribute('r', (9 * scale).toFixed(3)));
     const matrix = typeof group.getScreenCTM === 'function' ? group.getScreenCTM() : null;
     const screenX = matrix && Math.hypot(matrix.a, matrix.b);
     const screenY = matrix && Math.hypot(matrix.c, matrix.d);
@@ -195,6 +217,13 @@
               circle.setAttribute('data-feature-id', feature.id); circle.setAttribute('class', (breach ? 'sam-research-breach' : 'sam-research-point') + possible);
               circle.setAttribute('style', `--sam-front-fill:${frontColor(feature)}`);
               appendTitle(circle, feature); group.appendChild(circle);
+              makeSelectable(circle, feature);
+              if (wantsProvenance) {
+                const hit = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                hit.setAttribute('cx', mark[0]); hit.setAttribute('cy', mark[1]); hit.setAttribute('r', '9');
+                hit.setAttribute('class', 'sam-research-hit-point'); hit.setAttribute('data-hit-for', feature.id);
+                makeSelectable(hit, feature); group.appendChild(hit);
+              }
               const labelText = ['flood_front', 'flood_extent', 'flood_mainstream', 'breach'].includes(feature.properties.feature_type) ? Core.observedLabel(feature) : '';
               if (labelText) {
                 const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -213,7 +242,13 @@
           path.setAttribute('class', `sam-research-${shape} sam-evidence-${feature.properties.evidence_mode} sam-type-${feature.properties.feature_type}${possible}`);
           if (['flood_extent', 'flood_mainstream'].includes(feature.properties.feature_type)) path.setAttribute('style', `--sam-observed-color:${frontColor(feature)}`);
           if (shape === 'polygon') path.setAttribute('fill-rule', 'evenodd');
+          if (wantsProvenance) {
+            const hit = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            hit.setAttribute('d', d); hit.setAttribute('class', 'sam-research-hit-line'); hit.setAttribute('data-hit-for', feature.id);
+            makeSelectable(hit, feature); group.appendChild(hit);
+          }
           appendTitle(path, feature); group.appendChild(path);
+          makeSelectable(path, feature);
           const labelText = ['flood_front', 'flood_extent', 'flood_mainstream', 'breach'].includes(feature.properties.feature_type) ? Core.observedLabel(feature) : '';
           const labelMark = labelText ? Core.featureLabelAnchor(feature.geometry, (lon, lat) => this.projector.toScreen(lon, lat)) : null;
           if (labelMark) {
@@ -246,6 +281,7 @@
 
   const style = document.createElement('style');
   style.textContent = '.sam-research-line,.sam-research-polygon{fill:none;stroke:#9d1f31;stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:stroke}.sam-research-polygon{fill:#9d1f3133;pointer-events:all}.sam-research-point{fill:var(--sam-front-fill,#d98f9a);stroke:#9d1f31;stroke-width:.65;vector-effect:non-scaling-stroke;pointer-events:all}.sam-research-front-label{font-family:var(--serif-stack);font-size:6.2px;font-weight:600;fill:#9d1f31;pointer-events:none;paint-order:stroke fill;stroke:#fff7e6;stroke-width:1.3px;stroke-linejoin:round}.sam-research-breach{fill:none;stroke:var(--sam-front-fill,#9d1f31);stroke-width:1.2;vector-effect:non-scaling-stroke;pointer-events:stroke}.sam-evidence-reconstructed{stroke-dasharray:12 6}.sam-evidence-schematic{stroke-dasharray:2 5}.sam-evidence-hypothesis{stroke-dasharray:1 5;opacity:.55}.sam-research-line.sam-type-flood_extent{stroke:var(--sam-observed-color,#9d1f31);stroke-width:1.2;stroke-dasharray:none;opacity:1}.sam-research-line.sam-type-flood_mainstream{stroke:var(--sam-observed-color,#9d1f31);stroke-width:1.6;stroke-dasharray:5 3;opacity:1;filter:brightness(.75)}.sam-research-line.sam-observed-possible,.sam-research-polygon.sam-observed-possible,.sam-research-point.sam-observed-possible,.sam-research-breach.sam-observed-possible,.sam-research-front-label.sam-observed-possible{opacity:.45}';
+  if (wantsProvenance) style.textContent += '.sam-research-hit-line{fill:none;stroke:transparent;stroke-width:16;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:pointer}.sam-research-hit-point{fill:transparent;stroke:none;pointer-events:all;cursor:pointer}#sam-research-layer-status .sam-provenance{margin-top:6px;padding-top:4px;border-top:1px solid #856f36;max-height:45vh;overflow:auto}#sam-research-layer-status .sam-provenance button{margin-top:4px;font:inherit}';
   document.head.appendChild(style);
 
   let urls;
@@ -257,13 +293,14 @@
       return url.href;
     };
     urls = [sameOrigin(parsed.dataPath), sameOrigin(parsed.sourcesPath), sameOrigin('docs/sam/audit/hydro_inventory.json')];
+    if (wantsProvenance) urls.push(sameOrigin(parsed.provenancePath));
   } catch (error) {
     reportError('配置错误', [{ code: 'E_CONFIG', path: '/', message: error.message }]);
     return;
   }
   Promise.all(urls.map((url) => fetch(url)))
     .then((responses) => Promise.all(responses.map((response) => { if (!response.ok) throw new Error(`fetch failed: ${response.url} (${response.status})`); return response.json(); })))
-    .then(async ([dataset, sources, inventory]) => {
+    .then(async ([dataset, sources, inventory, provenance]) => {
       const validation = Contract.validateDataset({ dataset, sources, legacyInventory: inventory });
       if (validation.errors.length) return reportError('研究数据不合格', validation.errors);
       const ids = dataset.features.flatMap((feature) => feature.properties.supersedes);
@@ -273,6 +310,10 @@
         return reportError('与当前上游版本不兼容', [{ code: 'E_COMPAT', path: '/HistoricalAtlasController', message: 'research layer wrappers were replaced after installation' }]);
       }
       state.dataset = dataset; state.sources = sources; state.inventory = inventory; state.ready = true;
+      if (wantsProvenance) {
+        const provenanceErrors = Core.checkProvenanceManifest(provenance, dataset);
+        if (provenanceErrors.length) { state.provenanceError = provenanceErrors.slice(0, 3).join('；'); console.error('Sam research provenance error:', provenanceErrors); } else state.provenance = provenance;
+      }
       const refresh = () => { const app = window.atlasApp; if (app) { app._buildTerrainRivers(); if (typeof app._rescaleSvgTypography === 'function') app._rescaleSvgTypography(); } renderPanel(); };
       if (window.atlasApp) refresh(); else window.addEventListener('DOMContentLoaded', refresh, { once: true });
     })
