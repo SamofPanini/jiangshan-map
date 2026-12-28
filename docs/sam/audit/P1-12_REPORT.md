@@ -158,6 +158,8 @@ manifest.code = {"git_head":"de094a0…","dirty":true,"dirty_files":[" M js/sam/
 
 ## 4. 待 Sam 定（都已按建议先做）
 
+**Sam 2026-12-28「都照建议」：下表四项全部按建议定案**，已记入任务单抬头，现行实现无需改动。
+
 | # | 事项 | 建议（已照做） |
 |---|---|---|
 | D-E3 | 许可层怎样算 cleared | 先用固定词表（`cleared`、`CC0`、`public_domain`），其余一律不算；下次改出处清单格式（0.2）时给每层加一个机读字段，例如 `redistribution: cleared｜not_cleared｜unknown`，导出改读该字段 |

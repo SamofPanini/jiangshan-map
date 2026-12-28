@@ -34,7 +34,7 @@
 | 2026-10-23 | vault 资料可信度：`_3.PROJECT/Map Project/` 的图是 **GPT 生成图，非历史原图**；历史图像优先参考 `Database/Visual/Mapping/`；`_1.framework/…/饮食类研究素材/` 主要为 DeepSeek-R1 生成，引用前须回一手核查 | 写进 `AGENTS.md` §4 |
 | 2026-11-05 | **寺观与派系层**：作为独立研究层立项到 R0＋R1（资料调查＋契约 profile 文档与样例）；R2（校验器＋试点数据）排在第 6 项 P1 通过之后，不挤占 P1/P2/T1；试点＝南宋临安府禅宗五山（约 1127–1368）；先派 GPT Deep Research；契约＝独立 profile `research_entities` 0.1.0 | 见 [RELIGION_LAYER_PLAN.md](./RELIGION_LAYER_PLAN.md)；§3 R0/R1 行 |
 | 2026-12-28 | **P1-9（B 图其余日期范围线）五项均按起草方建议**：D1 先出契约 v0.4 小单，9b 按 0.4.0 产数据；D2「14日夕」只补读一轮，规则事先写死；D3 P1-9 与 P1 闭环其余部分并行，闭环中不看图的「出处」「导出」先排；D4 任务单全文放仓库；D5 面状符号（方格、× 号带）等 G0 结果再定 | 第 6 项；[P1-9 草稿](./tasks/P1-9_bmap_extents_all_dates_TASK.md)、[P1-10 契约 v0.4](./tasks/P1-10_contract_v04_TASK.md)；§6 第 3 条 |
-| 2026-12-28 | **P1-12 导出两项均按建议**：D-E1 先做命令行导出，浏览器按钮、视域与恢复归 P1-S；D-E2 工作区不干净默认拒绝导出，`--allow-dirty` 放行并在清单记 `dirty: true` 与变动文件 | 第 6 项；[P1-12 任务单](./tasks/P1-12_evidence_export_TASK.md) 抬头 |
+| 2026-12-28 | **P1-12 导出两项均按建议**：D-E1 先做命令行导出，浏览器按钮、视域与恢复归 P1-S；D-E2 工作区不干净默认拒绝导出，`--allow-dirty` 放行并在清单记 `dirty: true` 与变动文件；执行后 D-E3～D-E6 也按建议：许可层按固定词表判 cleared（出处清单 0.2 再加机读字段），「未核→已核」拦截另开发布前检查小单，导出包随附整份出处清单，分支名照用 | 第 6 项；[P1-12 任务单](./tasks/P1-12_evidence_export_TASK.md) 抬头 |
 | 2026-12-28 | **P1-11 出处三项均按建议**：控制点对 Wikidata 的抄录核对判据为逐轴 ≤0.5″；出处清单为控制点单列「同定层级」（今地级市／今乡镇级单位），不改坐标；云端部分复验通过后先合入 main，原件两环待补 | 第 6 项；[P1-11 任务单](./tasks/P1-11_provenance_TASK.md) 抬头 |
 | 2026-11-05 | 寺观层契约 `research_entities` 的证据方式与空间误差键名**跟 Japan-s-Temple**（`inferred`、`value_m`），jiangshan 水系契约不动；对 JP 契约的 7 条提案挂起至 R2 前 | 见 [RESEARCH_ENTITIES_PROFILE.md](./RESEARCH_ENTITIES_PROFILE.md) §8 |
 
