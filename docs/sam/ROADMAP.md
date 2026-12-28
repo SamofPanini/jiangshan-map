@@ -118,7 +118,7 @@
    另：1947 年"堵口"日期在各来源中有 1 月、3 月 15 日、5 月 4 日三种，画图前须先定义"堵口"指哪个事件。
 2. **是否做手动配准**：P1 需要把选定资料配准后描绘几何。若资料能直接给出矢量或经纬度，可免；否则需要 Sam 决定是否在 QGIS 里做少量控制点配准（或另找可派发的做法）。待 P0b 资料核查结果出来后再问。
 
-3. **契约 v0.3 待议：多日观测区间的语义**（R3 5c）。「25～28日」写成 `[06-25, 06-29)` 时，分不出「其间某日到达」与「持续观测」；现行显示自 `date_from` 起，可能把不确定的到达日当成确定。需新增区分键，等第二批真实数据出现多日区间时一起定。**2026-12-28 Sam 裁：先出 v0.4 小单（P1-10）**，`observed` 加 `span`（`single_day`／`some_day_within`／`throughout`／`unspecified`）与 `span_basis`；取 `some_day_within`／`throughout` 时 `span_basis` 必填；旧数据的多日区间显示时一律按 `unspecified` 处理（**2026-12-28 Sam 裁：P1-10 §8 D-a、D-b 均照建议**）。P1-10 验收由频道验收线程做，浏览器终验 Sam 本机做。
+3. **多日观测区间的语义——已裁（P1-10 契约 v0.4，验收 A 通过，待合入）**（R3 5c）。「25～28日」写成 `[06-25, 06-29)` 时，分不出「其间某日到达」与「持续观测」；现行显示自 `date_from` 起，可能把不确定的到达日当成确定。需新增区分键，等第二批真实数据出现多日区间时一起定。**2026-12-28 Sam 裁：先出 v0.4 小单（P1-10）**，`observed` 加 `span`（`single_day`／`some_day_within`／`throughout`／`unspecified`）与 `span_basis`；取 `some_day_within`／`throughout` 时 `span_basis` 必填；旧数据的多日区间显示时一律按 `unspecified` 处理（**2026-12-28 Sam 裁：P1-10 §8 D-a、D-b 均照建议**）。P1-10 验收由频道验收线程做，浏览器终验 Sam 本机做。
 
 4. **寺观与派系研究层是否立项、如何排序**（2026-11-05 登记；方案草稿 [RELIGION_LAYER_PLAN.md](./RELIGION_LAYER_PLAN.md)）。§3 现把「宗教」列在 P3 暂缓，本条不改该裁定，只请 Sam 定：(a) 是否现在做 R0（资料调查）＋R1（契约 profile 文档与样例，不写校验器），R2（校验器＋试点数据）排在第 6 项 P1 通过之后；(b) 试点＝南宋临安府禅宗五山（推荐）或金元全真道关中—晋南宫观网；(c) 是否先派 GPT Deep Research；(d) 契约落点＝独立 profile `research_entities` 0.1.0（推荐）或并入 CONTRACT v0.3。前置：须对照 `Japan-s-Temple-v2/docs/CONTRACT.md` 原文核字段（本会话无该仓库读取权限）。
    **2026-11-05 Sam 裁：(a) 是（R0＋R1 现在，R2 排在 P1 第 6 项之后）；(b) 南宋临安府禅宗五山；(c) 先做 Deep Research（[Notion prompt](https://app.notion.com/p/40fad0c2efeb812c9237ed62440154e1)，回写后修订方案 §3/§4）；(d) 独立 profile `research_entities` 0.1.0。** 已记入 §1 与 §3 R0/R1 行。

@@ -106,6 +106,8 @@ P1-9 §3.3 第 1 条写「前锋、决口从 v3 原样带入，测试断言去�
 | `scripts/sam/fixtures/research_demo/demo_v04.geojson` | 新建（§7）；不改现有 demo |
 | `docs/sam/tasks/P1-9_bmap_extents_all_dates_TASK.md` | 只按 §4.3 改 |
 | `docs/sam/audit/P1-10_REPORT.md` | 新建 |
+| `docs/sam/ROADMAP.md` | 同一棒的另一件事（第 6 项状态、P1-2／P1-3 改号、暂缓项拆分、记裁定），协调方的交接里点名要求；2026-12-28 验收后补记入本表 |
+| `docs/sam/RELIGION_LAYER_PLAN.md` | 只改第 35 行旧号 P1-3 → P1-N；2026-12-28 Sam 同意「五处都修再合入」后补记 |
 
 ## 6. 测试（`node:assert`；每条都要能失败）
 1. **旧版不变**：现有测试原样通过；四份 demo（`demo_synthetic`、`demo_fronts_v02`、`demo_v03`、`fixtures/contract/valid_draft`）和 `data/sam/huanghe1938/` 三份数据的 `validate_research.js` 输出，与改动前逐字相同（报告贴 diff）。
@@ -125,7 +127,7 @@ P1-9 §3.3 第 1 条写「前锋、决口从 v3 原样带入，测试断言去�
 - `schema_version: 0.4.0`、`stage: draft`、`synthetic: true`，来源用现有合成来源 `demo_sources.json`。
 - 至少：`single_day` 前锋点 1、`some_day_within` 前锋点 1（4 天）、`throughout` 范围线 1（`MultiLineString`，4 天）、`unspecified` 范围线 1（4 天）、`single_day` 决口 1。
 - 坐标一眼人造（规则网格，小数全 0 或 5），在华北平原范围内，不取真实地名坐标；`span_basis` 写明是合成；`description` 写 "synthetic demo for v0.4 observed span mechanics, not historical"。
-- 必须通过 `validate_research.js`，0 错误 0 告警（附输出）。
+- 必须通过 `validate_research.js`：0 错误；告警只许有合成来源许可为 unknown 带来的 `W_LICENSE_UNKNOWN`（与 `demo_v03` 相同），不得有其他告警（附输出）。（2026-12-28 验收后由「0 告警」改为如实写法。）
 
 ## 8. 待 Sam 定（2026-12-28 已裁：D-a、D-b 均按建议）
 

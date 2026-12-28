@@ -36,7 +36,7 @@
 | 位置 | 必填字段 | 规则 |
 |---|---|---|
 | Feature | `type`, `id`, `geometry`, `properties` | `type` 为 `Feature`；`id` 全文件唯一。geometry 可为 null。 |
-| properties | `region`, `feature_type`, `waterbody_id`, `segment_id`, `interpretation_id` | region 必须与 meta 一致；feature_type 为 `river_course`、`river_branch`、`flood_extent`、`flood_front`、`lake`、`wetland`、`canal`、`coastline`、`breach`、`flood_mainstream` 之一（后两类仅 v0.3）。`flood_front` 是某一观测时刻泛滥水边已到达的位置（Point、MultiPoint、LineString、MultiLineString 或 null）；它不是泛区范围（那是 `flood_extent`），两者不得互相推导。`flood_front` 若有其他非 null geometry 类型，报 `E_GEOM_FEATURE`。 |
+| properties | `region`, `feature_type`, `waterbody_id`, `segment_id`, `interpretation_id` | region 必须与 meta 一致；feature_type 为 `river_course`、`river_branch`、`flood_extent`、`flood_front`、`lake`、`wetland`、`canal`、`coastline`、`breach`、`flood_mainstream` 之一（后两类 v0.3 起）。`flood_front` 是某一观测时刻泛滥水边已到达的位置（Point、MultiPoint、LineString、MultiLineString 或 null）；它不是泛区范围（那是 `flood_extent`），两者不得互相推导。`flood_front` 若有其他非 null geometry 类型，报 `E_GEOM_FEATURE`。 |
 | properties | `valid`, `original_dating`, `evidence_mode`, `review_state` | original_dating 为 string 或 null；evidence_mode 为 `attested`、`reconstructed`、`schematic`、`hypothesis`；review_state 为 `proposed`、`under_review`、`accepted`、`rejected`、`superseded`。 |
 | properties | `dating_uncertainty`, `spatial_error`, `geometry_absent_reason`, `license_status` | 两个误差对象均有数值（或 null）和 reason（或 null），但不能同时 null；缺图理由为 null 或 `not_located`、`unknown_extent`、`restricted`；许可为 `unknown`、`restricted`、`cleared`。 |
 | properties | `claims`, `supersedes` | claim 有唯一 `claim_id`、`source_id`、`supports`、`locator`；supports 只能为 `geometry`、`dating`、`name`、`existence`。supersedes 的每项必须命中传入 legacy inventory 的 `legacy_id`。 |
@@ -79,7 +79,7 @@ v0.3 继承 v0.2 的观测与派生规则（v0.4 在其上加区间读法，见�
 
 `observed` 为 null 或严格对象 `{date_from, date_to, part_of_day, as_written}`。`date_from` 和 `date_to` 是 0001–9999 年内真实存在的公历 `YYYY-MM-DD` 日期，且是半开区间 `[date_from, date_to)` 的两端；单日 d 写为 `[d, d+1)`。`part_of_day` 是 string/null，保留原图时段写法；`as_written` 是原图日期写法的 string。`date_to` 必须大于 `date_from`。`flood_front` 的 `observed` 必须非 null。观测区间整体必须落在该 feature 的 `valid` 内：若 `from_status` 为 known，`date_from` 年份不得早于 `valid.from`；若 `to_status` 为 known，`date_to` 不得晚于 `valid.to` 年 1 月 1 日。unknown 或 open 的端点只跳过该端检查，不跳过另一已知端。日期格式/日期真实性/端点顺序/上述范围关系不合格都报 `E_OBSERVED`。
 
-`derivation` 为 null 或严格对象 `{method, gcp_set_id, note}`。`method` 是 `DERIVATION_METHODS`；`gcp_set_id` 与 `note` 均为 string/null。`georef_affine` 和 `georef_polynomial` 必须给出 string `gcp_set_id`，否则 `E_DERIVATION`。v0.2/v0.3 的非空 geometry 若 `derivation: null`，draft 报 `W_NO_DERIVATION`；release 报 `E_RELEASE`。
+`derivation` 为 null 或严格对象 `{method, gcp_set_id, note}`。`method` 是 `DERIVATION_METHODS`；`gcp_set_id` 与 `note` 均为 string/null。`georef_affine` 和 `georef_polynomial` 必须给出 string `gcp_set_id`，否则 `E_DERIVATION`。v0.2–v0.4 的非空 geometry 若 `derivation: null`，draft 报 `W_NO_DERIVATION`；release 报 `E_RELEASE`。
 
 来源文件是严格的 JSON 数组。每个来源都有 `source_id`（唯一）、`title`、`author_or_org`、`edition`（string/null）、`url`（string/null）、`source_kind`（`original_map`、`editor_reconstruction`、`modern_baseline`、`text`、`dataset`）、`license_status`、`accessed`（string/null）、`synthetic`（boolean）。
 

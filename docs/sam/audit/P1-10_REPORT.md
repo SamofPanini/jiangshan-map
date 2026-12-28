@@ -17,7 +17,8 @@
 | `scripts/sam/research_layer_core.test.js` | `observedStateOn` 状态表、胶水 DOM 桩用例 |
 | `scripts/sam/fixtures/research_demo/demo_v04.geojson` | 新建，5 个合成要素 |
 | `docs/sam/tasks/P1-9_bmap_extents_all_dates_TASK.md` | 按任务单 §4.3 改；另去掉「18.30」（见 §4） |
-| `docs/sam/ROADMAP.md` | 三处修正及裁定记录（不属本单白名单，属同一棒的另一件事，见 §5） |
+| `docs/sam/ROADMAP.md` | 三处修正及裁定记录（同一棒的另一件事；任务单白名单于 2026-12-28 验收后补记） |
+| `docs/sam/RELIGION_LAYER_PLAN.md` | 第 35 行旧号 P1-3 → P1-N（验收 R-1；Sam 2026-12-28 同意，白名单同时补记） |
 
 `scripts/sam/validate_research.js` 未改。
 
@@ -92,7 +93,7 @@ exit 0
 ```
 
 ### 2.6 改动前就失败的一条
-`scripts/sam/build_huanghe1938_bmap_v3_test.py` 的 `test_repeat_and_g6_t2_ignored` 在本机失败，**在本单任何改动之前就已失败**：同一输入重跑两次字节相同，但与仓库里的 v3 文件比，有一个坐标末位不同（`…277017` 对 `…277018`）。推测是 Python 版本或平台的浮点差异（本机 3.13.18）。本单不碰生成器，没有修。对 P1-9b 的含义：「输出与仓库文件逐字节相同」这类断言只在同一台机器上成立，跨机器要么在 Sam 本机跑，要么改成容差比较。
+`scripts/sam/build_huanghe1938_bmap_v3_test.py` 的 `test_repeat_and_g6_t2_ignored` 在本机失败，**在本单任何改动之前就已失败**：同一输入重跑两次字节相同，但与仓库里的 v3 文件比，有 145 个浮点值末位不同，最大差 1.4e-14 度，非浮点内容全部相同（2026-12-28 复算；验收线程在 `500e484` 上独立复现同样的失败）。原因是 Python 版本或平台的浮点差异（本机 3.13.18）。本单不碰生成器，没有修。对 P1-9b 的含义：「输出与仓库文件逐字节相同」的断言跨机器必然失败；要么只在生成数据的那台机器上跑，要么改成容差比较。
 
 ### 2.7 待主会话浏览器终验
 1. `?research=scripts/sam/fixtures/research_demo/demo_v04.geojson&research_sources=scripts/sam/fixtures/research_demo/demo_sources.json&research_date=1938-06-26`，年份拨到 1938：5 个要素都在；(115.0, 34.5) 的前锋点和纬度 35.0 的那条线连同各自标签明显变淡，其余三处正常；横幅有「四类中日期未定 2 个」。
@@ -101,7 +102,7 @@ exit 0
 4. 关掉研究图层、或去掉 `research_date`，与改动前相同。
 
 ## 3. 规格偏差
-1. 任务单 §7 写 `demo_v04` 「0 错误 0 告警」。实测有 6 条 `W_LICENSE_UNKNOWN`：合成来源 `demo_sources.json` 的许可本来就是 unknown，`demo_v03` 也一样。没有为凑数去改来源文件；没有其他告警。
+1. 任务单 §7 原写 `demo_v04` 「0 错误 0 告警」。实测有 6 条 `W_LICENSE_UNKNOWN`：合成来源 `demo_sources.json` 的许可本来就是 unknown，`demo_v03` 也一样。没有为凑数去改来源文件；没有其他告警。任务单 §7 已按实情改写（验收返工）。
 2. 任务单 §3.2 原写横幅加「其中日期未定 N 个」。实现时发现前面那句「可见 N 个」只数前锋，「其中」会被读成前锋里的数目，而 N 是四类合计。改为「四类中日期未定 N 个」，任务单同步改了这一句并注明。
 3. 无其他偏差。
 
