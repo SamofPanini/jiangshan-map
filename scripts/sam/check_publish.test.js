@@ -190,8 +190,8 @@ const copyPackage = () => { const dir = path.join(outBase, `copy-${outCount += 1
 {
   git(repo, ['checkout', '-q', '-b', 'side']); fs.writeFileSync(path.join(repo, 'docs/syn/side.md'), 'side\n'); const side = commitAll(repo, 'side commit'); git(repo, ['checkout', '-q', '-']);
   const r = publish(['--export', good, '--baseline', side]); refused(r); assert.ok(has(r, 'ERROR', 'E_BASELINE', /is not an ancestor/), r.out);
-  const first = git(repo, ['rev-list', '--max-parents=0', 'HEAD']).split('\n')[0];
-  const r2 = publish(['--export', good, '--baseline', first]); refused(r2); assert.ok(has(r2, 'ERROR', 'E_BASELINE', /does not exist at the baseline/), r2.out);
+  // The commit before the fixture was added has no provenance manifest at that path (no root-commit walk: clones may be shallow).
+  const r2 = publish(['--export', good, '--baseline', `${clean}^`]); refused(r2); assert.ok(has(r2, 'ERROR', 'E_BASELINE', /does not exist at the baseline/), r2.out);
 }
 ok('extra or missing file, edited manifest, edited features, edited provenance, unknown commit, dirty export, baseline off-line or without the manifest are refused');
 
