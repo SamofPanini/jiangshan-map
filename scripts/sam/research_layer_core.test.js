@@ -362,7 +362,7 @@ async function main() {
     assert.match(Core.checkProvenanceManifest(missing, v3).join(), /no provenance for hh1938-v3-breach-0611/);
     assert.match(Core.checkProvenanceManifest({ provenance_schema: 'x' }, v3).join(), /sam-provenance/);
     const summary = Core.provenanceSummary(manifest, 'hh1938-v3-front-0612');
-    for (const needle of ['出处 hh1938-v3-front-0612', 'C04121393700 ［not_investigated］', '冲突：1939-07-07／昭和十四年十月七日（1939-10-07）（不择一）', 'D5-p06（页图不在仓库 1 张', '读数：3 份（gpt-6.1-sol、gpt-6.1-terra）；模型按文档推定', 'P1-5_fronts_v2_TASK.md §8 R2-3', 'bmap-r2-dedup，poly2，留一最大 8215.54 m；控制点 26 个，主会话核过 4 个；坐标与 Wikidata 条目一致 22 个（抄录核对，不等于地名同定）', '@43a336f', '衍生几何 unknown ［not_investigated］', '控制点坐标 CC0']) assert.ok(summary.includes(needle), `${needle}\n${summary}`);
+    for (const needle of ['出处 hh1938-v3-front-0612', 'C04121393700 ［not_investigated］', '冲突：1939-07-07／昭和十四年十月七日（1939-10-07）（不择一）', 'D5-p06（页图不在仓库 1 张', '读数：3 份（gpt-6.1-sol、gpt-6.1-terra）；模型按文档推定', 'P1-5_fronts_v2_TASK.md §8 R2-3', 'bmap-r2-dedup，poly2，留一最大 8215.54 m；控制点 26 个，主会话核过 4 个；坐标与 Wikidata 条目一致 26 个（抄录核对，不等于地名同定）', '同定层级：今乡镇级单位 24、今地级市等包含单位 2（', '@43a336f', '衍生几何 unknown ［not_investigated］', '控制点坐标 CC0']) assert.ok(summary.includes(needle), `${needle}\n${summary}`);
     assert.match(Core.provenanceSummary(manifest, 'nope'), /清单里没有这个要素/);
 
     const search = '?research=data/sam/huanghe1938/huanghe1938_bmap_v3.geojson&research_sources=data/sam/huanghe1938/fronts_sources.json&research_provenance=data/sam/huanghe1938/provenance_v3.json';

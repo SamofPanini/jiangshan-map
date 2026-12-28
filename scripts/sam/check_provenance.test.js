@@ -15,6 +15,7 @@ const realManifest = path.join(root, 'data/sam/huanghe1938/provenance_v3.json');
 const realData = path.join(root, 'data/sam/huanghe1938/huanghe1938_bmap_v3.geojson');
 // 0.0001 degree of latitude on the 6371008.8 m sphere.
 const SYN_DIFF_M = 11.12;
+const SYN_IDENTITY = { value: { level: 'successor_unit', item_p31: [{ qid: 'Q735428', label: '镇' }], item_label: 'A镇', point_meaning: 'synthetic town representative point', identification_source: 'synthetic gazetteer #0', spatial_error_m: null, spatial_error_reason: 'no basis for an offset' }, status: 'present', reason: null, evidence: [{ url: 'https://www.wikidata.org/wiki/Q1', accessed: '2026-12-28' }] };
 const sha = (text) => crypto.createHash('sha256').update(text).digest('hex');
 const clone = (value) => JSON.parse(JSON.stringify(value));
 let passed = 0;
@@ -63,7 +64,7 @@ function makeRepo() {
     },
     arms: { 'reads/p01_t': { file: link('docs/reads/p01_t.json', shaRead), input_log: link('docs/input_run.log', shaLog), reader: { value: 'model-x', status: 'not_in_repo', reason: 'inferred from docs', evidence: ev, location: 'off-repo runs' }, prompt: link('docs/reads/prompt.md', shaPrompt), schema: away('schema kept off repo') } },
     arbitrations: { 'notes-s3': { doc: link('docs/notes.md', shaDoc), section: '§3', anchor: '## 3 裁定', decides: 'synthetic ruling' } },
-    gcp_sets: { 'set-1': { file: link('docs/gcp.json', shaGcp), analysis: link('docs/analysis.json', shaAnalysis), gazetteer: link('docs/gaz.json', shaGaz), alias_rule: link('tools/alias.py', shaAlias), transform: fact('poly2'), loo_max_m: fact(10), points: [{ name: 'A', gazetteer_index: 0, gazetteer_name_on_map: 'A縣', source_kind: 'wikidata', source_url: 'https://www.wikidata.org/wiki/Q1', checked_by_main_session: true, wikidata_recheck: { value: { qid: 'Q1', lastrevid: 1, wikidata_lat: 34.5001, wikidata_lon: 114.5, repo_lat: 34.5, repo_lon: 114.5, diff_m: SYN_DIFF_M, verdict: 'match' }, status: 'present', reason: null, evidence: [{ url: 'https://www.wikidata.org/wiki/Q1', accessed: '2026-12-28' }] } }] } },
+    gcp_sets: { 'set-1': { file: link('docs/gcp.json', shaGcp), analysis: link('docs/analysis.json', shaAnalysis), gazetteer: link('docs/gaz.json', shaGaz), alias_rule: link('tools/alias.py', shaAlias), transform: fact('poly2'), loo_max_m: fact(10), points: [{ name: 'A', gazetteer_index: 0, gazetteer_name_on_map: 'A縣', source_kind: 'wikidata', source_url: 'https://www.wikidata.org/wiki/Q1', checked_by_main_session: true, wikidata_recheck: { value: { qid: 'Q1', lastrevid: 1, wikidata_lat: 34.5001, wikidata_lon: 114.5, repo_lat: 34.5, repo_lon: 114.5, dlat_arcsec: 0.36, dlon_arcsec: 0, diff_m: SYN_DIFF_M, verdict: 'match' }, status: 'present', reason: null, evidence: [{ url: 'https://www.wikidata.org/wiki/Q1', accessed: '2026-12-28' }] }, identity: SYN_IDENTITY }] } },
     builds: { 'build-1': { generator: link('tools/build.py', shaGen), generator_deps: [], inputs: [link('docs/gcp.json', shaGcp)], command: fact('python3 tools/build.py'), generated_at_commit: fact('abc'), rerun: fact('same') } },
     features: [
       { feature_id: 'syn-1', claim_ids: ['c-1', 'c-2'], pages: ['X-p01'], locators: [{ page_id: 'X-p01', x: 10, y: 20, coord_system: 'page_px', from: 'c-1' }], arms: ['reads/p01_t'], arbitrations: ['notes-s3'], gcp_set: 'set-1', build: 'build-1', gaps: [] },
@@ -154,9 +155,27 @@ const recheckOf = (m) => m.gcp_sets['set-1'].points[0].wikidata_recheck;
 { const m = clone(repo.manifest); recheckOf(m).evidence = [{ url: 'https://www.wikidata.org/wiki/Q9', accessed: '2026-12-28' }]; fails(check(repo, m), 'E_RECHECK', /no evidence url for Q1/); ok('recheck without the item url as evidence fails'); }
 { const m = clone(repo.manifest); recheckOf(m).value.repo_lat = 34.6; fails(check(repo, m), 'E_RECHECK', /repo coordinates \(34\.6, 114\.5\) differ from gazetteer/); ok('recheck repo coordinates differing from gazetteer fail'); }
 { const m = clone(repo.manifest); recheckOf(m).value.diff_m = 900; fails(check(repo, m), 'E_RECHECK', /recomputed distance is 11\.12 m/); ok('recheck diff_m that does not match the coordinates fails'); }
-{ const m = clone(repo.manifest); recheckOf(m).value.verdict = 'mismatch'; fails(check(repo, m), 'E_RECHECK', /gives match under the 31 m criterion/); ok('recheck verdict inconsistent with the criterion fails'); }
-{ const m = clone(repo.manifest); Object.assign(recheckOf(m).value, { wikidata_lat: 34.5004, diff_m: 44.48 }); fails(check(repo, m), 'E_RECHECK', /gives mismatch under the 31 m criterion/); ok('a 44 m difference labelled match fails'); }
-{ const m = clone(repo.manifest); Object.assign(recheckOf(m).value, { wikidata_lat: 34.5004, diff_m: 44.48, verdict: 'mismatch' }); assert.equal(check(repo, m).code, 0, 'an honest mismatch is recorded, not rejected'); ok('a recorded mismatch with the right verdict passes'); }
+{ const m = clone(repo.manifest); recheckOf(m).value.verdict = 'mismatch'; fails(check(repo, m), 'E_RECHECK', /give match under the per-axis 0\.51" criterion/); ok('recheck verdict inconsistent with the criterion fails'); }
+{ const m = clone(repo.manifest); Object.assign(recheckOf(m).value, { wikidata_lat: 34.5004, dlat_arcsec: 1.44, diff_m: 44.48 }); fails(check(repo, m), 'E_RECHECK', /give mismatch under the per-axis 0\.51" criterion/); ok('a 1.44" latitude difference labelled match fails'); }
+{ const m = clone(repo.manifest); Object.assign(recheckOf(m).value, { wikidata_lat: 34.5004, dlat_arcsec: 1.44, diff_m: 44.48, verdict: 'mismatch' }); assert.equal(check(repo, m).code, 0, 'an honest mismatch is recorded, not rejected'); ok('a recorded mismatch with the right verdict passes'); }
+{ const m = clone(repo.manifest); Object.assign(recheckOf(m).value, { wikidata_lat: 34.5, wikidata_lon: 114.50015, dlat_arcsec: 0, dlon_arcsec: 0.54, diff_m: 13.76 }); fails(check(repo, m), 'E_RECHECK', /0\.000" \/ 0\.540" give mismatch/); ok('0.54" on one axis is a mismatch although the distance is under 14 m'); }
+{ const m = clone(repo.manifest); Object.assign(recheckOf(m).value, { wikidata_lat: 34.5, wikidata_lon: 114.500141, dlat_arcsec: 0, dlon_arcsec: 0.5076, diff_m: 12.93 }); assert.equal(check(repo, m).code, 0, check(repo, m).stdout); ok('0.5076" (inside 0.5" + 0.01") is a match'); }
+{ const m = clone(repo.manifest); recheckOf(m).value.dlat_arcsec = 0.2; fails(check(repo, m), 'E_RECHECK', /recomputed latitude difference is 0\.3600"/); ok('recorded latitude arc-seconds that do not match the coordinates fail'); }
+{ const m = clone(repo.manifest); recheckOf(m).value.dlon_arcsec = 0.4; fails(check(repo, m), 'E_RECHECK', /recomputed longitude difference is 0\.0000"/); ok('recorded longitude arc-seconds that do not match the coordinates fail'); }
+
+// Sam 2026-12-28: identification level, separate from the transcription recheck.
+const identityOf = (m) => m.gcp_sets['set-1'].points[0].identity;
+{ const m = clone(repo.manifest); delete m.gcp_sets['set-1'].points[0].identity; fails(check(repo, m), 'E_KEY_MISSING', /points\/0\/identity required key is missing/); ok('control point without identity fails'); }
+{ const m = clone(repo.manifest); identityOf(m).value.level = 'same_settlement'; fails(check(repo, m), 'E_IDENTITY', /P31 Q735428 gives successor_unit, not same_settlement/); ok('identity level not following P31 fails'); }
+{ const m = clone(repo.manifest); identityOf(m).value.item_p31 = [{ qid: 'Q748149', label: '地级市' }, { qid: 'Q1549591', label: '大城市' }]; fails(check(repo, m), 'E_IDENTITY', /gives containing_unit, not successor_unit/); ok('a prefecture-level city item called successor_unit fails'); }
+{ const m = clone(repo.manifest); identityOf(m).value.item_p31 = [{ qid: 'Q748149', label: '地级市' }]; identityOf(m).value.level = 'containing_unit'; assert.equal(check(repo, m).code, 0); ok('a prefecture-level city item recorded as containing_unit passes'); }
+{ const m = clone(repo.manifest); identityOf(m).value.item_p31 = [{ qid: 'Q5', label: 'human' }]; fails(check(repo, m), 'E_IDENTITY', /gives unresolved, not successor_unit/); ok('an unknown P31 class must be unresolved'); }
+{ const m = clone(repo.manifest); Object.assign(identityOf(m), { status: 'not_investigated', reason: 'class not in the rule' }); identityOf(m).value.item_p31 = [{ qid: 'Q5', label: 'human' }]; identityOf(m).value.level = 'unresolved'; assert.equal(check(repo, m).code, 0); fails(check(repo, m, ['--require-complete']), 'E_INCOMPLETE', /identity/); ok('unresolved with not_investigated passes in p1 mode and fails --require-complete'); }
+{ const m = clone(repo.manifest); identityOf(m).value.level = 'unresolved'; identityOf(m).value.item_p31 = [{ qid: 'Q5', label: 'human' }]; fails(check(repo, m), 'E_IDENTITY', /unresolved level goes with not_investigated/); ok('unresolved recorded as present fails'); }
+{ const m = clone(repo.manifest); identityOf(m).value.spatial_error_reason = ''; fails(check(repo, m), 'E_IDENTITY', /null spatial_error_m needs a reason/); ok('null identification error without a reason fails'); }
+{ const m = clone(repo.manifest); identityOf(m).value.spatial_error_m = -5; fails(check(repo, m), 'E_IDENTITY', /non-negative number/); ok('negative identification error fails'); }
+{ const m = clone(repo.manifest); identityOf(m).evidence = [{ url: 'https://www.wikidata.org/wiki/Q2', accessed: '2026-12-28' }]; fails(check(repo, m), 'E_IDENTITY', /no evidence url/); ok('identity without the item url as evidence fails'); }
+{ const m = clone(repo.manifest); identityOf(m).value.point_meaning = ''; fails(check(repo, m), 'E_IDENTITY', /point_meaning must be non-empty/); ok('identity without a point meaning fails'); }
 { const m = clone(repo.manifest); delete recheckOf(m).value.lastrevid; fails(check(repo, m), 'E_KEY_MISSING', /wikidata_recheck\/value\/lastrevid/); ok('recheck value missing a key fails'); }
 
 // Acceptance R-2: each locator must be written, with the same numbers, in the cited claim's locator text.
@@ -176,6 +195,13 @@ const recheckOf = (m) => m.gcp_sets['set-1'].points[0].wikidata_recheck;
   { const m = clone(realValue); point(m).wikidata_recheck.value.qid = 'Q1'; fails(runReal(m), 'E_RECHECK', /does not match source_url/); }
   { const m = clone(realValue); m.features[0].locators[0].x += 500; fails(runReal(m), 'E_LOCATOR_TEXT'); }
   ok('real v3 manifest: recheck diff, repo coordinate, qid and locator edits all fail');
+  const byName = (m, name) => m.gcp_sets['bmap-r2-dedup'].points.find((item) => item.name === name);
+  assert.deepEqual(['周家口', '開封'].map((name) => byName(realValue, name).identity.value.level), ['containing_unit', 'containing_unit']);
+  assert.equal(realValue.gcp_sets['bmap-r2-dedup'].points.filter((item) => item.identity.value.level === 'successor_unit').length, 24);
+  assert.equal(realValue.gcp_sets['bmap-r2-dedup'].points.filter((item) => item.wikidata_recheck.status === 'present' && item.wikidata_recheck.value.verdict === 'match').length, 26);
+  { const m = clone(realValue); byName(m, '周家口').identity.value.level = 'successor_unit'; fails(runReal(m), 'E_IDENTITY', /gives containing_unit/); }
+  { const m = clone(realValue); byName(m, '南曹集').wikidata_recheck.value.dlon_arcsec = 0.1; fails(runReal(m), 'E_RECHECK', /recomputed longitude difference/); }
+  ok('real v3 manifest: 周家口 and 開封 are containing_unit, 24 successor_unit, 26 matches; tampering fails');
 }
 
 // 6. CLI: unknown or missing arguments exit non-zero; identical input gives identical bytes.

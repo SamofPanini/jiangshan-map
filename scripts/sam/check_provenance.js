@@ -16,11 +16,18 @@ const FACT_STATUSES = [...LINK_STATUSES, 'conflict'];
 const RINGS = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'];
 const LICENSE_LAYERS = ['catalog', 'page_image', 'derived_geometry', 'gcp_coordinates'];
 const COORD_SYSTEMS = ['page_px', 'mosaic_px'];
-// GCP recheck criterion (P1-11 report §2.7): great-circle distance <= 31 m (about 1 arc-second of latitude).
-// Whether to switch to per-axis <= 0.5" + 0.01" (acceptance §5.4) is pending Sam's ruling; change it here only.
-const RECHECK_MATCH_M = 31;
+// GCP recheck criterion (Sam 2026-12-28, acceptance §5.4): latitude and longitude differences each <= 0.5" + 0.01",
+// because the repository coordinates are mostly rounded to whole arc-seconds. diff_m is kept for reference only.
+const RECHECK_MATCH_ARCSEC = 0.5 + 0.01;
+const RECHECK_ARCSEC_TOLERANCE = 0.001;
 const RECHECK_DIFF_TOLERANCE_M = 0.1;
-const RECHECK_KEYS = ['qid', 'lastrevid', 'wikidata_lat', 'wikidata_lon', 'repo_lat', 'repo_lon', 'diff_m', 'verdict'];
+const RECHECK_KEYS = ['qid', 'lastrevid', 'wikidata_lat', 'wikidata_lon', 'repo_lat', 'repo_lon', 'dlat_arcsec', 'dlon_arcsec', 'diff_m', 'verdict'];
+// Identification level (Sam 2026-12-28, acceptance §5.5): what kind of present-day unit the Wikidata item is.
+// It is derived from the item's P31 classes; it is not a claim that the item is the 1938 settlement.
+const IDENTITY_LEVELS = ['same_settlement', 'successor_unit', 'containing_unit', 'unresolved'];
+const IDENTITY_KEYS = ['level', 'item_p31', 'item_label', 'point_meaning', 'identification_source', 'spatial_error_m', 'spatial_error_reason'];
+const CONTAINING_CLASSES = ['Q748149']; // prefecture-level city of China
+const SUCCESSOR_CLASSES = ['Q735428', 'Q1500350', 'Q986065']; // town, township, subdistrict of China
 const TOP_KEYS = ['provenance_schema', 'dataset', 'sources', 'pages', 'arms', 'arbitrations', 'gcp_sets', 'builds', 'features'];
 
 class UsageError extends Error {}
@@ -244,6 +251,25 @@ function validate(manifest, dataset, context) {
     if (doc !== null && !(nonEmpty(arbitration.anchor) && doc.toString('utf8').includes(arbitration.anchor))) err('E_ANCHOR', `${p}/anchor`, `anchor not found in ${arbitration.doc.path}`);
   }
 
+  function checkIdentity(point, q) {
+    const identity = point.identity;
+    if (!isObject(identity) || !FACT_STATUSES.includes(identity.status)) return;
+    const r = `${q}/identity/value`;
+    const v = identity.value;
+    if (!strictKeys(v, r, IDENTITY_KEYS)) return;
+    if (!IDENTITY_LEVELS.includes(v.level)) { err('E_IDENTITY', `${r}/level`, `level must be one of ${IDENTITY_LEVELS.join(', ')}`); return; }
+    const classes = Array.isArray(v.item_p31) && v.item_p31.every((item) => isObject(item) && typeof item.qid === 'string' && /^Q\d+$/.test(item.qid) && nonEmpty(item.label)) ? v.item_p31.map((item) => item.qid) : null;
+    if (classes === null || classes.length === 0) { err('E_IDENTITY', `${r}/item_p31`, 'item_p31 must list {qid, label} classes'); return; }
+    const expected = classes.some((id) => CONTAINING_CLASSES.includes(id)) ? 'containing_unit'
+      : classes.every((id) => SUCCESSOR_CLASSES.includes(id)) ? 'successor_unit' : 'unresolved';
+    if (v.level !== expected) err('E_IDENTITY', `${r}/level`, `P31 ${classes.join(', ')} gives ${expected}, not ${v.level}`);
+    if ((v.level === 'unresolved') !== (identity.status === 'not_investigated')) err('E_IDENTITY', `${q}/identity/status`, 'unresolved level goes with not_investigated, any other level with present');
+    for (const key of ['item_label', 'point_meaning', 'identification_source']) if (!nonEmpty(v[key])) err('E_IDENTITY', `${r}/${key}`, `${key} must be non-empty`);
+    if (v.spatial_error_m === null) { if (!nonEmpty(v.spatial_error_reason)) err('E_IDENTITY', `${r}/spatial_error_reason`, 'null spatial_error_m needs a reason (AGENTS §4)'); }
+    else if (!(Number.isFinite(v.spatial_error_m) && v.spatial_error_m >= 0)) err('E_IDENTITY', `${r}/spatial_error_m`, 'spatial_error_m must be null or a non-negative number');
+    if (!(Array.isArray(identity.evidence) && identity.evidence.some((item) => isObject(item) && item.url === point.source_url))) err('E_IDENTITY', `${q}/identity/evidence`, `no evidence url ${point.source_url}`);
+  }
+
   // Control-point sets (L5).
   const gcpSummaries = [];
   for (const [id, set] of Object.entries(gcpSets)) {
@@ -270,8 +296,10 @@ function validate(manifest, dataset, context) {
     const nonWikidata = [];
     set.points.forEach((point, index) => {
       const q = `${p}/points/${index}`;
-      if (!strictKeys(point, q, ['name', 'gazetteer_index', 'gazetteer_name_on_map', 'source_kind', 'source_url', 'checked_by_main_session', 'wikidata_recheck'])) return;
+      if (!strictKeys(point, q, ['name', 'gazetteer_index', 'gazetteer_name_on_map', 'source_kind', 'source_url', 'checked_by_main_session', 'wikidata_recheck', 'identity'])) return;
       checkFact(point.wikidata_recheck, `${q}/wikidata_recheck`, 'L5');
+      checkFact(point.identity, `${q}/identity`, 'L5');
+      checkIdentity(point, q);
       if (names.has(point.name)) err('E_GCP', `${q}/name`, `duplicate point ${point.name}`);
       names.add(point.name);
       if (point.source_kind === 'wikidata') wikidata += 1; else nonWikidata.push(point.name);
@@ -298,8 +326,12 @@ function validate(manifest, dataset, context) {
         if (!numbers.every(Number.isFinite)) { err('E_RECHECK', r, 'coordinates and diff_m must be finite numbers'); return; }
         const distance = greatCircleMeters(v.repo_lat, v.repo_lon, v.wikidata_lat, v.wikidata_lon);
         if (Math.abs(distance - v.diff_m) > RECHECK_DIFF_TOLERANCE_M) err('E_RECHECK', `${r}/diff_m`, `recomputed distance is ${distance.toFixed(2)} m`);
-        const verdict = distance <= RECHECK_MATCH_M ? 'match' : 'mismatch';
-        if (v.verdict !== verdict) err('E_RECHECK', `${r}/verdict`, `distance ${distance.toFixed(2)} m gives ${verdict} under the ${RECHECK_MATCH_M} m criterion`);
+        const dlat = Math.abs(v.wikidata_lat - v.repo_lat) * 3600;
+        const dlon = Math.abs(v.wikidata_lon - v.repo_lon) * 3600;
+        if (!Number.isFinite(v.dlat_arcsec) || Math.abs(dlat - v.dlat_arcsec) > RECHECK_ARCSEC_TOLERANCE) err('E_RECHECK', `${r}/dlat_arcsec`, `recomputed latitude difference is ${dlat.toFixed(4)}"`);
+        if (!Number.isFinite(v.dlon_arcsec) || Math.abs(dlon - v.dlon_arcsec) > RECHECK_ARCSEC_TOLERANCE) err('E_RECHECK', `${r}/dlon_arcsec`, `recomputed longitude difference is ${dlon.toFixed(4)}"`);
+        const verdict = dlat <= RECHECK_MATCH_ARCSEC && dlon <= RECHECK_MATCH_ARCSEC ? 'match' : 'mismatch';
+        if (v.verdict !== verdict) err('E_RECHECK', `${r}/verdict`, `differences ${dlat.toFixed(3)}" / ${dlon.toFixed(3)}" give ${verdict} under the per-axis 0.51" criterion`);
       }
     });
     if (nonWikidata.length) err('E_GCP_NON_WIKIDATA', `${p}/points`, `control points not from Wikidata: ${nonWikidata.join(', ')}`);

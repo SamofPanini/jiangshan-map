@@ -2246,6 +2246,8 @@
        "wikidata_lon": 114.0254595,
        "repo_lat": 34.73109,
        "repo_lon": 114.02546,
+       "dlat_arcsec": 0.0,
+       "dlon_arcsec": 0.0018,
        "diff_m": 0.0,
        "verdict": "match"
       },
@@ -2262,7 +2264,37 @@
         "anchor": "| 中牟 | Q13675699 |"
        }
       ],
-      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q986065",
+         "label": "街道"
+        }
+       ],
+       "item_label": "青年路街道",
+       "point_meaning": "条目是今乡镇级单位（街道）「青年路街道」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #8（modern_name：河南省郑州市中牟县青年路街道；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q13675699",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q986065 街道"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "旧城关镇から分立した、旧市街側の青年路街道のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2280,6 +2312,8 @@
        "wikidata_lon": 114.20125,
        "repo_lat": 34.29166667,
        "repo_lon": 114.20138889,
+       "dlat_arcsec": 0.096,
+       "dlon_arcsec": 0.5,
        "diff_m": 13.1,
        "verdict": "match"
       },
@@ -2296,7 +2330,37 @@
         "anchor": "| 南曹集 | Q10908122 |"
        }
       ],
-      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q1500350",
+         "label": "乡"
+        }
+       ],
+       "item_label": "南曹乡",
+       "point_meaning": "条目是今乡镇级单位（乡）「南曹乡」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #33（modern_name：河南省开封市尉氏县南曹乡；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10908122",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q1500350 乡"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "尉氏附近という手がかりに合う南曹のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2314,6 +2378,8 @@
        "wikidata_lon": 114.49614,
        "repo_lat": 34.10694444,
        "repo_lon": 114.49611111,
+       "dlat_arcsec": 0.34,
+       "dlon_arcsec": 0.104,
        "diff_m": 10.8,
        "verdict": "match"
       },
@@ -2330,7 +2396,37 @@
         "anchor": "| 呂潭 | Q10918408 |"
        }
       ],
-      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q1500350",
+         "label": "乡"
+        }
+       ],
+       "item_label": "吕潭乡",
+       "point_meaning": "条目是今乡镇级单位（乡）「吕潭乡」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #14（modern_name：河南省周口市扶沟县吕潭乡；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10918408",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q1500350 乡"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "吕潭の町に対応するP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2348,6 +2444,8 @@
        "wikidata_lon": 114.6418,
        "repo_lat": 33.625,
        "repo_lon": 114.64166667,
+       "dlat_arcsec": 0.072,
+       "dlon_arcsec": 0.48,
        "diff_m": 12.5,
        "verdict": "match"
       },
@@ -2364,7 +2462,41 @@
         "anchor": "| 周家口 | Q198061 |"
        }
       ],
-      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "containing_unit",
+       "item_p31": [
+        {
+         "qid": "Q748149",
+         "label": "地级市"
+        },
+        {
+         "qid": "Q1549591",
+         "label": "大城市"
+        }
+       ],
+       "item_label": "周口市",
+       "point_meaning": "条目是今地级市「周口市」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #25（modern_name：河南省周口市川汇区旧城区；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q198061",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q748149 地级市、Q1549591 大城市"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "周口の旧市街側に置かれたP625の都市代表点。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2382,6 +2514,8 @@
        "wikidata_lon": 113.81801,
        "repo_lat": 34.74,
        "repo_lon": 113.81805556,
+       "dlat_arcsec": 0.36,
+       "dlon_arcsec": 0.164,
        "diff_m": 11.9,
        "verdict": "match"
       },
@@ -2398,7 +2532,37 @@
         "anchor": "| 圃田集 | Q10926336 |"
        }
       ],
-      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q986065",
+         "label": "街道"
+        }
+       ],
+       "item_label": "圃田乡",
+       "point_meaning": "条目是今乡镇级单位（街道）「圃田乡」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #37（modern_name：河南省郑州市管城回族区圃田街道；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10926336",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q986065 街道"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "現在の圃田の町に対応するP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2416,6 +2580,8 @@
        "wikidata_lon": 114.86277777778,
        "repo_lat": 34.06555556,
        "repo_lon": 114.86277778,
+       "dlat_arcsec": 0.0,
+       "dlon_arcsec": 0.0,
        "diff_m": 0.0,
        "verdict": "match"
       },
@@ -2432,7 +2598,37 @@
         "anchor": "| 太康 | Q10929324 |"
        }
       ],
-      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q986065",
+         "label": "街道"
+        }
+       ],
+       "item_label": "阳夏街道",
+       "point_meaning": "条目是今乡镇级单位（街道）「阳夏街道」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #21（modern_name：河南省周口市太康县阳夏街道；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929324",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q986065 街道"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "旧城关回族镇。2025年に阳夏街道へ変更。P625を採用。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2450,6 +2646,8 @@
        "wikidata_lon": 114.19774,
        "repo_lat": 34.41194444,
        "repo_lon": 114.19777778,
+       "dlat_arcsec": 0.34,
+       "dlon_arcsec": 0.136,
        "diff_m": 11.1,
        "verdict": "match"
       },
@@ -2466,7 +2664,37 @@
         "anchor": "| 尉氏 | Q10929418 |"
        }
       ],
-      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q986065",
+         "label": "街道"
+        }
+       ],
+       "item_label": "两湖街道",
+       "point_meaning": "条目是今乡镇级单位（街道）「两湖街道」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #10（modern_name：河南省开封市尉氏县两湖街道；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929418",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q986065 街道"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "県域全体ではなく、旧城关镇に対応する两湖街道のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2484,6 +2712,8 @@
        "wikidata_lon": 114.5648,
        "repo_lat": 34.21444444,
        "repo_lon": 114.56472222,
+       "dlat_arcsec": 0.448,
+       "dlon_arcsec": 0.28,
        "diff_m": 15.6,
        "verdict": "match"
       },
@@ -2500,7 +2730,37 @@
         "anchor": "| 崔橋 | Q11053848 |"
        }
       ],
-      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q735428",
+         "label": "镇"
+        }
+       ],
+       "item_label": "崔桥镇",
+       "point_meaning": "条目是今乡镇级单位（镇）「崔桥镇」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #31（modern_name：河南省周口市扶沟县崔桥镇；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11053848",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q735428 镇"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "町のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2511,15 +2771,62 @@
      "source_url": "https://www.wikidata.org/wiki/Q11060479",
      "checked_by_main_session": true,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "地名表记主会话核过（checked_by_main_session: true），核对记录本身未入仓库；2026-12-28 复核按 Sam 指示只做其余 22 点，这 4 点未再对 Wikidata 原页复核",
+      "value": {
+       "qid": "Q11060479",
+       "lastrevid": 2523420005,
+       "wikidata_lat": 34.11739,
+       "wikidata_lon": 114.61212,
+       "repo_lat": 34.1175,
+       "repo_lon": 114.61222222,
+       "dlat_arcsec": 0.396,
+       "dlon_arcsec": 0.368,
+       "diff_m": 15.4,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q11060479",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2523420005，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 常營集 | Q11060479 |"
        }
-      ]
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q735428",
+         "label": "镇"
+        }
+       ],
+       "item_label": "常营镇",
+       "point_meaning": "条目是今乡镇级单位（镇）「常营镇」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #15（modern_name：河南省周口市太康县常营镇；checked_by_main_session: true）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11060479",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q735428 镇"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "常营集に対応する常营镇のP625。扶沟县吕潭乡・崔桥镇に隣接。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2530,15 +2837,62 @@
      "source_url": "https://www.wikidata.org/wiki/Q13693235",
      "checked_by_main_session": true,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "地名表记主会话核过（checked_by_main_session: true），核对记录本身未入仓库；2026-12-28 复核按 Sam 指示只做其余 22 点，这 4 点未再对 Wikidata 原页复核",
+      "value": {
+       "qid": "Q13693235",
+       "lastrevid": 2581027949,
+       "wikidata_lat": 34.3589,
+       "wikidata_lon": 114.46383,
+       "repo_lat": 34.35888889,
+       "repo_lon": 114.46388889,
+       "dlat_arcsec": 0.04,
+       "dlon_arcsec": 0.212,
+       "diff_m": 5.5,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q13693235",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2581027949，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 底閣 | Q13693235 |"
        }
-      ]
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q1500350",
+         "label": "乡"
+        }
+       ],
+       "item_label": "邸阁乡",
+       "point_meaning": "条目是今乡镇级单位（乡）「邸阁乡」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #12（modern_name：河南省开封市通许县邸阁镇；checked_by_main_session: true）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q13693235",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q1500350 乡"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "P625の項目名は旧称の邸阁乡。現在の邸阁镇に対応する。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2549,15 +2903,62 @@
      "source_url": "https://www.wikidata.org/wiki/Q10929445",
      "checked_by_main_session": true,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "地名表记主会话核过（checked_by_main_session: true），核对记录本身未入仓库；2026-12-28 复核按 Sam 指示只做其余 22 点，这 4 点未再对 Wikidata 原页复核",
+      "value": {
+       "qid": "Q10929445",
+       "lastrevid": 2526556543,
+       "wikidata_lat": 34.05916,
+       "wikidata_lon": 114.38576,
+       "repo_lat": 34.05916667,
+       "repo_lon": 114.38583333,
+       "dlat_arcsec": 0.024,
+       "dlon_arcsec": 0.264,
+       "diff_m": 6.8,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q10929445",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2526556543，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 扶溝 | Q10929445 |"
        }
-      ]
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q986065",
+         "label": "街道"
+        }
+       ],
+       "item_label": "桐丘街道",
+       "point_meaning": "条目是今乡镇级单位（街道）「桐丘街道」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #22（modern_name：河南省周口市扶沟县桐丘街道；checked_by_main_session: true）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929445",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q986065 街道"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "旧城关镇に対応する県城の町のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2575,6 +2976,8 @@
        "wikidata_lon": 115.18921,
        "repo_lat": 33.35472222,
        "repo_lon": 115.18916667,
+       "dlat_arcsec": 0.08,
+       "dlon_arcsec": 0.156,
        "diff_m": 4.7,
        "verdict": "match"
       },
@@ -2591,7 +2994,37 @@
         "anchor": "| 新安 | Q11082280 |"
        }
       ],
-      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q735428",
+         "label": "镇"
+        }
+       ],
+       "item_label": "新安集镇",
+       "point_meaning": "条目是今乡镇级单位（镇）「新安集镇」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #49（modern_name：河南省周口市沈丘县新安集镇；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11082280",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q735428 镇"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "沈丘县新安集镇のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2609,6 +3042,8 @@
        "wikidata_lon": 114.84738,
        "repo_lat": 33.5475,
        "repo_lon": 114.8475,
+       "dlat_arcsec": 0.144,
+       "dlon_arcsec": 0.432,
        "diff_m": 12.0,
        "verdict": "match"
       },
@@ -2625,7 +3060,37 @@
         "anchor": "| 新站 | Q11083966 |"
        }
       ],
-      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q735428",
+         "label": "镇"
+        }
+       ],
+       "item_label": "新站镇",
+       "point_meaning": "条目是今乡镇级单位（镇）「新站镇」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #46（modern_name：河南省周口市淮阳区新站镇；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11083966",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q735428 镇"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "周口附近という手がかりに合う新站镇のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2643,6 +3108,8 @@
        "wikidata_lon": 114.67545,
        "repo_lat": 34.83472222,
        "repo_lon": 114.67555556,
+       "dlat_arcsec": 0.368,
+       "dlon_arcsec": 0.38,
        "diff_m": 14.9,
        "verdict": "match"
       },
@@ -2659,7 +3126,37 @@
         "anchor": "| 曲興集 | Q11090585 |"
        }
       ],
-      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q735428",
+         "label": "镇"
+        }
+       ],
+       "item_label": "曲兴镇",
+       "point_meaning": "条目是今乡镇级单位（镇）「曲兴镇」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #52（modern_name：河南省开封市祥符区曲兴镇；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11090585",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q735428 镇"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "开封東という手がかりに合う曲兴镇のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2677,6 +3174,8 @@
        "wikidata_lon": 114.76878,
        "repo_lat": 34.55055556,
        "repo_lon": 114.76888889,
+       "dlat_arcsec": 0.304,
+       "dlon_arcsec": 0.392,
        "diff_m": 13.7,
        "verdict": "match"
       },
@@ -2693,7 +3192,37 @@
         "anchor": "| 杞縣 | Q10929458 |"
        }
       ],
-      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q986065",
+         "label": "街道"
+        }
+       ],
+       "item_label": "金城街道",
+       "point_meaning": "条目是今乡镇级单位（街道）「金城街道」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #19（modern_name：河南省开封市杞县金城街道；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929458",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q986065 街道"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "旧城关镇に対応する県城の町のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2704,15 +3233,62 @@
      "source_url": "https://www.wikidata.org/wiki/Q11120620",
      "checked_by_main_session": true,
      "wikidata_recheck": {
-      "value": null,
-      "status": "not_investigated",
-      "reason": "地名表记主会话核过（checked_by_main_session: true），核对记录本身未入仓库；2026-12-28 复核按 Sam 指示只做其余 22 点，这 4 点未再对 Wikidata 原页复核",
+      "value": {
+       "qid": "Q11120620",
+       "lastrevid": 2535258484,
+       "wikidata_lat": 33.3831,
+       "wikidata_lon": 115.07315,
+       "repo_lat": 33.38305556,
+       "repo_lon": 115.07305556,
+       "dlat_arcsec": 0.16,
+       "dlon_arcsec": 0.34,
+       "diff_m": 10.1,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
       "evidence": [
        {
-        "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
-        "anchor": "控制点逐点对 Wikidata 原页核坐标"
+        "url": "https://www.wikidata.org/wiki/Q11120620",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2535258484，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 槐店 | Q11120620 |"
        }
-      ]
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q735428",
+         "label": "镇"
+        }
+       ],
+       "item_label": "槐店回族镇",
+       "point_meaning": "条目是今乡镇级单位（镇）「槐店回族镇」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #26（modern_name：河南省周口市沈丘县槐店回族镇；checked_by_main_session: true）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11120620",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q735428 镇"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "槐店の町のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2730,6 +3306,8 @@
        "wikidata_lon": 114.9014572,
        "repo_lat": 33.449345,
        "repo_lon": 114.90145694,
+       "dlat_arcsec": 0.0011,
+       "dlon_arcsec": 0.0009,
        "diff_m": 0.0,
        "verdict": "match"
       },
@@ -2746,7 +3324,37 @@
         "anchor": "| 水寨集 | Q11129810 |"
        }
       ],
-      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q986065",
+         "label": "街道"
+        }
+       ],
+       "item_label": "水寨街道",
+       "point_meaning": "条目是今乡镇级单位（街道）「水寨街道」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #28（modern_name：河南省周口市项城市水寨街道；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11129810",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q986065 街道"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "水寨の町に対応する街道のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2764,6 +3372,8 @@
        "wikidata_lon": 114.66626,
        "repo_lat": 33.81111111,
        "repo_lon": 114.66638889,
+       "dlat_arcsec": 0.256,
+       "dlon_arcsec": 0.464,
        "diff_m": 14.3,
        "verdict": "match"
       },
@@ -2780,7 +3390,37 @@
         "anchor": "| 清河驛 | Q13965907 |"
        }
       ],
-      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q1500350",
+         "label": "乡"
+        }
+       ],
+       "item_label": "清河驿乡",
+       "point_meaning": "条目是今乡镇级单位（乡）「清河驿乡」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #45（modern_name：河南省周口市西华县清河驿乡；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q13965907",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q1500350 乡"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "清河驿の町のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2798,6 +3438,8 @@
        "wikidata_lon": 115.06731,
        "repo_lat": 34.42611111,
        "repo_lon": 115.06722222,
+       "dlat_arcsec": 0.32,
+       "dlon_arcsec": 0.316,
        "diff_m": 12.7,
        "verdict": "match"
       },
@@ -2814,7 +3456,37 @@
         "anchor": "| 睢縣 | Q10929327 |"
        }
       ],
-      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q735428",
+         "label": "镇"
+        }
+       ],
+       "item_label": "城关回族镇",
+       "point_meaning": "条目是今乡镇级单位（镇）「城关回族镇」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #20（modern_name：河南省商丘市睢县城关回族镇；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929327",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q735428 镇"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "県域ではなく県城の町のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2832,6 +3504,8 @@
        "wikidata_lon": 114.81517,
        "repo_lat": 34.83361111,
        "repo_lon": 114.81527778,
+       "dlat_arcsec": 0.212,
+       "dlon_arcsec": 0.388,
        "diff_m": 11.8,
        "verdict": "match"
       },
@@ -2848,7 +3522,37 @@
         "anchor": "| 蘭封 | Q10929368 |"
        }
       ],
-      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q986065",
+         "label": "街道"
+        }
+       ],
+       "item_label": "兰阳街道",
+       "point_meaning": "条目是今乡镇级单位（街道）「兰阳街道」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #24（modern_name：河南省开封市兰考县兰阳街道；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929368",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q986065 街道"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "旧兰封県城に対応する兰阳街道のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2866,6 +3570,8 @@
        "wikidata_lon": 114.5291854,
        "repo_lat": 33.78772306,
        "repo_lon": 114.529185,
+       "dlat_arcsec": 0.0002,
+       "dlon_arcsec": 0.0014,
        "diff_m": 0.0,
        "verdict": "match"
       },
@@ -2882,7 +3588,37 @@
         "anchor": "| 西華 | Q11087397 |"
        }
       ],
-      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q986065",
+         "label": "街道"
+        }
+       ],
+       "item_label": "昆山街道",
+       "point_meaning": "条目是今乡镇级单位（街道）「昆山街道」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #23（modern_name：河南省周口市西华县昆山街道；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11087397",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q986065 街道"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "県域ではなく旧県城側の街道のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2900,6 +3636,8 @@
        "wikidata_lon": 114.47185,
        "repo_lat": 34.47694444,
        "repo_lon": 114.47194444,
+       "dlat_arcsec": 0.02,
+       "dlon_arcsec": 0.34,
        "diff_m": 8.7,
        "verdict": "match"
       },
@@ -2916,7 +3654,37 @@
         "anchor": "| 通許 | Q10929535 |"
        }
       ],
-      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q986065",
+         "label": "街道"
+        }
+       ],
+       "item_label": "咸平街道",
+       "point_meaning": "条目是今乡镇级单位（街道）「咸平街道」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #11（modern_name：河南省开封市通许县咸平街道；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929535",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q986065 街道"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "旧城关镇に対応する県城の町のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2934,6 +3702,8 @@
        "wikidata_lon": 115.13765,
        "repo_lat": 33.56,
        "repo_lon": 115.13777778,
+       "dlat_arcsec": 0.036,
+       "dlon_arcsec": 0.46,
        "diff_m": 11.9,
        "verdict": "match"
       },
@@ -2950,7 +3720,37 @@
         "anchor": "| 錢店 | Q13977217 |"
        }
       ],
-      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q735428",
+         "label": "镇"
+        }
+       ],
+       "item_label": "钱店镇",
+       "point_meaning": "条目是今乡镇级单位（镇）「钱店镇」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #48（modern_name：河南省周口市郸城县钱店镇；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q13977217",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q735428 镇"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "地域の手がかりに合う钱店镇のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -2968,6 +3768,8 @@
        "wikidata_lon": 114.345,
        "repo_lat": 34.795,
        "repo_lon": 114.345,
+       "dlat_arcsec": 0.0,
+       "dlon_arcsec": 0.0,
        "diff_m": 0.0,
        "verdict": "match"
       },
@@ -2984,7 +3786,41 @@
         "anchor": "| 開封 | Q208471 |"
        }
       ],
-      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "containing_unit",
+       "item_p31": [
+        {
+         "qid": "Q748149",
+         "label": "地级市"
+        },
+        {
+         "qid": "Q1549591",
+         "label": "大城市"
+        }
+       ],
+       "item_label": "开封市",
+       "point_meaning": "条目是今地级市「开封市」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #17（modern_name：河南省开封市旧城区；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q208471",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q748149 地级市、Q1549591 大城市"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "旧市街を指すP625の都市代表点。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -3002,6 +3838,8 @@
        "wikidata_lon": 114.88244,
        "repo_lat": 33.73222222,
        "repo_lon": 114.8825,
+       "dlat_arcsec": 0.44,
+       "dlon_arcsec": 0.216,
        "diff_m": 14.7,
        "verdict": "match"
       },
@@ -3018,7 +3856,37 @@
         "anchor": "| 陳州 | Q10929326 |"
        }
       ],
-      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q986065",
+         "label": "街道"
+        }
+       ],
+       "item_label": "淮宁街道",
+       "point_meaning": "条目是今乡镇级单位（街道）「淮宁街道」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #27（modern_name：河南省周口市淮阳区淮宁街道；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929326",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q986065 街道"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "旧城关回族镇。旧府・県治の町に対応するP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     },
     {
@@ -3036,6 +3904,8 @@
        "wikidata_lon": 114.52907,
        "repo_lat": 34.67111111,
        "repo_lon": 114.52916667,
+       "dlat_arcsec": 0.328,
+       "dlon_arcsec": 0.348,
        "diff_m": 13.4,
        "verdict": "match"
       },
@@ -3052,7 +3922,37 @@
         "anchor": "| 陳留 | Q2962659 |"
        }
       ],
-      "field": "diff_m 为大圆距离（米）；≤31 m（约 1 角秒，仓库坐标的取值精度）记 match"
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q735428",
+         "label": "镇"
+        }
+       ],
+       "item_label": "陈留镇",
+       "point_meaning": "条目是今乡镇级单位（镇）「陈留镇」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #18（modern_name：河南省开封市祥符区陈留镇；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q2962659",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q735428 镇"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "旧陈留県城の町に対応するP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
      }
     }
    ]
