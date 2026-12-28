@@ -82,3 +82,17 @@
 ## 8. 合入理由
 
 R-1 完成并复验后建议合入 main（`--no-ff`）：闭环「导出」一步的验收原文（代码 SHA、数据 revision、来源、许可、时间精度）在导出包里都有，且可在别的机器逐字节复现；dirty 与待核两项都是 fail-closed；示例导出明确标为 not_cleared 并附声明，公开仓库里放示例不构成转载。合入需等 Sam 同意。
+
+## 9. 复验 R-1（2026-12-28，对象 `claude/project-thread-cui0g0` @ `58ebd63`）
+
+**判定：通过，B 升为 A。** 建议在 Sam 同意后以 `--no-ff` 合入 main。
+
+- **改动范围。** `a6a820e..58ebd63` 一个提交，只改三个文件：`scripts/sam/export_evidence.test.js`（+56 行，新增第 12–14 项）、`docs/sam/audit/P1-12_mutants.js`（+8 行，M15–M21）、`docs/sam/audit/P1-12_REPORT.md`（+73 行）。导出器 `scripts/sam/export_evidence.js` 与 `docs/sam/audit/P1-12_sample/` 的 diff 为空，示例导出不受影响，§3 的逐字节复现结论照旧成立。
+- **新测试的内容。** 第 12 项在真实数据、演示数据、全清数据三种导出上核清单四个 sha256 等于输入文件的实际哈希，`dataset_id`、`dataset_revision`、`schema_version`、`stage`、`synthetic` 等于数据 `meta`；第 13 项各造一份「被引来源未清」「要素 `license_status` 未清」的数据，核对应原因出现在 `redistribution_reasons` 里。两项正好覆盖 R-1 所列。第 14 项是执行方另加的（见下）。
+- **重跑。** `export_evidence.test.js` exit 0，14 项全过；其余回归测试、三项 Python 测试、`validate_atlas.js`、出处校验结果与 §2 相同（`build_huanghe1938_bmap_v3_test.py` 仍是已知的跨机器浮点失败，交 P1-9b）。
+- **变异。** 执行方脚本 21/21 抓到（含并入的 A3、A4、A9、A10、A17、A18 与 M21）。验收方脚本 `P1-12_acceptance_mutants.js` 19/20：A3、A4、A9、A10、A15、A17、A18 均已抓到；只有 A19 存活。跑完后导出器逐字节还原，工作区干净。
+- **A19 不补测试，可以接受。** 导出前先跑 `validateDataset`，它用的是同一份来源文件；`claims[].source_id` 若不是字符串会报类型错误，若是字符串但不在来源文件里会报 `E_SOURCE_REF`（`research_contract.js` 第 191、202 行），任一错误都使导出在 `assemble` 之前停下。所以 A19 改掉的那条判断在现有调用路径上走不到，存活是等价变异，不是测试缺口。保留这条判断作冗余防线即可。
+- **更正 §4 与 §6 N-4。** 我当初把 A15 判为「冗余防线，可不补」，判断错了：执行方第 14 项给出了能走到的情形（出处清单的 `dataset.path` 写短、其余链接都不指向仓库文件时，校验器把仓库根算成 `…/data`），原测试抓不到，现在第 14 项抓到。N-4 只对 A19 成立。
+- **仍然成立的非阻塞项。** N-1（已提交的「未核→已核」只要保留原理由就能通过，交发布前检查单）、N-2、N-3 不变。
+
+合入理由同 §8，R-1 已经完成。合入要等 Sam 同意。
