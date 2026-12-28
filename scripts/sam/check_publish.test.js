@@ -76,9 +76,12 @@ const ARGS = ['--data', DATA, '--sources', SOURCES, '--legacy-inventory', LEGACY
 }
 const EV = [{ path: 'docs/syn/record.md', anchor: 'SYNTHETIC record line' }];
 // Evidence written after the baseline: a new file with the verification note (the variant resets remove it again).
+// Anchors carry a random token: the check searches the whole baseline tree, and this test file is in that tree.
+const token = () => crypto.randomUUID();
 const freshEvidence = () => {
-  fs.writeFileSync(path.join(repo, 'docs/syn/verify.md'), '# verification\nSYNTHETIC verification of the archive reference, 2026-12-29\n');
-  return { path: 'docs/syn/verify.md', anchor: 'SYNTHETIC verification of the archive reference, 2026-12-29' };
+  const anchor = `SYNTHETIC verification of the archive reference ${token()}`;
+  fs.appendFileSync(path.join(repo, 'docs/syn/verify.md'), `${anchor}\n`);
+  return { path: 'docs/syn/verify.md', anchor };
 };
 const OLD_ANCHOR = { path: 'docs/syn/record.md', anchor: 'SYNTHETIC older note, already there at the baseline' };
 const CANDIDATE_B_EV = { url: 'https://example.org/candidate-b', accessed: '2099-01-01' };
@@ -128,6 +131,7 @@ ok('clean, cleared, verified package: PUBLISH OK (also exported with --interpret
 // 2. Pending provenance blocks; unchanged pending items are blocks, not errors.
 provenance(pending);
 const base = commitAll(repo, 'baseline with a pending archive reference and a date conflict');
+const baseDate = git(repo, ['show', '-s', '--format=%cs', base]);
 const pendingResult = publish(['--export', exportPackage(ARGS), '--baseline', base]);
 refused(pendingResult);
 assert.deepEqual(codes(pendingResult, 'ERROR'), []);
@@ -150,7 +154,13 @@ const toPresent = (fact, value, reason, evidence) => Object.assign(fact, { value
 }
 { const r = variant('flip without new evidence', (s) => toPresent(s.archive_ref, 'SYN-REF-1', null, EV)); refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_EVIDENCE', /no evidence that was not already recorded/), r.out); }
 { const r = variant('flip with stale url', (s) => toPresent(s.archive_ref, 'SYN-REF-1', null, [...EV, { url: 'https://example.org/catalogue', accessed: '2000-01-01' }])); refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_EVIDENCE', /no added evidence is from after the baseline/), r.out); }
-{ const r = variant('flip with fresh url', (s) => toPresent(s.archive_ref, 'SYN-REF-1', null, [...EV, { url: 'https://example.org/catalogue', accessed: '2099-01-01' }])); assert.deepEqual(codes(r, 'ERROR'), [], r.out); }
+{ const r = variant('flip with fresh url', (s) => toPresent(s.archive_ref, 'SYN-REF-1', null, [...EV, { url: 'https://example.org/catalogue', accessed: baseDate }])); assert.deepEqual(codes(r, 'ERROR'), [], r.out); }
+{ const r = variant('url accessed in the future (s13)', (s) => toPresent(s.archive_ref, 'SYN-REF-1', 'checked', [...EV, { url: 'https://example.org/catalogue', accessed: '2099-12-31' }])); refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_EVIDENCE', /a url must be accessed between the baseline/), r.out); }
+{ const r = variant('the provenance manifest as its own evidence (s11)', (s) => toPresent(s.archive_ref, 'SYN-REF-1', 'checked against the catalogue page, reference correct', [...EV, { path: PROV, anchor: 'checked against the catalogue page, reference correct' }])); refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_EVIDENCE', /a path must not be the provenance manifest/), r.out); }
+{
+  const r = variant('old text copied into a new file (s8)', (s) => { fs.copyFileSync(path.join(repo, 'docs/syn/record.md'), path.join(repo, 'docs/syn/copy.md')); toPresent(s.archive_ref, 'SYN-REF-1', 'checked', [...EV, { path: 'docs/syn/copy.md', anchor: OLD_ANCHOR.anchor }]); });
+  refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_EVIDENCE', /anchor text must not appear anywhere in the baseline tree/), r.out);
+}
 { const r = variant('conflict to an outside value', (s) => toPresent(s.document_date, '1939-08-01', null, [...EV, freshEvidence()]) && delete s.document_date.candidates); refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_CONFLICT', /not one of the recorded candidates \["1939-07-07","1939-10-07"\]/), r.out); }
 { const r = variant('conflict to a candidate', (s) => toPresent(s.document_date, '1939-10-07', null, [...EV, freshEvidence()]) && delete s.document_date.candidates); assert.deepEqual(codes(r, 'ERROR'), [], r.out); }
 { const r = variant('downgrade-sideways keeps reason', (s) => Object.assign(s.archive_ref, { status: 'known_absent', value: null })); refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_REASON', /not_investigated -> known_absent/), r.out); }
@@ -164,7 +174,7 @@ const toPresent = (fact, value, reason, evidence) => Object.assign(fact, { value
 { const r = variant('reason kept with changed inner spacing', (s) => toPresent(s.archive_ref, 'SYN-REF-1', `  ${s.archive_ref.reason.replace(/ /g, '\t ')}\n`, [...EV, freshEvidence()])); refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_REASON'), r.out); }
 { const r = variant('old anchor in an old file (s4)', (s) => toPresent(s.archive_ref, 'SYN-REF-1', 'checked', [...EV, OLD_ANCHOR])); refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_EVIDENCE', /no added evidence is from after the baseline/), r.out); }
 {
-  const r = variant('new anchor appended to an old file', (s) => { fs.appendFileSync(path.join(repo, 'docs/syn/record.md'), 'SYNTHETIC archive reference checked against the catalogue page\n'); toPresent(s.archive_ref, 'SYN-REF-1', 'checked', [...EV, { path: 'docs/syn/record.md', anchor: 'SYNTHETIC archive reference checked against the catalogue page' }]); });
+  const r = variant('new anchor appended to an old file', (s) => { const anchor = `SYNTHETIC archive reference checked ${token()}`; fs.appendFileSync(path.join(repo, 'docs/syn/record.md'), `${anchor}\n`); toPresent(s.archive_ref, 'SYN-REF-1', 'checked', [...EV, { path: 'docs/syn/record.md', anchor }]); });
   assert.deepEqual(codes(r, 'ERROR'), [], r.out);
 }
 { const r = variant('candidate evidence reused (s5)', (s) => { toPresent(s.document_date, '1939-10-07', 'took candidate B', [CANDIDATE_B_EV]); delete s.document_date.candidates; }); refused(r); assert.ok(has(r, 'ERROR', 'E_FLIP_EVIDENCE', /document_date .*no evidence that was not already recorded at the baseline \(on the fact or its candidates\)/), r.out); }
@@ -185,7 +195,7 @@ const toPresent = (fact, value, reason, evidence) => Object.assign(fact, { value
   assert.deepEqual(codes(r, 'ERROR'), [], r.out);
   assert.match(r.out, /provenance changes since baseline 0\n/, r.out);
 }
-ok('status changes: kept reason (also with changed whitespace), no new evidence, stale url, old anchor in an old file, reused candidate evidence, command alone, outside conflict value, sideways move with old reason, silent value change, different file all fail; honest flips pass and are listed');
+ok('status changes: kept reason (also with changed whitespace), no new evidence, stale url, old anchor in an old file, old text copied into a new file, the manifest as its own evidence, future url, reused candidate evidence, command alone, outside conflict value, sideways move with old reason, silent value change, different file all fail; honest flips pass and are listed');
 
 // 4. A tampered or incomplete package, a dirty export and a bad baseline are refused.
 git(repo, ['reset', '-q', '--hard', clean]);

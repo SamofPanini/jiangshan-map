@@ -15,7 +15,7 @@ const PROV = ['scripts/sam/check_provenance.js', 'scripts/sam/check_provenance.t
 const MUTANTS = [
   ['C1 status change keeping the old reason allowed', PUB, 'if (reasonKept) err(', 'if (false) err('],
   ['C2 flip to present without new evidence allowed', PUB, 'if (added.length === 0) err(', 'if (false) err('],
-  ['C3 new evidence url date not checked', PUB, "item.accessed >= baselineDate", 'true'],
+  ['C3 new evidence url date not checked against the baseline', PUB, "item.accessed >= ctx.baselineDate", 'true'],
   ['C4 conflict resolved outside the candidates allowed', PUB, 'if (!candidates.some((value) => same(value, c.value))) err(', 'if (false) err('],
   ['C5 not_in_repo file replaced by another file allowed', PUB, "if (isLink && typeof b.sha256 === 'string' && c.sha256 !== b.sha256) err(", 'if (false) err('],
   ['C6 present value changed with the same evidence allowed', PUB, "} else if (c.status === 'present' && isFact && !same(b.value, c.value) && same(b.evidence, c.evidence)) {", '} else if (false) {'],
@@ -31,9 +31,12 @@ const MUTANTS = [
   ['C16 gaps keyed by position, not by ring', PUB, "typeof item.ring === 'string' ? `ring:${item.ring}` : ", ''],
   // Acceptance R-1 / R-2 (P1-13 acceptance §6).
   ['C20 candidate evidence not treated as old', PUB, "...(Array.isArray(b.candidates) ? b.candidates.flatMap(", '...([] && b.candidates.flatMap('],
-  ['C21 path evidence counts without the baseline anchor check', PUB, "return before === null || !before.toString('utf8').includes(item.anchor);", 'return true;'],
-  ['C22 command evidence counts on its own', PUB, "  if (Object.prototype.hasOwnProperty.call(item, 'url')) return typeof item.accessed === 'string' && item.accessed >= baselineDate;\n  return false;", "  if (Object.prototype.hasOwnProperty.call(item, 'url')) return typeof item.accessed === 'string' && item.accessed >= baselineDate;\n  return true;"],
+  ['C21 path evidence counts without the baseline-tree anchor search', PUB, 'return !ctx.baseTreeHas(item.anchor);', 'return true;'],
+  ['C22 command evidence counts on its own', PUB, "item.accessed <= ctx.exportDate;\n  return false;", "item.accessed <= ctx.exportDate;\n  return true;"],
   ['C23 reasons compared without normalising whitespace', PUB, "const normalizeReason = (reason) => (typeof reason === 'string' ? reason.replace(/\\s+/g, ' ').trim() : reason);", 'const normalizeReason = (reason) => reason;'],
+  // Acceptance R-3 (P1-13 acceptance §9).
+  ['C24 the provenance manifest may be its own evidence', PUB, 'if (item.path === ctx.provenancePath) return false;', ''],
+  ['C25 url accessed after the export commit allowed', PUB, ' && item.accessed <= ctx.exportDate;', ';'],
   ['C17 lastrevid type not checked', PROV, 'if (!(Number.isInteger(v.lastrevid) && v.lastrevid > 0)) err(', 'if (false) err('],
   ['C18 three-mismatch stop not applied', PROV, 'if (mismatches.length >= GCP_MISMATCH_STOP) err(', 'if (false) err('],
   ['C19 stop already at two mismatches', PROV, 'const GCP_MISMATCH_STOP = 3;', 'const GCP_MISMATCH_STOP = 2;'],
