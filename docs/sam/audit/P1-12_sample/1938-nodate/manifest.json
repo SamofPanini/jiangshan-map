@@ -1,0 +1,851 @@
+{
+  "export_schema": "sam-evidence-export/0.1",
+  "code": {
+    "git_head": "de094a0b3e18507b7c1cc0c823266cf9bfd62f17",
+    "dirty": false,
+    "dirty_files": [],
+    "exporter_sha256": "ea330d8cdee38d20bd45f8e8a0629218e31336e4759600d89b8a748b0044afc6",
+    "contract_sha256": "4e3ab34f0bfe6640ec9465b1943ea5c70d61ec657c8142fe90e0f53d63381764",
+    "layer_core_sha256": "f11c34b7ca5d22e39416774a01cf646fc1ff878e8bc701f55fa9c4f8040b131e",
+    "legacy_fingerprint_sha256": "073c3f9b7768ef88e1ea787b9712268484a4724329a7ce6051e35d881376dc51",
+    "provenance_checker_sha256": "5fd9b2bee41fa69a475431f2aef9bd1c425a886b28ab916d069044ead4cfd8d0"
+  },
+  "state": {
+    "year": 1938,
+    "date": null,
+    "interpretation_id": "bmap-georef-v3",
+    "interpretation_source": "only_visible"
+  },
+  "dataset": {
+    "path": "data/sam/huanghe1938/huanghe1938_bmap_v3.geojson",
+    "sha256": "3a76b592c2a53601928321f37e03756b089b9b2ded21676bb9fed71273f9ec97",
+    "dataset_id": "sam-huanghe1938-bmap-v3",
+    "dataset_revision": "r1-2026-11-10",
+    "schema_version": "0.3.0",
+    "stage": "draft",
+    "synthetic": false,
+    "validation_warnings": [
+      {
+        "code": "W_LICENSE_UNKNOWN",
+        "path": "/features/0/properties/license_status",
+        "message": "draft feature license is unknown"
+      },
+      {
+        "code": "W_LICENSE_UNKNOWN",
+        "path": "/features/1/properties/license_status",
+        "message": "draft feature license is unknown"
+      },
+      {
+        "code": "W_LICENSE_UNKNOWN",
+        "path": "/features/10/properties/license_status",
+        "message": "draft feature license is unknown"
+      },
+      {
+        "code": "W_LICENSE_UNKNOWN",
+        "path": "/features/11/properties/license_status",
+        "message": "draft feature license is unknown"
+      },
+      {
+        "code": "W_LICENSE_UNKNOWN",
+        "path": "/features/12/properties/license_status",
+        "message": "draft feature license is unknown"
+      },
+      {
+        "code": "W_LICENSE_UNKNOWN",
+        "path": "/features/13/properties/license_status",
+        "message": "draft feature license is unknown"
+      },
+      {
+        "code": "W_LICENSE_UNKNOWN",
+        "path": "/features/14/properties/license_status",
+        "message": "draft feature license is unknown"
+      },
+      {
+        "code": "W_LICENSE_UNKNOWN",
+        "path": "/features/2/properties/license_status",
+        "message": "draft feature license is unknown"
+      },
+      {
+        "code": "W_LICENSE_UNKNOWN",
+        "path": "/features/3/properties/license_status",
+        "message": "draft feature license is unknown"
+      },
+      {
+        "code": "W_LICENSE_UNKNOWN",
+        "path": "/features/4/properties/license_status",
+        "message": "draft feature license is unknown"
+      },
+      {
+        "code": "W_LICENSE_UNKNOWN",
+        "path": "/features/5/properties/license_status",
+        "message": "draft feature license is unknown"
+      },
+      {
+        "code": "W_LICENSE_UNKNOWN",
+        "path": "/features/6/properties/license_status",
+        "message": "draft feature license is unknown"
+      },
+      {
+        "code": "W_LICENSE_UNKNOWN",
+        "path": "/features/7/properties/license_status",
+        "message": "draft feature license is unknown"
+      },
+      {
+        "code": "W_LICENSE_UNKNOWN",
+        "path": "/features/8/properties/license_status",
+        "message": "draft feature license is unknown"
+      },
+      {
+        "code": "W_LICENSE_UNKNOWN",
+        "path": "/features/9/properties/license_status",
+        "message": "draft feature license is unknown"
+      },
+      {
+        "code": "W_LICENSE_UNKNOWN",
+        "path": "/sources/0/license_status",
+        "message": "draft source license is unknown"
+      },
+      {
+        "code": "W_LICENSE_UNKNOWN",
+        "path": "/sources/1/license_status",
+        "message": "draft source license is unknown"
+      }
+    ]
+  },
+  "sources_file": {
+    "path": "data/sam/huanghe1938/fronts_sources.json",
+    "sha256": "49cd1bb4b48a81b6de4c7ff804737641b583485ffd0d393aff8c982389f3bfa7",
+    "cited_source_ids": [
+      "src-jacar-d5-1939",
+      "src-wikidata"
+    ]
+  },
+  "legacy_inventory": {
+    "path": "docs/sam/audit/hydro_inventory.json",
+    "sha256": "a0586199f9adf44f23828f7dff004a63c658ea063d35a54a66df38ed219f3b28"
+  },
+  "provenance": {
+    "path": "data/sam/huanghe1938/provenance_v3.json",
+    "sha256": "83805b9b25882025b95104f4241ed370d3d6eb4dc2c23708c10a29d33ab28afa",
+    "check": "PROVENANCE OK (scripts/sam/check_provenance.js validate, P1 mode: not_investigated and conflict are reported, not failed)",
+    "gap_summary": {
+      "L1": {
+        "present": 5,
+        "not_in_repo": 0,
+        "not_investigated": 2,
+        "no_access": 0,
+        "known_absent": 2,
+        "conflict": 1
+      },
+      "L2": {
+        "present": 8,
+        "not_in_repo": 8,
+        "not_investigated": 16,
+        "no_access": 0,
+        "known_absent": 0,
+        "conflict": 0
+      },
+      "L3": {
+        "present": 45,
+        "not_in_repo": 0,
+        "not_investigated": 0,
+        "no_access": 0,
+        "known_absent": 0,
+        "conflict": 0
+      },
+      "L4": {
+        "present": 111,
+        "not_in_repo": 90,
+        "not_investigated": 0,
+        "no_access": 0,
+        "known_absent": 0,
+        "conflict": 0
+      },
+      "L5": {
+        "present": 58,
+        "not_in_repo": 0,
+        "not_investigated": 0,
+        "no_access": 0,
+        "known_absent": 0,
+        "conflict": 0
+      },
+      "L6": {
+        "present": 28,
+        "not_in_repo": 0,
+        "not_investigated": 0,
+        "no_access": 0,
+        "known_absent": 0,
+        "conflict": 0
+      },
+      "license": {
+        "present": 2,
+        "not_in_repo": 0,
+        "not_investigated": 2,
+        "no_access": 0,
+        "known_absent": 0,
+        "conflict": 0
+      }
+    },
+    "unverified": [
+      {
+        "pointer": "/sources/src-jacar-d5-1939/archive_ref",
+        "status": "not_investigated"
+      },
+      {
+        "pointer": "/sources/src-jacar-d5-1939/document_date",
+        "status": "conflict"
+      },
+      {
+        "pointer": "/sources/src-jacar-d5-1939/url",
+        "status": "not_investigated"
+      },
+      {
+        "pointer": "/sources/src-jacar-d5-1939/license/page_image",
+        "status": "not_investigated"
+      },
+      {
+        "pointer": "/sources/src-jacar-d5-1939/license/derived_geometry",
+        "status": "not_investigated"
+      },
+      {
+        "pointer": "/pages/D5-p05/render",
+        "status": "not_investigated"
+      },
+      {
+        "pointer": "/pages/D5-p05/same_file_check",
+        "status": "not_investigated"
+      },
+      {
+        "pointer": "/pages/D5-p06/render",
+        "status": "not_investigated"
+      },
+      {
+        "pointer": "/pages/D5-p06/same_file_check",
+        "status": "not_investigated"
+      },
+      {
+        "pointer": "/pages/D5-p07/render",
+        "status": "not_investigated"
+      },
+      {
+        "pointer": "/pages/D5-p07/same_file_check",
+        "status": "not_investigated"
+      },
+      {
+        "pointer": "/pages/D5-p08/render",
+        "status": "not_investigated"
+      },
+      {
+        "pointer": "/pages/D5-p08/same_file_check",
+        "status": "not_investigated"
+      },
+      {
+        "pointer": "/pages/D5-p09/render",
+        "status": "not_investigated"
+      },
+      {
+        "pointer": "/pages/D5-p09/same_file_check",
+        "status": "not_investigated"
+      },
+      {
+        "pointer": "/pages/D5-p10/render",
+        "status": "not_investigated"
+      },
+      {
+        "pointer": "/pages/D5-p10/same_file_check",
+        "status": "not_investigated"
+      },
+      {
+        "pointer": "/pages/D5-p11/render",
+        "status": "not_investigated"
+      },
+      {
+        "pointer": "/pages/D5-p11/same_file_check",
+        "status": "not_investigated"
+      },
+      {
+        "pointer": "/pages/D5-p12/render",
+        "status": "not_investigated"
+      },
+      {
+        "pointer": "/pages/D5-p12/same_file_check",
+        "status": "not_investigated"
+      }
+    ],
+    "source_facts": {
+      "src-jacar-d5-1939": {
+        "title": "昭和十三年度ニ於ケル新黄河氾濫經過概況（其一）送付ノ件（附 新黄河氾濫經過要圖 其一・其二）",
+        "archive": {
+          "status": "present",
+          "value": "JACAR（アジア歴史資料センター）",
+          "reason": null
+        },
+        "archive_ref": {
+          "status": "not_investigated",
+          "value": "C04121393700",
+          "reason": "档号是按题名对上的，PDF 内未见编码；未与原件或 JACAR 目录页核对。2026-12-28 云端取 JACAR 目录页失败（站点返回客户端错误），检索无结果。待 Sam 上传 D5 送付状页后核（D-P2 (a)，单 §7 11e）"
+        },
+        "document_date": {
+          "status": "conflict",
+          "value": null,
+          "reason": "两处记录差三个月，要看 D5 原件送付状才能定；不择一。待 Sam 上传 D5 送付状页（D-P2 (a)，单 §7 11e）",
+          "candidates": [
+            "1939-07-07",
+            "昭和十四年十月七日（1939-10-07）"
+          ]
+        },
+        "url": {
+          "status": "not_investigated",
+          "value": null,
+          "reason": "来源记录 url 为 null；JACAR 目录页地址取决于档号，档号未核前不填"
+        }
+      },
+      "src-wikidata": {
+        "title": "Wikidata（地名条目的 P625 坐标）",
+        "archive": {
+          "status": "present",
+          "value": "Wikidata",
+          "reason": null
+        },
+        "archive_ref": {
+          "status": "known_absent",
+          "value": null,
+          "reason": "Wikidata 按条目引用，没有整体档号；逐点条目号见 gcp_sets.*.points[].source_url"
+        },
+        "document_date": {
+          "status": "known_absent",
+          "value": null,
+          "reason": "在线数据库，没有文件日期；取用日见来源记录 accessed"
+        },
+        "url": {
+          "status": "present",
+          "value": "https://www.wikidata.org/",
+          "reason": null
+        }
+      }
+    }
+  },
+  "features": [
+    {
+      "id": "hh1938-v3-front-0612",
+      "feature_type": "flood_front",
+      "segment_id": "front-0612",
+      "interpretation_id": "bmap-georef-v3",
+      "display_state": "unfiltered",
+      "valid": {
+        "to": 1939,
+        "interval": "half_open",
+        "from_status": "known",
+        "to_status": "known",
+        "from": 1938
+      },
+      "observed": {
+        "date_from": "1938-06-12",
+        "date_to": "1938-06-13",
+        "part_of_day": null,
+        "as_written": "12日"
+      },
+      "observed_effective_span": "single_day",
+      "dating_uncertainty": {
+        "years": 0,
+        "reason": "原图逐日标注；年份由图题「昭和十三年度」确定"
+      },
+      "spatial_error": {
+        "meters": 16200,
+        "reason": "二次留一最大 8215.5 m + 仿射与二次最大差 5592.0 m + 文字中心 50 px 局部最大方向换算 2384.0 m（估计）；取整到百米。文字中心为注记位置而非前锋线点；箭头端点据读数亦待核。"
+      },
+      "evidence_mode": "reconstructed",
+      "review_state": "proposed",
+      "license_status": "unknown"
+    },
+    {
+      "id": "hh1938-v3-front-0613",
+      "feature_type": "flood_front",
+      "segment_id": "front-0613",
+      "interpretation_id": "bmap-georef-v3",
+      "display_state": "unfiltered",
+      "valid": {
+        "to": 1939,
+        "interval": "half_open",
+        "from_status": "known",
+        "to_status": "known",
+        "from": 1938
+      },
+      "observed": {
+        "date_from": "1938-06-13",
+        "date_to": "1938-06-14",
+        "part_of_day": "夕",
+        "as_written": "13日夕"
+      },
+      "observed_effective_span": "single_day",
+      "dating_uncertainty": {
+        "years": 0,
+        "reason": "原图逐日标注；年份由图题「昭和十三年度」确定"
+      },
+      "spatial_error": {
+        "meters": 14000,
+        "reason": "二次留一最大 8215.5 m + 仿射与二次最大差 3309.6 m + 文字中心 50 px 局部最大方向换算 2453.6 m（估计）；取整到百米。文字中心为注记位置而非前锋线点；箭头端点据读数亦待核。"
+      },
+      "evidence_mode": "reconstructed",
+      "review_state": "proposed",
+      "license_status": "unknown"
+    },
+    {
+      "id": "hh1938-v3-front-0614",
+      "feature_type": "flood_front",
+      "segment_id": "front-0614",
+      "interpretation_id": "bmap-georef-v3",
+      "display_state": "unfiltered",
+      "valid": {
+        "to": 1939,
+        "interval": "half_open",
+        "from_status": "known",
+        "to_status": "known",
+        "from": 1938
+      },
+      "observed": {
+        "date_from": "1938-06-14",
+        "date_to": "1938-06-15",
+        "part_of_day": "夕",
+        "as_written": "14日夕"
+      },
+      "observed_effective_span": "single_day",
+      "dating_uncertainty": {
+        "years": 0,
+        "reason": "原图逐日标注；年份由图题「昭和十三年度」确定"
+      },
+      "spatial_error": {
+        "meters": 15200,
+        "reason": "二次留一最大 8215.5 m + 仿射与二次最大差 4414.2 m + 文字中心 50 px 局部最大方向换算 2558.2 m（估计）；取整到百米。文字中心为注记位置而非前锋线点；箭头端点据读数亦待核。"
+      },
+      "evidence_mode": "reconstructed",
+      "review_state": "proposed",
+      "license_status": "unknown"
+    },
+    {
+      "id": "hh1938-v3-front-0617",
+      "feature_type": "flood_front",
+      "segment_id": "front-0617",
+      "interpretation_id": "bmap-georef-v3",
+      "display_state": "unfiltered",
+      "valid": {
+        "to": 1939,
+        "interval": "half_open",
+        "from_status": "known",
+        "to_status": "known",
+        "from": 1938
+      },
+      "observed": {
+        "date_from": "1938-06-17",
+        "date_to": "1938-06-18",
+        "part_of_day": "夕",
+        "as_written": "17日夕"
+      },
+      "observed_effective_span": "single_day",
+      "dating_uncertainty": {
+        "years": 0,
+        "reason": "原图逐日标注；年份由图题「昭和十三年度」确定"
+      },
+      "spatial_error": {
+        "meters": 13200,
+        "reason": "二次留一最大 8215.5 m + 仿射与二次最大差 2297.6 m + 文字中心 50 px 局部最大方向换算 2642.3 m（估计）；取整到百米。文字中心为注记位置而非前锋线点；箭头端点据读数亦待核。"
+      },
+      "evidence_mode": "reconstructed",
+      "review_state": "proposed",
+      "license_status": "unknown"
+    },
+    {
+      "id": "hh1938-v3-front-0618-1500",
+      "feature_type": "flood_front",
+      "segment_id": "front-0618-1500",
+      "interpretation_id": "bmap-georef-v3",
+      "display_state": "unfiltered",
+      "valid": {
+        "to": 1939,
+        "interval": "half_open",
+        "from_status": "known",
+        "to_status": "known",
+        "from": 1938
+      },
+      "observed": {
+        "date_from": "1938-06-18",
+        "date_to": "1938-06-19",
+        "part_of_day": "15.00",
+        "as_written": "18日 15.00"
+      },
+      "observed_effective_span": "single_day",
+      "dating_uncertainty": {
+        "years": 0,
+        "reason": "原图逐日标注；年份由图题「昭和十三年度」确定"
+      },
+      "spatial_error": {
+        "meters": 10100,
+        "reason": "二次留一最大 8215.5 m + 仿射与二次最大差 1919.1 m + 文字中心 50 px 局部最大方向换算 0.0 m（估计）；取整到百米。文字中心为注记位置而非前锋线点；箭头端点据读数亦待核。"
+      },
+      "evidence_mode": "reconstructed",
+      "review_state": "proposed",
+      "license_status": "unknown"
+    },
+    {
+      "id": "hh1938-v3-front-0619",
+      "feature_type": "flood_front",
+      "segment_id": "front-0619",
+      "interpretation_id": "bmap-georef-v3",
+      "display_state": "unfiltered",
+      "valid": {
+        "to": 1939,
+        "interval": "half_open",
+        "from_status": "known",
+        "to_status": "known",
+        "from": 1938
+      },
+      "observed": {
+        "date_from": "1938-06-19",
+        "date_to": "1938-06-20",
+        "part_of_day": null,
+        "as_written": "19日"
+      },
+      "observed_effective_span": "single_day",
+      "dating_uncertainty": {
+        "years": 0,
+        "reason": "原图逐日标注；年份由图题「昭和十三年度」确定"
+      },
+      "spatial_error": {
+        "meters": 9700,
+        "reason": "二次留一最大 8215.5 m + 仿射与二次最大差 1523.5 m + 文字中心 50 px 局部最大方向换算 0.0 m（估计）；取整到百米。文字中心为注记位置而非前锋线点；箭头端点据读数亦待核。"
+      },
+      "evidence_mode": "reconstructed",
+      "review_state": "proposed",
+      "license_status": "unknown"
+    },
+    {
+      "id": "hh1938-v3-front-0625-0628",
+      "feature_type": "flood_front",
+      "segment_id": "front-0625-0628",
+      "interpretation_id": "bmap-georef-v3",
+      "display_state": "unfiltered",
+      "valid": {
+        "to": 1939,
+        "interval": "half_open",
+        "from_status": "known",
+        "to_status": "known",
+        "from": 1938
+      },
+      "observed": {
+        "date_from": "1938-06-25",
+        "date_to": "1938-06-29",
+        "part_of_day": "06.28",
+        "as_written": "25～28日"
+      },
+      "observed_effective_span": "unspecified",
+      "dating_uncertainty": {
+        "years": 0,
+        "reason": "原图逐日标注；年份由图题「昭和十三年度」确定"
+      },
+      "spatial_error": {
+        "meters": 10100,
+        "reason": "二次留一最大 8215.5 m + 仿射与二次最大差 1867.8 m + 文字中心 50 px 局部最大方向换算 0.0 m（估计）；取整到百米。文字中心为注记位置而非前锋线点；箭头端点据读数亦待核。"
+      },
+      "evidence_mode": "reconstructed",
+      "review_state": "proposed",
+      "license_status": "unknown"
+    },
+    {
+      "id": "hh1938-v3-front-0625-1200",
+      "feature_type": "flood_front",
+      "segment_id": "front-0625-1200",
+      "interpretation_id": "bmap-georef-v3",
+      "display_state": "unfiltered",
+      "valid": {
+        "to": 1939,
+        "interval": "half_open",
+        "from_status": "known",
+        "to_status": "known",
+        "from": 1938
+      },
+      "observed": {
+        "date_from": "1938-06-25",
+        "date_to": "1938-06-26",
+        "part_of_day": "12.00",
+        "as_written": "25日 12.00"
+      },
+      "observed_effective_span": "single_day",
+      "dating_uncertainty": {
+        "years": 0,
+        "reason": "原图逐日标注；年份由图题「昭和十三年度」确定"
+      },
+      "spatial_error": {
+        "meters": 8500,
+        "reason": "二次留一最大 8215.5 m + 仿射与二次最大差 316.4 m + 文字中心 50 px 局部最大方向换算 0.0 m（估计）；取整到百米。文字中心为注记位置而非前锋线点；箭头端点据读数亦待核。"
+      },
+      "evidence_mode": "reconstructed",
+      "review_state": "proposed",
+      "license_status": "unknown"
+    },
+    {
+      "id": "hh1938-v3-front-0629",
+      "feature_type": "flood_front",
+      "segment_id": "front-0629",
+      "interpretation_id": "bmap-georef-v3",
+      "display_state": "unfiltered",
+      "valid": {
+        "to": 1939,
+        "interval": "half_open",
+        "from_status": "known",
+        "to_status": "known",
+        "from": 1938
+      },
+      "observed": {
+        "date_from": "1938-06-29",
+        "date_to": "1938-06-30",
+        "part_of_day": null,
+        "as_written": "29日"
+      },
+      "observed_effective_span": "single_day",
+      "dating_uncertainty": {
+        "years": 0,
+        "reason": "原图逐日标注；年份由图题「昭和十三年度」确定"
+      },
+      "spatial_error": {
+        "meters": 10000,
+        "reason": "二次留一最大 8215.5 m + 仿射与二次最大差 1753.5 m + 文字中心 50 px 局部最大方向换算 0.0 m（估计）；取整到百米。文字中心为注记位置而非前锋线点；箭头端点据读数亦待核。"
+      },
+      "evidence_mode": "reconstructed",
+      "review_state": "proposed",
+      "license_status": "unknown"
+    },
+    {
+      "id": "hh1938-v3-front-0702",
+      "feature_type": "flood_front",
+      "segment_id": "front-0702",
+      "interpretation_id": "bmap-georef-v3",
+      "display_state": "unfiltered",
+      "valid": {
+        "to": 1939,
+        "interval": "half_open",
+        "from_status": "known",
+        "to_status": "known",
+        "from": 1938
+      },
+      "observed": {
+        "date_from": "1938-07-02",
+        "date_to": "1938-07-03",
+        "part_of_day": null,
+        "as_written": "7月2日"
+      },
+      "observed_effective_span": "single_day",
+      "dating_uncertainty": {
+        "years": 0,
+        "reason": "原图逐日标注；年份由图题「昭和十三年度」确定"
+      },
+      "spatial_error": {
+        "meters": 11700,
+        "reason": "二次留一最大 8215.5 m + 仿射与二次最大差 3437.4 m + 文字中心 50 px 局部最大方向换算 0.0 m（估计）；取整到百米。文字中心为注记位置而非前锋线点；箭头端点据读数亦待核。"
+      },
+      "evidence_mode": "reconstructed",
+      "review_state": "proposed",
+      "license_status": "unknown"
+    },
+    {
+      "id": "hh1938-v3-front-0708",
+      "feature_type": "flood_front",
+      "segment_id": "front-0708",
+      "interpretation_id": "bmap-georef-v3",
+      "display_state": "unfiltered",
+      "valid": {
+        "to": 1939,
+        "interval": "half_open",
+        "from_status": "known",
+        "to_status": "known",
+        "from": 1938
+      },
+      "observed": {
+        "date_from": "1938-07-08",
+        "date_to": "1938-07-09",
+        "part_of_day": null,
+        "as_written": "7月8日"
+      },
+      "observed_effective_span": "single_day",
+      "dating_uncertainty": {
+        "years": 0,
+        "reason": "原图逐日标注；年份由图题「昭和十三年度」确定"
+      },
+      "spatial_error": {
+        "meters": 16500,
+        "reason": "二次留一最大 8215.5 m + 仿射与二次最大差 8251.1 m + 文字中心 50 px 局部最大方向换算 0.0 m（估计）；取整到百米。文字中心为注记位置而非前锋线点；箭头端点据读数亦待核。"
+      },
+      "evidence_mode": "reconstructed",
+      "review_state": "proposed",
+      "license_status": "unknown"
+    },
+    {
+      "id": "hh1938-v3-extent-0614-reconstructed",
+      "feature_type": "flood_extent",
+      "segment_id": "extent-0614-reconstructed",
+      "interpretation_id": "bmap-georef-v3",
+      "display_state": "unfiltered",
+      "valid": {
+        "to": 1939,
+        "interval": "half_open",
+        "from_status": "known",
+        "to_status": "known",
+        "from": 1938
+      },
+      "observed": {
+        "date_from": "1938-06-14",
+        "date_to": "1938-06-15",
+        "part_of_day": "夕",
+        "as_written": "14日夕"
+      },
+      "observed_effective_span": "single_day",
+      "dating_uncertainty": {
+        "years": 0,
+        "reason": "原图逐日标注；年份由图题「昭和十三年度」确定"
+      },
+      "spatial_error": {
+        "meters": 12300,
+        "reason": "二次留一最大 8215.5 m + 仿射与二次最大差 3298.5 m + 描线读数间最大距离 828.0 m；取整到百米；单家无互证不代表零误差。"
+      },
+      "evidence_mode": "reconstructed",
+      "review_state": "proposed",
+      "license_status": "unknown"
+    },
+    {
+      "id": "hh1938-v3-extent-0614-hypothesis",
+      "feature_type": "flood_extent",
+      "segment_id": "extent-0614-hypothesis",
+      "interpretation_id": "bmap-georef-v3",
+      "display_state": "unfiltered",
+      "valid": {
+        "to": 1939,
+        "interval": "half_open",
+        "from_status": "known",
+        "to_status": "known",
+        "from": 1938
+      },
+      "observed": {
+        "date_from": "1938-06-14",
+        "date_to": "1938-06-15",
+        "part_of_day": "夕",
+        "as_written": "14日夕"
+      },
+      "observed_effective_span": "single_day",
+      "dating_uncertainty": {
+        "years": 0,
+        "reason": "原图逐日标注；年份由图题「昭和十三年度」确定"
+      },
+      "spatial_error": {
+        "meters": 13600,
+        "reason": "二次留一最大 8215.5 m + 仿射与二次最大差 5352.6 m + 描线读数间最大距离 0.0 m；取整到百米；单家无互证不代表零误差。"
+      },
+      "evidence_mode": "hypothesis",
+      "review_state": "proposed",
+      "license_status": "unknown"
+    },
+    {
+      "id": "hh1938-v3-breach-0610",
+      "feature_type": "breach",
+      "segment_id": "breach-0610",
+      "interpretation_id": "bmap-georef-v3",
+      "display_state": "unfiltered",
+      "valid": {
+        "to": 1939,
+        "interval": "half_open",
+        "from_status": "known",
+        "to_status": "known",
+        "from": 1938
+      },
+      "observed": {
+        "date_from": "1938-06-10",
+        "date_to": "1938-06-11",
+        "part_of_day": null,
+        "as_written": "10日 決潰"
+      },
+      "observed_effective_span": "single_day",
+      "dating_uncertainty": {
+        "years": 0,
+        "reason": "原图逐日标注；年份由图题「昭和十三年度」确定"
+      },
+      "spatial_error": {
+        "meters": 13600,
+        "reason": "二次留一最大 8215.5 m + 仿射与二次差 5388.2 m + 箭头端点估计 0 m；取整到百米。"
+      },
+      "evidence_mode": "reconstructed",
+      "review_state": "proposed",
+      "license_status": "unknown"
+    },
+    {
+      "id": "hh1938-v3-breach-0611",
+      "feature_type": "breach",
+      "segment_id": "breach-0611",
+      "interpretation_id": "bmap-georef-v3",
+      "display_state": "unfiltered",
+      "valid": {
+        "to": 1939,
+        "interval": "half_open",
+        "from_status": "known",
+        "to_status": "known",
+        "from": 1938
+      },
+      "observed": {
+        "date_from": "1938-06-11",
+        "date_to": "1938-06-12",
+        "part_of_day": null,
+        "as_written": "11日 決潰"
+      },
+      "observed_effective_span": "single_day",
+      "dating_uncertainty": {
+        "years": 0,
+        "reason": "原图逐日标注；年份由图题「昭和十三年度」确定"
+      },
+      "spatial_error": {
+        "meters": 14800,
+        "reason": "二次留一最大 8215.5 m + 仿射与二次差 6616.3 m + 箭头端点估计 0 m；取整到百米。"
+      },
+      "evidence_mode": "reconstructed",
+      "review_state": "proposed",
+      "license_status": "unknown"
+    }
+  ],
+  "superseded_legacy_ids": [],
+  "license": {
+    "catalog": {
+      "source_id": "src-jacar-d5-1939",
+      "status": "present",
+      "value": "可引用（须标件名、JACAR Ref. 11 位档号、簿冊名与所藏馆）；目录信息再分发未见专门条款",
+      "export_label": "引用格式：「件名」JACAR(アジア歴史資料センター)Ref.C04121393700（档号待核）、簿冊名（所藏馆）",
+      "state": "not_cleared"
+    },
+    "page_image": {
+      "source_id": "src-jacar-d5-1939",
+      "status": "not_investigated",
+      "value": null,
+      "export_label": "页图不附；如需转载，须先问所藏机关（推定为防衛省防衛研究所，取决于档号核对）",
+      "state": "not_cleared"
+    },
+    "derived_geometry": {
+      "source_id": "src-jacar-d5-1939",
+      "status": "not_investigated",
+      "value": "unknown",
+      "export_label": "衍生几何，许可未定（unknown）；原图条款未清，转载前须问所藏机关",
+      "state": "not_cleared"
+    },
+    "gcp_coordinates": {
+      "source_id": "src-wikidata",
+      "status": "present",
+      "value": "CC0",
+      "export_label": "控制点坐标来自 Wikidata（CC0）；26 点 source_kind 均为 wikidata，由校验器逐点核对",
+      "state": "cleared"
+    }
+  },
+  "redistribution": "not_cleared",
+  "redistribution_reasons": [
+    "dataset stage is draft",
+    "licence layer catalog is not cleared (status present)",
+    "licence layer page_image is not cleared (status not_investigated)",
+    "licence layer derived_geometry is not cleared (status not_investigated)",
+    "license_status is not cleared for 15 exported feature(s): hh1938-v3-front-0612, hh1938-v3-front-0613, hh1938-v3-front-0614, hh1938-v3-front-0617, hh1938-v3-front-0618-1500, hh1938-v3-front-0619, hh1938-v3-front-0625-0628, hh1938-v3-front-0625-1200, hh1938-v3-front-0629, hh1938-v3-front-0702, hh1938-v3-front-0708, hh1938-v3-extent-0614-reconstructed, hh1938-v3-extent-0614-hypothesis, hh1938-v3-breach-0610, hh1938-v3-breach-0611",
+    "cited source not cleared or synthetic: src-jacar-d5-1939"
+  ],
+  "notice": "研究草稿，许可未清，不得转载或公开"
+}
