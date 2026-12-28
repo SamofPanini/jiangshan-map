@@ -1,0 +1,4955 @@
+{
+ "provenance_schema": "sam-provenance/0.1",
+ "dataset": {
+  "path": "data/sam/huanghe1938/huanghe1938_bmap_v3.geojson",
+  "sha256": "3a76b592c2a53601928321f37e03756b089b9b2ded21676bb9fed71273f9ec97",
+  "dataset_id": "sam-huanghe1938-bmap-v3",
+  "dataset_revision": "r1-2026-11-10"
+ },
+ "sources": {
+  "src-jacar-d5-1939": {
+   "record": {
+    "path": "data/sam/huanghe1938/fronts_sources.json",
+    "sha256": "49cd1bb4b48a81b6de4c7ff804737641b583485ffd0d393aff8c982389f3bfa7",
+    "status": "present"
+   },
+   "title": "昭和十三年度ニ於ケル新黄河氾濫經過概況（其一）送付ノ件（附 新黄河氾濫經過要圖 其一・其二）",
+   "archive": {
+    "value": "JACAR（アジア歴史資料センター）",
+    "status": "present",
+    "reason": null,
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-6_jacar_catalog.md",
+      "anchor": "| D5 |"
+     }
+    ]
+   },
+   "archive_ref": {
+    "value": "C04121393700",
+    "status": "not_investigated",
+    "reason": "档号是按题名对上的，PDF 内未见编码；未与原件或 JACAR 目录页核对。2026-12-28 云端取 JACAR 目录页失败（站点返回客户端错误），检索无结果。待 Sam 上传 D5 送付状页后核（D-P2 (a)，单 §7 11e）",
+    "evidence": [
+     {
+      "path": "data/sam/huanghe1938/fronts_sources.json",
+      "anchor": "JACAR Ref. C04121393700（按标题对应，PDF 内未见编码）"
+     }
+    ]
+   },
+   "document_date": {
+    "value": null,
+    "status": "conflict",
+    "reason": "两处记录差三个月，要看 D5 原件送付状才能定；不择一。待 Sam 上传 D5 送付状页（D-P2 (a)，单 §7 11e）",
+    "evidence": [
+     {
+      "path": "docs/sam/tasks/P1-11_provenance_TASK.md",
+      "anchor": "送付状日期冲突"
+     }
+    ],
+    "candidates": [
+     {
+      "value": "1939-07-07",
+      "evidence": [
+       {
+        "path": "data/sam/huanghe1938/fronts_sources.json",
+        "anchor": "\"edition\": \"1939-07-07"
+       },
+       {
+        "path": "docs/sam/audit/P0b-7_flood_timeline_1938.md",
+        "anchor": "D5 送付状 1939-07-07（杉山部隊本部）"
+       }
+      ]
+     },
+     {
+      "value": "昭和十四年十月七日（1939-10-07）",
+      "evidence": [
+       {
+        "path": "docs/sam/audit/P0b-6_jacar_catalog.md",
+        "anchor": "日期有 昭和十四年十月七日 等"
+       }
+      ]
+     }
+    ]
+   },
+   "url": {
+    "value": null,
+    "status": "not_investigated",
+    "reason": "来源记录 url 为 null；JACAR 目录页地址取决于档号，档号未核前不填",
+    "evidence": [
+     {
+      "path": "data/sam/huanghe1938/fronts_sources.json",
+      "anchor": "\"url\": null"
+     }
+    ]
+   },
+   "license": {
+    "catalog": {
+     "value": "可引用（须标件名、JACAR Ref. 11 位档号、簿冊名与所藏馆）；目录信息再分发未见专门条款",
+     "status": "present",
+     "reason": null,
+     "evidence": [
+      {
+       "url": "https://www.jacar.archives.go.jp/aj/www/doc/",
+       "accessed": "2026-12-28",
+       "note": "「資料画像の利用について」。WebFetch 取得，工具注记为缓存副本、取得时间未知；要点抄在 docs/sam/audit/P1-11_REPORT.md §2.5"
+      }
+     ],
+     "export_label": "引用格式：「件名」JACAR(アジア歴史資料センター)Ref.C04121393700（档号待核）、簿冊名（所藏馆）"
+    },
+    "page_image": {
+     "value": null,
+     "status": "not_investigated",
+     "reason": "JACAR 条款：档号以 C 开头者由防衛省防衛研究所提供，个人利用可下载、打印；登载于出版物或用于电视须问所藏机关；网站登载未提及。档号本身未核，尚未询问防卫研究所。页图按 AGENTS §7 不进 git，P1-12 不附图",
+     "evidence": [
+      {
+       "url": "https://www.jacar.archives.go.jp/aj/www/doc/",
+       "accessed": "2026-12-28",
+       "note": "「資料画像の利用について」。WebFetch 取得，工具注记为缓存副本、取得时间未知；要点抄在 docs/sam/audit/P1-11_REPORT.md §2.5"
+      }
+     ],
+     "export_label": "页图不附；如需转载，须先问所藏机关（推定为防衛省防衛研究所，取决于档号核对）"
+    },
+    "derived_geometry": {
+     "value": "unknown",
+     "status": "not_investigated",
+     "reason": "我们描的点与线派生自页图；页图条款未清（见 page_image）之前维持 unknown，与数据各要素 license_status 一致",
+     "evidence": [
+      {
+       "path": "data/sam/huanghe1938/huanghe1938_bmap_v3.geojson",
+       "anchor": "\"license_status\": \"unknown\""
+      },
+      {
+       "url": "https://www.jacar.archives.go.jp/aj/www/doc/",
+       "accessed": "2026-12-28",
+       "note": "「資料画像の利用について」。WebFetch 取得，工具注记为缓存副本、取得时间未知；要点抄在 docs/sam/audit/P1-11_REPORT.md §2.5"
+      }
+     ],
+     "export_label": "衍生几何，许可未定（unknown）；原图条款未清，转载前须问所藏机关"
+    }
+   }
+  },
+  "src-wikidata": {
+   "record": {
+    "path": "data/sam/huanghe1938/fronts_sources.json",
+    "sha256": "49cd1bb4b48a81b6de4c7ff804737641b583485ffd0d393aff8c982389f3bfa7",
+    "status": "present"
+   },
+   "title": "Wikidata（地名条目的 P625 坐标）",
+   "archive": {
+    "value": "Wikidata",
+    "status": "present",
+    "reason": null,
+    "evidence": [
+     {
+      "path": "data/sam/huanghe1938/fronts_sources.json",
+      "anchor": "\"source_id\": \"src-wikidata\""
+     }
+    ]
+   },
+   "archive_ref": {
+    "value": null,
+    "status": "known_absent",
+    "reason": "Wikidata 按条目引用，没有整体档号；逐点条目号见 gcp_sets.*.points[].source_url",
+    "evidence": [
+     {
+      "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+      "anchor": "https://www.wikidata.org/wiki/"
+     }
+    ]
+   },
+   "document_date": {
+    "value": null,
+    "status": "known_absent",
+    "reason": "在线数据库，没有文件日期；取用日见来源记录 accessed",
+    "evidence": [
+     {
+      "path": "data/sam/huanghe1938/fronts_sources.json",
+      "anchor": "\"accessed\": \"2026-10-24\""
+     }
+    ]
+   },
+   "url": {
+    "value": "https://www.wikidata.org/",
+    "status": "present",
+    "reason": null,
+    "evidence": [
+     {
+      "path": "data/sam/huanghe1938/fronts_sources.json",
+      "anchor": "\"url\": \"https://www.wikidata.org/\""
+     }
+    ]
+   },
+   "license": {
+    "gcp_coordinates": {
+     "value": "CC0",
+     "status": "present",
+     "reason": null,
+     "evidence": [
+      {
+       "path": "data/sam/gazetteer/README.md",
+       "anchor": "出处以 Wikidata（CC0）为主"
+      },
+      {
+       "path": "data/sam/huanghe1938/fronts_sources.json",
+       "anchor": "\"license_status\": \"cleared\""
+      }
+     ],
+     "export_label": "控制点坐标来自 Wikidata（CC0）；26 点 source_kind 均为 wikidata，由校验器逐点核对"
+    }
+   }
+  }
+ },
+ "pages": {
+  "D5-p05": {
+   "source_id": "src-jacar-d5-1939",
+   "page_no": "p05",
+   "image": {
+    "path": "docs/sam/files/pages/D5/p05.jpg",
+    "sha256": "24a821518cdd6368ff99bcba9f23c9af7c57e93a7d76809ef94eb0af074b631e",
+    "status": "not_in_repo",
+    "location": "Sam 本机仓库 docs/sam/files/pages/D5/（.git/info/exclude 排除，不进 git）",
+    "reason": "第三方档案影像，AGENTS §7 规定不进 git；sha256 取自 input_run.log"
+   },
+   "recorded_in": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "render": {
+    "value": "pdfpages.swift 以长边 2400 px 渲染再转 JPEG（推定）",
+    "status": "not_investigated",
+    "reason": "P0b-5 记的是 PoC 页图的渲染法；D5 p05–p12 的渲染未单独记录，按读数里 image_width=2400 推定同法",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-5_luna_read_poc.md",
+      "anchor": "页图由 `scripts/sam/tools/pdfpages.swift` 以长边 2400 px 渲染"
+     },
+     {
+      "path": "docs/sam/audit/bmap_reads/p06_t.json",
+      "anchor": "\"image_width\": 2400"
+     }
+    ]
+   },
+   "same_file_check": {
+    "value": null,
+    "status": "not_investigated",
+    "reason": "待 Sam 把 B 图 8 页传到 Drive 后逐页算 sha256 与 input_run.log 比对（单 §7 11f）",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/bmap_georef/input_run.log",
+      "anchor": "INPUT docs/sam/files/pages/D5/p05.jpg sha256="
+     }
+    ]
+   }
+  },
+  "D5-p06": {
+   "source_id": "src-jacar-d5-1939",
+   "page_no": "p06",
+   "image": {
+    "path": "docs/sam/files/pages/D5/p06.jpg",
+    "sha256": "9a685e85e2e6e7a77ff383836344e8b001e1dba427b55b360e445c7ce5c05fcc",
+    "status": "not_in_repo",
+    "location": "Sam 本机仓库 docs/sam/files/pages/D5/（.git/info/exclude 排除，不进 git）",
+    "reason": "第三方档案影像，AGENTS §7 规定不进 git；sha256 取自 input_run.log"
+   },
+   "recorded_in": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "render": {
+    "value": "pdfpages.swift 以长边 2400 px 渲染再转 JPEG（推定）",
+    "status": "not_investigated",
+    "reason": "P0b-5 记的是 PoC 页图的渲染法；D5 p05–p12 的渲染未单独记录，按读数里 image_width=2400 推定同法",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-5_luna_read_poc.md",
+      "anchor": "页图由 `scripts/sam/tools/pdfpages.swift` 以长边 2400 px 渲染"
+     },
+     {
+      "path": "docs/sam/audit/bmap_reads/p06_t.json",
+      "anchor": "\"image_width\": 2400"
+     }
+    ]
+   },
+   "same_file_check": {
+    "value": null,
+    "status": "not_investigated",
+    "reason": "待 Sam 把 B 图 8 页传到 Drive 后逐页算 sha256 与 input_run.log 比对（单 §7 11f）",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/bmap_georef/input_run.log",
+      "anchor": "INPUT docs/sam/files/pages/D5/p06.jpg sha256="
+     }
+    ]
+   }
+  },
+  "D5-p07": {
+   "source_id": "src-jacar-d5-1939",
+   "page_no": "p07",
+   "image": {
+    "path": "docs/sam/files/pages/D5/p07.jpg",
+    "sha256": "936e8c7674f31b4b0a2e1b26bbccf93f8bb02d9c1801a6774615abdd3ef4248a",
+    "status": "not_in_repo",
+    "location": "Sam 本机仓库 docs/sam/files/pages/D5/（.git/info/exclude 排除，不进 git）",
+    "reason": "第三方档案影像，AGENTS §7 规定不进 git；sha256 取自 input_run.log"
+   },
+   "recorded_in": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "render": {
+    "value": "pdfpages.swift 以长边 2400 px 渲染再转 JPEG（推定）",
+    "status": "not_investigated",
+    "reason": "P0b-5 记的是 PoC 页图的渲染法；D5 p05–p12 的渲染未单独记录，按读数里 image_width=2400 推定同法",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-5_luna_read_poc.md",
+      "anchor": "页图由 `scripts/sam/tools/pdfpages.swift` 以长边 2400 px 渲染"
+     },
+     {
+      "path": "docs/sam/audit/bmap_reads/p06_t.json",
+      "anchor": "\"image_width\": 2400"
+     }
+    ]
+   },
+   "same_file_check": {
+    "value": null,
+    "status": "not_investigated",
+    "reason": "待 Sam 把 B 图 8 页传到 Drive 后逐页算 sha256 与 input_run.log 比对（单 §7 11f）",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/bmap_georef/input_run.log",
+      "anchor": "INPUT docs/sam/files/pages/D5/p07.jpg sha256="
+     }
+    ]
+   }
+  },
+  "D5-p08": {
+   "source_id": "src-jacar-d5-1939",
+   "page_no": "p08",
+   "image": {
+    "path": "docs/sam/files/pages/D5/p08.jpg",
+    "sha256": "28e7565bfdef7e76c702ba41166628bece36949e9f1000f3daf32b02f2597b40",
+    "status": "not_in_repo",
+    "location": "Sam 本机仓库 docs/sam/files/pages/D5/（.git/info/exclude 排除，不进 git）",
+    "reason": "第三方档案影像，AGENTS §7 规定不进 git；sha256 取自 input_run.log"
+   },
+   "recorded_in": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "render": {
+    "value": "pdfpages.swift 以长边 2400 px 渲染再转 JPEG（推定）",
+    "status": "not_investigated",
+    "reason": "P0b-5 记的是 PoC 页图的渲染法；D5 p05–p12 的渲染未单独记录，按读数里 image_width=2400 推定同法",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-5_luna_read_poc.md",
+      "anchor": "页图由 `scripts/sam/tools/pdfpages.swift` 以长边 2400 px 渲染"
+     },
+     {
+      "path": "docs/sam/audit/bmap_reads/p06_t.json",
+      "anchor": "\"image_width\": 2400"
+     }
+    ]
+   },
+   "same_file_check": {
+    "value": null,
+    "status": "not_investigated",
+    "reason": "待 Sam 把 B 图 8 页传到 Drive 后逐页算 sha256 与 input_run.log 比对（单 §7 11f）",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/bmap_georef/input_run.log",
+      "anchor": "INPUT docs/sam/files/pages/D5/p08.jpg sha256="
+     }
+    ]
+   }
+  },
+  "D5-p09": {
+   "source_id": "src-jacar-d5-1939",
+   "page_no": "p09",
+   "image": {
+    "path": "docs/sam/files/pages/D5/p09.jpg",
+    "sha256": "9beb34cc4be4715ce3ed0c7e51df75003151f6619480fd485382e7c4800c77ee",
+    "status": "not_in_repo",
+    "location": "Sam 本机仓库 docs/sam/files/pages/D5/（.git/info/exclude 排除，不进 git）",
+    "reason": "第三方档案影像，AGENTS §7 规定不进 git；sha256 取自 input_run.log"
+   },
+   "recorded_in": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "render": {
+    "value": "pdfpages.swift 以长边 2400 px 渲染再转 JPEG（推定）",
+    "status": "not_investigated",
+    "reason": "P0b-5 记的是 PoC 页图的渲染法；D5 p05–p12 的渲染未单独记录，按读数里 image_width=2400 推定同法",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-5_luna_read_poc.md",
+      "anchor": "页图由 `scripts/sam/tools/pdfpages.swift` 以长边 2400 px 渲染"
+     },
+     {
+      "path": "docs/sam/audit/bmap_reads/p06_t.json",
+      "anchor": "\"image_width\": 2400"
+     }
+    ]
+   },
+   "same_file_check": {
+    "value": null,
+    "status": "not_investigated",
+    "reason": "待 Sam 把 B 图 8 页传到 Drive 后逐页算 sha256 与 input_run.log 比对（单 §7 11f）",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/bmap_georef/input_run.log",
+      "anchor": "INPUT docs/sam/files/pages/D5/p09.jpg sha256="
+     }
+    ]
+   }
+  },
+  "D5-p10": {
+   "source_id": "src-jacar-d5-1939",
+   "page_no": "p10",
+   "image": {
+    "path": "docs/sam/files/pages/D5/p10.jpg",
+    "sha256": "a50b789492f3d2eeb770d67d1507a71d1025d793b5c7aee9801e08f9792daf89",
+    "status": "not_in_repo",
+    "location": "Sam 本机仓库 docs/sam/files/pages/D5/（.git/info/exclude 排除，不进 git）",
+    "reason": "第三方档案影像，AGENTS §7 规定不进 git；sha256 取自 input_run.log"
+   },
+   "recorded_in": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "render": {
+    "value": "pdfpages.swift 以长边 2400 px 渲染再转 JPEG（推定）",
+    "status": "not_investigated",
+    "reason": "P0b-5 记的是 PoC 页图的渲染法；D5 p05–p12 的渲染未单独记录，按读数里 image_width=2400 推定同法",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-5_luna_read_poc.md",
+      "anchor": "页图由 `scripts/sam/tools/pdfpages.swift` 以长边 2400 px 渲染"
+     },
+     {
+      "path": "docs/sam/audit/bmap_reads/p06_t.json",
+      "anchor": "\"image_width\": 2400"
+     }
+    ]
+   },
+   "same_file_check": {
+    "value": null,
+    "status": "not_investigated",
+    "reason": "待 Sam 把 B 图 8 页传到 Drive 后逐页算 sha256 与 input_run.log 比对（单 §7 11f）",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/bmap_georef/input_run.log",
+      "anchor": "INPUT docs/sam/files/pages/D5/p10.jpg sha256="
+     }
+    ]
+   }
+  },
+  "D5-p11": {
+   "source_id": "src-jacar-d5-1939",
+   "page_no": "p11",
+   "image": {
+    "path": "docs/sam/files/pages/D5/p11.jpg",
+    "sha256": "48ca0ffad2fd08de0fcfabaaa3da3b38bcb97c6894ddf286ac6d9f39033b20a7",
+    "status": "not_in_repo",
+    "location": "Sam 本机仓库 docs/sam/files/pages/D5/（.git/info/exclude 排除，不进 git）",
+    "reason": "第三方档案影像，AGENTS §7 规定不进 git；sha256 取自 input_run.log"
+   },
+   "recorded_in": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "render": {
+    "value": "pdfpages.swift 以长边 2400 px 渲染再转 JPEG（推定）",
+    "status": "not_investigated",
+    "reason": "P0b-5 记的是 PoC 页图的渲染法；D5 p05–p12 的渲染未单独记录，按读数里 image_width=2400 推定同法",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-5_luna_read_poc.md",
+      "anchor": "页图由 `scripts/sam/tools/pdfpages.swift` 以长边 2400 px 渲染"
+     },
+     {
+      "path": "docs/sam/audit/bmap_reads/p06_t.json",
+      "anchor": "\"image_width\": 2400"
+     }
+    ]
+   },
+   "same_file_check": {
+    "value": null,
+    "status": "not_investigated",
+    "reason": "待 Sam 把 B 图 8 页传到 Drive 后逐页算 sha256 与 input_run.log 比对（单 §7 11f）",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/bmap_georef/input_run.log",
+      "anchor": "INPUT docs/sam/files/pages/D5/p11.jpg sha256="
+     }
+    ]
+   }
+  },
+  "D5-p12": {
+   "source_id": "src-jacar-d5-1939",
+   "page_no": "p12",
+   "image": {
+    "path": "docs/sam/files/pages/D5/p12.jpg",
+    "sha256": "1f54e4f9a8e4b53031f8693662a2884d7c12e97916aec5a95a565fa434eedddb",
+    "status": "not_in_repo",
+    "location": "Sam 本机仓库 docs/sam/files/pages/D5/（.git/info/exclude 排除，不进 git）",
+    "reason": "第三方档案影像，AGENTS §7 规定不进 git；sha256 取自 input_run.log"
+   },
+   "recorded_in": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "render": {
+    "value": "pdfpages.swift 以长边 2400 px 渲染再转 JPEG（推定）",
+    "status": "not_investigated",
+    "reason": "P0b-5 记的是 PoC 页图的渲染法；D5 p05–p12 的渲染未单独记录，按读数里 image_width=2400 推定同法",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-5_luna_read_poc.md",
+      "anchor": "页图由 `scripts/sam/tools/pdfpages.swift` 以长边 2400 px 渲染"
+     },
+     {
+      "path": "docs/sam/audit/bmap_reads/p06_t.json",
+      "anchor": "\"image_width\": 2400"
+     }
+    ]
+   },
+   "same_file_check": {
+    "value": null,
+    "status": "not_investigated",
+    "reason": "待 Sam 把 B 图 8 页传到 Drive 后逐页算 sha256 与 input_run.log 比对（单 §7 11f）",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/bmap_georef/input_run.log",
+      "anchor": "INPUT docs/sam/files/pages/D5/p12.jpg sha256="
+     }
+    ]
+   }
+  }
+ },
+ "arms": {
+  "bmap_reads/p05_a": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p05_a.json",
+    "sha256": "385c18b74472d10a0028ea489155d06271f00060341a5271099f53b6c3d0c339",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-sol（第 a 遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p05_b": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p05_b.json",
+    "sha256": "d6792d2706731b04557466904ff02498fca95a258cde8dcf27dab165f36b8ddf",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-sol（第 b 遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p05_t": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p05_t.json",
+    "sha256": "a9d8662d23acf5852c7b5c2ab1e379059e0a5211eb25d86540cdb10213264318",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-terra",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p06_a": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p06_a.json",
+    "sha256": "bef00b8f661533e7b90d7912270776265351e2888cf8f57ef8eb75882d17d663",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-sol（第 a 遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p06_b": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p06_b.json",
+    "sha256": "6fe20d0d58f81c54c54d69b090b4440e58da34be1ce73dbc1f4261d096d77433",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-sol（第 b 遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p06_t": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p06_t.json",
+    "sha256": "bdbb54007bf99a43033ca79a50e3ef762fe1ec04e3d54366782ceeb07638131e",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-terra",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p07_a": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p07_a.json",
+    "sha256": "877ac4b2c69d0cd2e17cbb53bbd26807aedcabc9721a0f05f622dffbc6d4d1bf",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-sol（第 a 遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p07_b": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p07_b.json",
+    "sha256": "e904cdd06d610e4ebd9c9d5224387475370beb22b18989a4189b541e1abf6a3b",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-sol（第 b 遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p07_t": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p07_t.json",
+    "sha256": "c7001547a0a7399c4efd6fd3be9a2cd1863e3fdb0c3aae631192d4a7f6ccf05a",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-terra",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p08_a": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p08_a.json",
+    "sha256": "99b6e26c82cec3193a3f66ae886493de4b5d3eb21b6939ff1e9628b239516e58",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-sol（第 a 遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p08_b": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p08_b.json",
+    "sha256": "6be517923345ed06bf60bb8fc556ecc2bd551269cd5e3c297c8f22658156f0e0",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-sol（第 b 遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p08_t": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p08_t.json",
+    "sha256": "9692bd97887dda26bced7bbcad149d10e0fb16f2db0f3c1c6c5557527ef7cbc1",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-terra",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p09_a": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p09_a.json",
+    "sha256": "f6067988eb7b196cf5c78c696b445c37d7db766f789f641c7a2a42c29ccbae13",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-sol（第 a 遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p09_b": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p09_b.json",
+    "sha256": "4f70e96495920051f42368d222d8f8e248d2e142d8a7a6bd67dcb8c8b9e07fd5",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-sol（第 b 遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p09_t": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p09_t.json",
+    "sha256": "ba8a4ade2dc4a913c2c8eb640803dbf3ffd4ccc0c1ce887d4c65dd901d49d4b3",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-terra",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p10_a": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p10_a.json",
+    "sha256": "2e91840c4d0a950a295b799d52865a78794321a18903f815d15b0cff5924376b",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-sol（第 a 遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p10_b": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p10_b.json",
+    "sha256": "164d33c9ad2563a8d9466571c3171389b018eb2b0d03c8ea943254a64945d804",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-sol（第 b 遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p10_t": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p10_t.json",
+    "sha256": "d52e6e40cc84b7d7db0558922128187113a8d81927c32525844fd9c85bf4e5d9",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-terra",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p11_a": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p11_a.json",
+    "sha256": "7a2938d246f26d591b15089f5f6077a95ac793527b62b5cb9b7650ad9842d716",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-sol（第 a 遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p11_b": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p11_b.json",
+    "sha256": "dde8be7fa8ae1e252a76785a470c1037056a52b5c28b3765fdddec4ce9825a79",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-sol（第 b 遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p11_t": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p11_t.json",
+    "sha256": "ecbaf989d4d275b7212e4e48a62f4f7bfecacb15bef10e48b373190580ce4821",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-terra",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p12_a": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p12_a.json",
+    "sha256": "177083024e6ba6b3db287094c31c5a52b0b30c55be576afdb95e4f1a3c4c44a1",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-sol（第 a 遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p12_b": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p12_b.json",
+    "sha256": "97d73a1ead3d4e8a45ae165a3a3dd932dd958ebcf5e04598baf7ec36ac635c1e",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-sol（第 b 遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "bmap_reads/p12_t": {
+   "file": {
+    "path": "docs/sam/audit/bmap_reads/p12_t.json",
+    "sha256": "fa2313d75dbb43a210e8fafc40c6ffd73cd45246a416ff79857ea13f8a873eb5",
+    "status": "present"
+   },
+   "input_log": {
+    "path": "docs/sam/audit/bmap_georef/input_run.log",
+    "sha256": "dd77541a03fbe89d5d2a18cb638bb21ee5086963402019ea2445ed835df4d390",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-terra",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号；P0b-8 记两种模型、§3 表以「Terra」「Sol a」「Sol b」称三家，故推 t=Terra、a/b=Sol 两遍",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "读取：`gpt-6.1-terra`、`gpt-6.1-sol` 两遍"
+     },
+     {
+      "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+      "anchor": "| 趙崗砦 | Sol a：趙南[砦?]；Terra：趙崗[巷?] |"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c"
+   },
+   "prompt": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": null,
+    "sha256": null,
+    "status": "not_in_repo",
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定：P0b-5、P0b-7 记同类读图运行文件在此，B 图读数的具体子目录未记）；模型对照另记于 vault DELEGATION.md §1.5c",
+    "reason": "B 图读数的输出 schema 未入仓库"
+   }
+  },
+  "trace14/g1t1": {
+   "file": {
+    "path": "docs/sam/audit/trace14/g1t1.json",
+    "sha256": "b91cf9259f85993c5edcd236ad15e59bee72829475230380bdbb77c136fd21b7",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-terra（第一遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号，对应关系只见于 P1-8 任务单 §1.2",
+    "evidence": [
+     {
+      "path": "docs/sam/tasks/P1-8_bmap_v3_pilot_TASK.md",
+      "anchor": "`g?t1.json`／`g?t2.json` 是 `gpt-6.1-terra` 两遍，`g?s1.json` 是 `gpt-6.1-sol` 一遍"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定，子目录未记）"
+   },
+   "prompt": {
+    "path": "docs/sam/audit/trace14/prompt_tpl.md",
+    "sha256": "301d333bf8762d708fd841d5367eb9d0a5abeca3b0601c69b4adba7ecfe0bdff",
+    "status": "present",
+    "note": "模板；{lx}{ly}{hint}{x0}… 按 jobs.json 逐注记填入，填好的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": "docs/sam/audit/trace14/schema.json",
+    "sha256": "6cd94485e2c9ee592d32a89ea237dc6f51707ea31ad2eea76251330bc504f927",
+    "status": "present"
+   }
+  },
+  "trace14/g1t2": {
+   "file": {
+    "path": "docs/sam/audit/trace14/g1t2.json",
+    "sha256": "bc4ce87e9365df93232025b368f338ad9eaacd3fe108a045b49b54d60eb534f7",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-terra（第二遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号，对应关系只见于 P1-8 任务单 §1.2",
+    "evidence": [
+     {
+      "path": "docs/sam/tasks/P1-8_bmap_v3_pilot_TASK.md",
+      "anchor": "`g?t1.json`／`g?t2.json` 是 `gpt-6.1-terra` 两遍，`g?s1.json` 是 `gpt-6.1-sol` 一遍"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定，子目录未记）"
+   },
+   "prompt": {
+    "path": "docs/sam/audit/trace14/prompt_tpl.md",
+    "sha256": "301d333bf8762d708fd841d5367eb9d0a5abeca3b0601c69b4adba7ecfe0bdff",
+    "status": "present",
+    "note": "模板；{lx}{ly}{hint}{x0}… 按 jobs.json 逐注记填入，填好的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": "docs/sam/audit/trace14/schema.json",
+    "sha256": "6cd94485e2c9ee592d32a89ea237dc6f51707ea31ad2eea76251330bc504f927",
+    "status": "present"
+   }
+  },
+  "trace14/g1s1": {
+   "file": {
+    "path": "docs/sam/audit/trace14/g1s1.json",
+    "sha256": "be65ae8669ebe8873c2fdb2e8b03843fd67482da3fbea67db1a1be035a027133",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-sol",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号，对应关系只见于 P1-8 任务单 §1.2",
+    "evidence": [
+     {
+      "path": "docs/sam/tasks/P1-8_bmap_v3_pilot_TASK.md",
+      "anchor": "`g?t1.json`／`g?t2.json` 是 `gpt-6.1-terra` 两遍，`g?s1.json` 是 `gpt-6.1-sol` 一遍"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定，子目录未记）"
+   },
+   "prompt": {
+    "path": "docs/sam/audit/trace14/prompt_tpl.md",
+    "sha256": "301d333bf8762d708fd841d5367eb9d0a5abeca3b0601c69b4adba7ecfe0bdff",
+    "status": "present",
+    "note": "模板；{lx}{ly}{hint}{x0}… 按 jobs.json 逐注记填入，填好的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": "docs/sam/audit/trace14/schema.json",
+    "sha256": "6cd94485e2c9ee592d32a89ea237dc6f51707ea31ad2eea76251330bc504f927",
+    "status": "present"
+   }
+  },
+  "trace14/g2t1": {
+   "file": {
+    "path": "docs/sam/audit/trace14/g2t1.json",
+    "sha256": "969b78e7627d45f00b0366f2a40364026eb53180ac3b2bec586ababc1b05019c",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-terra（第一遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号，对应关系只见于 P1-8 任务单 §1.2",
+    "evidence": [
+     {
+      "path": "docs/sam/tasks/P1-8_bmap_v3_pilot_TASK.md",
+      "anchor": "`g?t1.json`／`g?t2.json` 是 `gpt-6.1-terra` 两遍，`g?s1.json` 是 `gpt-6.1-sol` 一遍"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定，子目录未记）"
+   },
+   "prompt": {
+    "path": "docs/sam/audit/trace14/prompt_tpl.md",
+    "sha256": "301d333bf8762d708fd841d5367eb9d0a5abeca3b0601c69b4adba7ecfe0bdff",
+    "status": "present",
+    "note": "模板；{lx}{ly}{hint}{x0}… 按 jobs.json 逐注记填入，填好的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": "docs/sam/audit/trace14/schema.json",
+    "sha256": "6cd94485e2c9ee592d32a89ea237dc6f51707ea31ad2eea76251330bc504f927",
+    "status": "present"
+   }
+  },
+  "trace14/g2t2": {
+   "file": {
+    "path": "docs/sam/audit/trace14/g2t2.json",
+    "sha256": "9a14202d67cc75af8f98396bd5df03bf5431b2418612543c6f80f94e4d27b6c5",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-terra（第二遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号，对应关系只见于 P1-8 任务单 §1.2",
+    "evidence": [
+     {
+      "path": "docs/sam/tasks/P1-8_bmap_v3_pilot_TASK.md",
+      "anchor": "`g?t1.json`／`g?t2.json` 是 `gpt-6.1-terra` 两遍，`g?s1.json` 是 `gpt-6.1-sol` 一遍"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定，子目录未记）"
+   },
+   "prompt": {
+    "path": "docs/sam/audit/trace14/prompt_tpl.md",
+    "sha256": "301d333bf8762d708fd841d5367eb9d0a5abeca3b0601c69b4adba7ecfe0bdff",
+    "status": "present",
+    "note": "模板；{lx}{ly}{hint}{x0}… 按 jobs.json 逐注记填入，填好的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": "docs/sam/audit/trace14/schema.json",
+    "sha256": "6cd94485e2c9ee592d32a89ea237dc6f51707ea31ad2eea76251330bc504f927",
+    "status": "present"
+   }
+  },
+  "trace14/g2s1": {
+   "file": {
+    "path": "docs/sam/audit/trace14/g2s1.json",
+    "sha256": "7a0907c4c06a2d1751d18865cfd1b9bcd1589025388eed94aebd290a75b71314",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-sol",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号，对应关系只见于 P1-8 任务单 §1.2",
+    "evidence": [
+     {
+      "path": "docs/sam/tasks/P1-8_bmap_v3_pilot_TASK.md",
+      "anchor": "`g?t1.json`／`g?t2.json` 是 `gpt-6.1-terra` 两遍，`g?s1.json` 是 `gpt-6.1-sol` 一遍"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定，子目录未记）"
+   },
+   "prompt": {
+    "path": "docs/sam/audit/trace14/prompt_tpl.md",
+    "sha256": "301d333bf8762d708fd841d5367eb9d0a5abeca3b0601c69b4adba7ecfe0bdff",
+    "status": "present",
+    "note": "模板；{lx}{ly}{hint}{x0}… 按 jobs.json 逐注记填入，填好的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": "docs/sam/audit/trace14/schema.json",
+    "sha256": "6cd94485e2c9ee592d32a89ea237dc6f51707ea31ad2eea76251330bc504f927",
+    "status": "present"
+   }
+  },
+  "trace14/g3t1": {
+   "file": {
+    "path": "docs/sam/audit/trace14/g3t1.json",
+    "sha256": "2b350b62319c23d6cb00874477ea4912060e90aebce73de7e096826f3dc71748",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-terra（第一遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号，对应关系只见于 P1-8 任务单 §1.2",
+    "evidence": [
+     {
+      "path": "docs/sam/tasks/P1-8_bmap_v3_pilot_TASK.md",
+      "anchor": "`g?t1.json`／`g?t2.json` 是 `gpt-6.1-terra` 两遍，`g?s1.json` 是 `gpt-6.1-sol` 一遍"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定，子目录未记）"
+   },
+   "prompt": {
+    "path": "docs/sam/audit/trace14/prompt_tpl.md",
+    "sha256": "301d333bf8762d708fd841d5367eb9d0a5abeca3b0601c69b4adba7ecfe0bdff",
+    "status": "present",
+    "note": "模板；{lx}{ly}{hint}{x0}… 按 jobs.json 逐注记填入，填好的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": "docs/sam/audit/trace14/schema.json",
+    "sha256": "6cd94485e2c9ee592d32a89ea237dc6f51707ea31ad2eea76251330bc504f927",
+    "status": "present"
+   }
+  },
+  "trace14/g3t2": {
+   "file": {
+    "path": "docs/sam/audit/trace14/g3t2.json",
+    "sha256": "462ded8b6cf1b7e771128d1bbcade6375383e193f8b888a3e13a4dfe3c80444d",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-terra（第二遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号，对应关系只见于 P1-8 任务单 §1.2",
+    "evidence": [
+     {
+      "path": "docs/sam/tasks/P1-8_bmap_v3_pilot_TASK.md",
+      "anchor": "`g?t1.json`／`g?t2.json` 是 `gpt-6.1-terra` 两遍，`g?s1.json` 是 `gpt-6.1-sol` 一遍"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定，子目录未记）"
+   },
+   "prompt": {
+    "path": "docs/sam/audit/trace14/prompt_tpl.md",
+    "sha256": "301d333bf8762d708fd841d5367eb9d0a5abeca3b0601c69b4adba7ecfe0bdff",
+    "status": "present",
+    "note": "模板；{lx}{ly}{hint}{x0}… 按 jobs.json 逐注记填入，填好的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": "docs/sam/audit/trace14/schema.json",
+    "sha256": "6cd94485e2c9ee592d32a89ea237dc6f51707ea31ad2eea76251330bc504f927",
+    "status": "present"
+   }
+  },
+  "trace14/g3s1": {
+   "file": {
+    "path": "docs/sam/audit/trace14/g3s1.json",
+    "sha256": "61a9357148bd08b4352a5ec34cbd28d9fa730068dec24f9ee95e3cae77881c36",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-sol",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号，对应关系只见于 P1-8 任务单 §1.2",
+    "evidence": [
+     {
+      "path": "docs/sam/tasks/P1-8_bmap_v3_pilot_TASK.md",
+      "anchor": "`g?t1.json`／`g?t2.json` 是 `gpt-6.1-terra` 两遍，`g?s1.json` 是 `gpt-6.1-sol` 一遍"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定，子目录未记）"
+   },
+   "prompt": {
+    "path": "docs/sam/audit/trace14/prompt_tpl.md",
+    "sha256": "301d333bf8762d708fd841d5367eb9d0a5abeca3b0601c69b4adba7ecfe0bdff",
+    "status": "present",
+    "note": "模板；{lx}{ly}{hint}{x0}… 按 jobs.json 逐注记填入，填好的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": "docs/sam/audit/trace14/schema.json",
+    "sha256": "6cd94485e2c9ee592d32a89ea237dc6f51707ea31ad2eea76251330bc504f927",
+    "status": "present"
+   }
+  },
+  "trace14/g4t1": {
+   "file": {
+    "path": "docs/sam/audit/trace14/g4t1.json",
+    "sha256": "f66d466153bad999fd55c56cd2685c0d02cbe954105c42d022e06caf5beb80ce",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-terra（第一遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号，对应关系只见于 P1-8 任务单 §1.2",
+    "evidence": [
+     {
+      "path": "docs/sam/tasks/P1-8_bmap_v3_pilot_TASK.md",
+      "anchor": "`g?t1.json`／`g?t2.json` 是 `gpt-6.1-terra` 两遍，`g?s1.json` 是 `gpt-6.1-sol` 一遍"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定，子目录未记）"
+   },
+   "prompt": {
+    "path": "docs/sam/audit/trace14/prompt_tpl.md",
+    "sha256": "301d333bf8762d708fd841d5367eb9d0a5abeca3b0601c69b4adba7ecfe0bdff",
+    "status": "present",
+    "note": "模板；{lx}{ly}{hint}{x0}… 按 jobs.json 逐注记填入，填好的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": "docs/sam/audit/trace14/schema.json",
+    "sha256": "6cd94485e2c9ee592d32a89ea237dc6f51707ea31ad2eea76251330bc504f927",
+    "status": "present"
+   }
+  },
+  "trace14/g4t2": {
+   "file": {
+    "path": "docs/sam/audit/trace14/g4t2.json",
+    "sha256": "9e4a18c415e64588901739af40b2dd21accd442a3dba8284d5b383f90849ffdc",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-terra（第二遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号，对应关系只见于 P1-8 任务单 §1.2",
+    "evidence": [
+     {
+      "path": "docs/sam/tasks/P1-8_bmap_v3_pilot_TASK.md",
+      "anchor": "`g?t1.json`／`g?t2.json` 是 `gpt-6.1-terra` 两遍，`g?s1.json` 是 `gpt-6.1-sol` 一遍"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定，子目录未记）"
+   },
+   "prompt": {
+    "path": "docs/sam/audit/trace14/prompt_tpl.md",
+    "sha256": "301d333bf8762d708fd841d5367eb9d0a5abeca3b0601c69b4adba7ecfe0bdff",
+    "status": "present",
+    "note": "模板；{lx}{ly}{hint}{x0}… 按 jobs.json 逐注记填入，填好的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": "docs/sam/audit/trace14/schema.json",
+    "sha256": "6cd94485e2c9ee592d32a89ea237dc6f51707ea31ad2eea76251330bc504f927",
+    "status": "present"
+   }
+  },
+  "trace14/g4s1": {
+   "file": {
+    "path": "docs/sam/audit/trace14/g4s1.json",
+    "sha256": "7e925376d0233d5a08794e87eaa48c1c8ebc81e36f7e8a346948ae46e927d57e",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-sol",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号，对应关系只见于 P1-8 任务单 §1.2",
+    "evidence": [
+     {
+      "path": "docs/sam/tasks/P1-8_bmap_v3_pilot_TASK.md",
+      "anchor": "`g?t1.json`／`g?t2.json` 是 `gpt-6.1-terra` 两遍，`g?s1.json` 是 `gpt-6.1-sol` 一遍"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定，子目录未记）"
+   },
+   "prompt": {
+    "path": "docs/sam/audit/trace14/prompt_tpl.md",
+    "sha256": "301d333bf8762d708fd841d5367eb9d0a5abeca3b0601c69b4adba7ecfe0bdff",
+    "status": "present",
+    "note": "模板；{lx}{ly}{hint}{x0}… 按 jobs.json 逐注记填入，填好的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": "docs/sam/audit/trace14/schema.json",
+    "sha256": "6cd94485e2c9ee592d32a89ea237dc6f51707ea31ad2eea76251330bc504f927",
+    "status": "present"
+   }
+  },
+  "trace14/g5t1": {
+   "file": {
+    "path": "docs/sam/audit/trace14/g5t1.json",
+    "sha256": "26cd44a967b65621485188f713b57d0c5e15d7af4da6445333ad64d94a306ae8",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-terra（第一遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号，对应关系只见于 P1-8 任务单 §1.2",
+    "evidence": [
+     {
+      "path": "docs/sam/tasks/P1-8_bmap_v3_pilot_TASK.md",
+      "anchor": "`g?t1.json`／`g?t2.json` 是 `gpt-6.1-terra` 两遍，`g?s1.json` 是 `gpt-6.1-sol` 一遍"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定，子目录未记）"
+   },
+   "prompt": {
+    "path": "docs/sam/audit/trace14/prompt_tpl.md",
+    "sha256": "301d333bf8762d708fd841d5367eb9d0a5abeca3b0601c69b4adba7ecfe0bdff",
+    "status": "present",
+    "note": "模板；{lx}{ly}{hint}{x0}… 按 jobs.json 逐注记填入，填好的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": "docs/sam/audit/trace14/schema.json",
+    "sha256": "6cd94485e2c9ee592d32a89ea237dc6f51707ea31ad2eea76251330bc504f927",
+    "status": "present"
+   }
+  },
+  "trace14/g5t2": {
+   "file": {
+    "path": "docs/sam/audit/trace14/g5t2.json",
+    "sha256": "0cc1bfd12e308431a8d3baa372f954e9061adf5e89659198d8a85f38cc00725a",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-terra（第二遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号，对应关系只见于 P1-8 任务单 §1.2",
+    "evidence": [
+     {
+      "path": "docs/sam/tasks/P1-8_bmap_v3_pilot_TASK.md",
+      "anchor": "`g?t1.json`／`g?t2.json` 是 `gpt-6.1-terra` 两遍，`g?s1.json` 是 `gpt-6.1-sol` 一遍"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定，子目录未记）"
+   },
+   "prompt": {
+    "path": "docs/sam/audit/trace14/prompt_tpl.md",
+    "sha256": "301d333bf8762d708fd841d5367eb9d0a5abeca3b0601c69b4adba7ecfe0bdff",
+    "status": "present",
+    "note": "模板；{lx}{ly}{hint}{x0}… 按 jobs.json 逐注记填入，填好的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": "docs/sam/audit/trace14/schema.json",
+    "sha256": "6cd94485e2c9ee592d32a89ea237dc6f51707ea31ad2eea76251330bc504f927",
+    "status": "present"
+   }
+  },
+  "trace14/g5s1": {
+   "file": {
+    "path": "docs/sam/audit/trace14/g5s1.json",
+    "sha256": "08d2e00b6358b63f9b5767b21042dec197c09ff1cf2123378439105d9b422b30",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-sol",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号，对应关系只见于 P1-8 任务单 §1.2",
+    "evidence": [
+     {
+      "path": "docs/sam/tasks/P1-8_bmap_v3_pilot_TASK.md",
+      "anchor": "`g?t1.json`／`g?t2.json` 是 `gpt-6.1-terra` 两遍，`g?s1.json` 是 `gpt-6.1-sol` 一遍"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定，子目录未记）"
+   },
+   "prompt": {
+    "path": "docs/sam/audit/trace14/prompt_tpl.md",
+    "sha256": "301d333bf8762d708fd841d5367eb9d0a5abeca3b0601c69b4adba7ecfe0bdff",
+    "status": "present",
+    "note": "模板；{lx}{ly}{hint}{x0}… 按 jobs.json 逐注记填入，填好的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": "docs/sam/audit/trace14/schema.json",
+    "sha256": "6cd94485e2c9ee592d32a89ea237dc6f51707ea31ad2eea76251330bc504f927",
+    "status": "present"
+   }
+  },
+  "trace14/g6t1": {
+   "file": {
+    "path": "docs/sam/audit/trace14/g6t1.json",
+    "sha256": "b91d2558506adc2a43fd746a53e270af0445541a5c349d4d80cd0da51c85c7e4",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-terra（第一遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号，对应关系只见于 P1-8 任务单 §1.2",
+    "evidence": [
+     {
+      "path": "docs/sam/tasks/P1-8_bmap_v3_pilot_TASK.md",
+      "anchor": "`g?t1.json`／`g?t2.json` 是 `gpt-6.1-terra` 两遍，`g?s1.json` 是 `gpt-6.1-sol` 一遍"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定，子目录未记）"
+   },
+   "prompt": {
+    "path": "docs/sam/audit/trace14/prompt_tpl.md",
+    "sha256": "301d333bf8762d708fd841d5367eb9d0a5abeca3b0601c69b4adba7ecfe0bdff",
+    "status": "present",
+    "note": "模板；{lx}{ly}{hint}{x0}… 按 jobs.json 逐注记填入，填好的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": "docs/sam/audit/trace14/schema.json",
+    "sha256": "6cd94485e2c9ee592d32a89ea237dc6f51707ea31ad2eea76251330bc504f927",
+    "status": "present"
+   }
+  },
+  "trace14/g6t2": {
+   "file": {
+    "path": "docs/sam/audit/trace14/g6t2.json",
+    "sha256": "672e6e7d91166d9aa74c43933138169b95c9fed3813dfeb4b4c36691c4cea8ed",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-terra（第二遍）",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号，对应关系只见于 P1-8 任务单 §1.2",
+    "evidence": [
+     {
+      "path": "docs/sam/tasks/P1-8_bmap_v3_pilot_TASK.md",
+      "anchor": "`g?t1.json`／`g?t2.json` 是 `gpt-6.1-terra` 两遍，`g?s1.json` 是 `gpt-6.1-sol` 一遍"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定，子目录未记）"
+   },
+   "prompt": {
+    "path": "docs/sam/audit/trace14/prompt_tpl.md",
+    "sha256": "301d333bf8762d708fd841d5367eb9d0a5abeca3b0601c69b4adba7ecfe0bdff",
+    "status": "present",
+    "note": "模板；{lx}{ly}{hint}{x0}… 按 jobs.json 逐注记填入，填好的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": "docs/sam/audit/trace14/schema.json",
+    "sha256": "6cd94485e2c9ee592d32a89ea237dc6f51707ea31ad2eea76251330bc504f927",
+    "status": "present"
+   }
+  },
+  "trace14/g6s1": {
+   "file": {
+    "path": "docs/sam/audit/trace14/g6s1.json",
+    "sha256": "530a5c6e8c039cdac23e874161595715ee920eeab3e55a10ec3bbb5e38917ba9",
+    "status": "present"
+   },
+   "reader": {
+    "value": "gpt-6.1-sol",
+    "status": "not_in_repo",
+    "reason": "按文档推定，本机运行记录未核（D-P3 (a)）：文件里无模型名与运行号，对应关系只见于 P1-8 任务单 §1.2",
+    "evidence": [
+     {
+      "path": "docs/sam/tasks/P1-8_bmap_v3_pilot_TASK.md",
+      "anchor": "`g?t1.json`／`g?t2.json` 是 `gpt-6.1-terra` 两遍，`g?s1.json` 是 `gpt-6.1-sol` 一遍"
+     }
+    ],
+    "location": "Sam 本机 ~/codex-claude-runs/jsm/ 下（推定，子目录未记）"
+   },
+   "prompt": {
+    "path": "docs/sam/audit/trace14/prompt_tpl.md",
+    "sha256": "301d333bf8762d708fd841d5367eb9d0a5abeca3b0601c69b4adba7ecfe0bdff",
+    "status": "present",
+    "note": "模板；{lx}{ly}{hint}{x0}… 按 jobs.json 逐注记填入，填好的 prompt 未入仓库"
+   },
+   "schema": {
+    "path": "docs/sam/audit/trace14/schema.json",
+    "sha256": "6cd94485e2c9ee592d32a89ea237dc6f51707ea31ad2eea76251330bc504f927",
+    "status": "present"
+   }
+  }
+ },
+ "arbitrations": {
+  "P0b-8-s3": {
+   "doc": {
+    "path": "docs/sam/audit/P0b-8_bmap_reading.md",
+    "sha256": "6573ae80f290738bc456e3db7133072f3fa1281725d149f2788f452262dc44db",
+    "status": "present"
+   },
+   "section": "§3",
+   "anchor": "## 3｜难字裁定与异体",
+   "decides": "模型读法分歧处的地名定字与异体归一（影响地名匹配与控制点）"
+  },
+  "P1-5-s2": {
+   "doc": {
+    "path": "docs/sam/tasks/P1-5_fronts_v2_TASK.md",
+    "sha256": "734110fe0dde59358c9cb99c1d1f88a88dcbe390920dcf8f165e1d44653b3b39",
+    "status": "present"
+   },
+   "section": "§2",
+   "anchor": "## 2. 控制点：先去重，再拟合",
+   "decides": "控制点去重与拟合方式，得出 bmap-r2-dedup"
+  },
+  "P1-5-s3": {
+   "doc": {
+    "path": "docs/sam/tasks/P1-5_fronts_v2_TASK.md",
+    "sha256": "734110fe0dde59358c9cb99c1d1f88a88dcbe390920dcf8f165e1d44653b3b39",
+    "status": "present"
+   },
+   "section": "§3",
+   "anchor": "## 3. 哪些注记进 v2",
+   "decides": "哪些日期注记进前锋数据"
+  },
+  "P1-5-R2-1": {
+   "doc": {
+    "path": "docs/sam/tasks/P1-5_fronts_v2_TASK.md",
+    "sha256": "734110fe0dde59358c9cb99c1d1f88a88dcbe390920dcf8f165e1d44653b3b39",
+    "status": "present"
+   },
+   "section": "§8 R2-1",
+   "anchor": "| R2-1 |",
+   "decides": "单家读数不单独成点，40 px 内并入多家注记"
+  },
+  "P1-5-R2-2": {
+   "doc": {
+    "path": "docs/sam/tasks/P1-5_fronts_v2_TASK.md",
+    "sha256": "734110fe0dde59358c9cb99c1d1f88a88dcbe390920dcf8f165e1d44653b3b39",
+    "status": "present"
+   },
+   "section": "§8 R2-2",
+   "anchor": "| R2-2 |",
+   "decides": "多日写法归一为 25～28日"
+  },
+  "P1-5-R2-3": {
+   "doc": {
+    "path": "docs/sam/tasks/P1-5_fronts_v2_TASK.md",
+    "sha256": "734110fe0dde59358c9cb99c1d1f88a88dcbe390920dcf8f165e1d44653b3b39",
+    "status": "present"
+   },
+   "section": "§8 R2-3",
+   "anchor": "| R2-3 |",
+   "decides": "派发方看原图：截断的「18日」并入 18日 15.00、排除页码戳 18.30、竖写 25日｜28日 归一"
+  },
+  "P1-8-s1.2": {
+   "doc": {
+    "path": "docs/sam/tasks/P1-8_bmap_v3_pilot_TASK.md",
+    "sha256": "b52fe074cc8bcc17ceffadf6f9554b51a14d1841cdf89591e61dc380512a1000",
+    "status": "present"
+   },
+   "section": "§1.2",
+   "anchor": "### 1.2 「14日夕」范围线（新）",
+   "decides": "14日夕 范围线：g2、g6 分级 reconstructed，g1/g3/g5 hypothesis，g4 不进，g6 不用 t2"
+  },
+  "P1-8-s1.3": {
+   "doc": {
+    "path": "docs/sam/tasks/P1-8_bmap_v3_pilot_TASK.md",
+    "sha256": "b52fe074cc8bcc17ceffadf6f9554b51a14d1841cdf89591e61dc380512a1000",
+    "status": "present"
+   },
+   "section": "§1.3",
+   "anchor": "### 1.3 决口点（新）",
+   "decides": "两个决口点的落点规则与日期，不与通行史述合并"
+  },
+  "P1-10-D-a": {
+   "doc": {
+    "path": "docs/sam/tasks/P1-10_contract_v04_TASK.md",
+    "sha256": "bb77d6ee5cd00c42385aa51676c52b8a2397a7fa08993567d53b796a52f71c04",
+    "status": "present"
+   },
+   "section": "§8 D-a",
+   "anchor": "**裁定（Sam，2026-12-28「都照建议」）**：D-a 采纳",
+   "decides": "旧数据多日区间（25～28日）显示时按 unspecified"
+  }
+ },
+ "gcp_sets": {
+  "bmap-r2-dedup": {
+   "file": {
+    "path": "docs/sam/audit/bmap_georef/gcp_set_bmap-r2-dedup.json",
+    "sha256": "944de4c20ebe2735ace9cbb81d2f9c01bfb2e8d8c0cafe3bdfd39ac25f70ee58",
+    "status": "present"
+   },
+   "analysis": {
+    "path": "docs/sam/audit/bmap_georef/analysis.json",
+    "sha256": "3e158e1aed6a8a6714798dc94c68c2f3f1edf4d9e81301ca1e6b0e6248559290",
+    "status": "present"
+   },
+   "gazetteer": {
+    "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+    "sha256": "2789bfbc37557db5a26b6c81124b6d957ac4eb32cc0e30d77594b2927008a5ed",
+    "status": "present"
+   },
+   "alias_rule": {
+    "path": "scripts/sam/tools/bmap_georef.py",
+    "sha256": "0430e48c5c358c28c1b9147802a1bd02201736a8524312c9b9989f8cf780c824",
+    "status": "present",
+    "anchor": "ALIASES="
+   },
+   "transform": {
+    "value": "poly2",
+    "status": "present",
+    "reason": null,
+    "evidence": [
+     {
+      "path": "docs/sam/audit/bmap_georef/analysis.json",
+      "anchor": "\"recommended_transform\": \"poly2\""
+     }
+    ],
+    "field": "analysis.json full.recommended_transform"
+   },
+   "loo_max_m": {
+    "value": 8215.54,
+    "status": "present",
+    "reason": null,
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P1-8_REPORT.md",
+      "anchor": "features=15 loo_max_m=8215.54"
+     },
+     {
+      "path": "data/sam/huanghe1938/huanghe1938_bmap_v3.geojson",
+      "anchor": "二次留一最大 8215.5 m"
+     }
+    ],
+    "field": "生成器对 26 点去重集实时计算（P1-8 生成命令末行）；analysis.json full.results.poly2.loo 的 40 点未去重最大值为 8606.22，二者不是同一集合"
+   },
+   "points": [
+    {
+     "name": "中牟",
+     "gazetteer_index": 8,
+     "gazetteer_name_on_map": "中牟縣",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q13675699",
+     "checked_by_main_session": false,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q13675699",
+       "lastrevid": 2526583198,
+       "wikidata_lat": 34.73109,
+       "wikidata_lon": 114.0254595,
+       "repo_lat": 34.73109,
+       "repo_lon": 114.02546,
+       "dlat_arcsec": 0.0,
+       "dlon_arcsec": 0.0018,
+       "diff_m": 0.0,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q13675699",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2526583198，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 中牟 | Q13675699 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q986065",
+         "label": "街道"
+        }
+       ],
+       "item_label": "青年路街道",
+       "point_meaning": "条目是今乡镇级单位（街道）「青年路街道」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #8（modern_name：河南省郑州市中牟县青年路街道；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q13675699",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q986065 街道"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "旧城关镇から分立した、旧市街側の青年路街道のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "南曹集",
+     "gazetteer_index": 33,
+     "gazetteer_name_on_map": "南曹集",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q10908122",
+     "checked_by_main_session": false,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q10908122",
+       "lastrevid": 2580999788,
+       "wikidata_lat": 34.29164,
+       "wikidata_lon": 114.20125,
+       "repo_lat": 34.29166667,
+       "repo_lon": 114.20138889,
+       "dlat_arcsec": 0.096,
+       "dlon_arcsec": 0.5,
+       "diff_m": 13.1,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10908122",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2580999788，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 南曹集 | Q10908122 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q1500350",
+         "label": "乡"
+        }
+       ],
+       "item_label": "南曹乡",
+       "point_meaning": "条目是今乡镇级单位（乡）「南曹乡」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #33（modern_name：河南省开封市尉氏县南曹乡；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10908122",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q1500350 乡"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "尉氏附近という手がかりに合う南曹のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "呂潭",
+     "gazetteer_index": 14,
+     "gazetteer_name_on_map": "呂潭",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q10918408",
+     "checked_by_main_session": false,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q10918408",
+       "lastrevid": 2581002140,
+       "wikidata_lat": 34.10685,
+       "wikidata_lon": 114.49614,
+       "repo_lat": 34.10694444,
+       "repo_lon": 114.49611111,
+       "dlat_arcsec": 0.34,
+       "dlon_arcsec": 0.104,
+       "diff_m": 10.8,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10918408",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2581002140，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 呂潭 | Q10918408 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q1500350",
+         "label": "乡"
+        }
+       ],
+       "item_label": "吕潭乡",
+       "point_meaning": "条目是今乡镇级单位（乡）「吕潭乡」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #14（modern_name：河南省周口市扶沟县吕潭乡；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10918408",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q1500350 乡"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "吕潭の町に対応するP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "周家口",
+     "gazetteer_index": 25,
+     "gazetteer_name_on_map": "周家口",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q198061",
+     "checked_by_main_session": false,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q198061",
+       "lastrevid": 2575882283,
+       "wikidata_lat": 33.62502,
+       "wikidata_lon": 114.6418,
+       "repo_lat": 33.625,
+       "repo_lon": 114.64166667,
+       "dlat_arcsec": 0.072,
+       "dlon_arcsec": 0.48,
+       "diff_m": 12.5,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q198061",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2575882283，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 周家口 | Q198061 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "containing_unit",
+       "item_p31": [
+        {
+         "qid": "Q748149",
+         "label": "地级市"
+        },
+        {
+         "qid": "Q1549591",
+         "label": "大城市"
+        }
+       ],
+       "item_label": "周口市",
+       "point_meaning": "条目是今地级市「周口市」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #25（modern_name：河南省周口市川汇区旧城区；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q198061",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q748149 地级市、Q1549591 大城市"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "周口の旧市街側に置かれたP625の都市代表点。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "圃田集",
+     "gazetteer_index": 37,
+     "gazetteer_name_on_map": "圃田集",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q10926336",
+     "checked_by_main_session": false,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q10926336",
+       "lastrevid": 2526555773,
+       "wikidata_lat": 34.7399,
+       "wikidata_lon": 113.81801,
+       "repo_lat": 34.74,
+       "repo_lon": 113.81805556,
+       "dlat_arcsec": 0.36,
+       "dlon_arcsec": 0.164,
+       "diff_m": 11.9,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10926336",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2526555773，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 圃田集 | Q10926336 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q986065",
+         "label": "街道"
+        }
+       ],
+       "item_label": "圃田乡",
+       "point_meaning": "条目是今乡镇级单位（街道）「圃田乡」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #37（modern_name：河南省郑州市管城回族区圃田街道；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10926336",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q986065 街道"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "現在の圃田の町に対応するP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "太康",
+     "gazetteer_index": 21,
+     "gazetteer_name_on_map": "太康",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q10929324",
+     "checked_by_main_session": false,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q10929324",
+       "lastrevid": 2526556407,
+       "wikidata_lat": 34.065555555556,
+       "wikidata_lon": 114.86277777778,
+       "repo_lat": 34.06555556,
+       "repo_lon": 114.86277778,
+       "dlat_arcsec": 0.0,
+       "dlon_arcsec": 0.0,
+       "diff_m": 0.0,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929324",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2526556407，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 太康 | Q10929324 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q986065",
+         "label": "街道"
+        }
+       ],
+       "item_label": "阳夏街道",
+       "point_meaning": "条目是今乡镇级单位（街道）「阳夏街道」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #21（modern_name：河南省周口市太康县阳夏街道；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929324",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q986065 街道"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "旧城关回族镇。2025年に阳夏街道へ変更。P625を採用。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "尉氏",
+     "gazetteer_index": 10,
+     "gazetteer_name_on_map": "尉氏縣",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q10929418",
+     "checked_by_main_session": false,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q10929418",
+       "lastrevid": 2526556521,
+       "wikidata_lat": 34.41185,
+       "wikidata_lon": 114.19774,
+       "repo_lat": 34.41194444,
+       "repo_lon": 114.19777778,
+       "dlat_arcsec": 0.34,
+       "dlon_arcsec": 0.136,
+       "diff_m": 11.1,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929418",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2526556521，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 尉氏 | Q10929418 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q986065",
+         "label": "街道"
+        }
+       ],
+       "item_label": "两湖街道",
+       "point_meaning": "条目是今乡镇级单位（街道）「两湖街道」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #10（modern_name：河南省开封市尉氏县两湖街道；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929418",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q986065 街道"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "県域全体ではなく、旧城关镇に対応する两湖街道のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "崔橋",
+     "gazetteer_index": 31,
+     "gazetteer_name_on_map": "崔橋",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q11053848",
+     "checked_by_main_session": false,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q11053848",
+       "lastrevid": 2523419488,
+       "wikidata_lat": 34.21432,
+       "wikidata_lon": 114.5648,
+       "repo_lat": 34.21444444,
+       "repo_lon": 114.56472222,
+       "dlat_arcsec": 0.448,
+       "dlon_arcsec": 0.28,
+       "diff_m": 15.6,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11053848",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2523419488，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 崔橋 | Q11053848 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q735428",
+         "label": "镇"
+        }
+       ],
+       "item_label": "崔桥镇",
+       "point_meaning": "条目是今乡镇级单位（镇）「崔桥镇」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #31（modern_name：河南省周口市扶沟县崔桥镇；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11053848",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q735428 镇"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "町のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "常營集",
+     "gazetteer_index": 15,
+     "gazetteer_name_on_map": "常營集",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q11060479",
+     "checked_by_main_session": true,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q11060479",
+       "lastrevid": 2523420005,
+       "wikidata_lat": 34.11739,
+       "wikidata_lon": 114.61212,
+       "repo_lat": 34.1175,
+       "repo_lon": 114.61222222,
+       "dlat_arcsec": 0.396,
+       "dlon_arcsec": 0.368,
+       "diff_m": 15.4,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11060479",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2523420005，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 常營集 | Q11060479 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q735428",
+         "label": "镇"
+        }
+       ],
+       "item_label": "常营镇",
+       "point_meaning": "条目是今乡镇级单位（镇）「常营镇」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #15（modern_name：河南省周口市太康县常营镇；checked_by_main_session: true）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11060479",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q735428 镇"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "常营集に対応する常营镇のP625。扶沟县吕潭乡・崔桥镇に隣接。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "底閣",
+     "gazetteer_index": 12,
+     "gazetteer_name_on_map": "底閣",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q13693235",
+     "checked_by_main_session": true,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q13693235",
+       "lastrevid": 2581027949,
+       "wikidata_lat": 34.3589,
+       "wikidata_lon": 114.46383,
+       "repo_lat": 34.35888889,
+       "repo_lon": 114.46388889,
+       "dlat_arcsec": 0.04,
+       "dlon_arcsec": 0.212,
+       "diff_m": 5.5,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q13693235",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2581027949，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 底閣 | Q13693235 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q1500350",
+         "label": "乡"
+        }
+       ],
+       "item_label": "邸阁乡",
+       "point_meaning": "条目是今乡镇级单位（乡）「邸阁乡」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #12（modern_name：河南省开封市通许县邸阁镇；checked_by_main_session: true）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q13693235",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q1500350 乡"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "P625の項目名は旧称の邸阁乡。現在の邸阁镇に対応する。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "扶溝",
+     "gazetteer_index": 22,
+     "gazetteer_name_on_map": "扶溝",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q10929445",
+     "checked_by_main_session": true,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q10929445",
+       "lastrevid": 2526556543,
+       "wikidata_lat": 34.05916,
+       "wikidata_lon": 114.38576,
+       "repo_lat": 34.05916667,
+       "repo_lon": 114.38583333,
+       "dlat_arcsec": 0.024,
+       "dlon_arcsec": 0.264,
+       "diff_m": 6.8,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929445",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2526556543，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 扶溝 | Q10929445 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q986065",
+         "label": "街道"
+        }
+       ],
+       "item_label": "桐丘街道",
+       "point_meaning": "条目是今乡镇级单位（街道）「桐丘街道」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #22（modern_name：河南省周口市扶沟县桐丘街道；checked_by_main_session: true）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929445",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q986065 街道"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "旧城关镇に対応する県城の町のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "新安",
+     "gazetteer_index": 49,
+     "gazetteer_name_on_map": "新安集",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q11082280",
+     "checked_by_main_session": false,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q11082280",
+       "lastrevid": 2523424254,
+       "wikidata_lat": 33.3547,
+       "wikidata_lon": 115.18921,
+       "repo_lat": 33.35472222,
+       "repo_lon": 115.18916667,
+       "dlat_arcsec": 0.08,
+       "dlon_arcsec": 0.156,
+       "diff_m": 4.7,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11082280",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2523424254，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 新安 | Q11082280 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q735428",
+         "label": "镇"
+        }
+       ],
+       "item_label": "新安集镇",
+       "point_meaning": "条目是今乡镇级单位（镇）「新安集镇」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #49（modern_name：河南省周口市沈丘县新安集镇；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11082280",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q735428 镇"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "沈丘县新安集镇のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "新站",
+     "gazetteer_index": 46,
+     "gazetteer_name_on_map": "新站",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q11083966",
+     "checked_by_main_session": false,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q11083966",
+       "lastrevid": 2523425032,
+       "wikidata_lat": 33.54754,
+       "wikidata_lon": 114.84738,
+       "repo_lat": 33.5475,
+       "repo_lon": 114.8475,
+       "dlat_arcsec": 0.144,
+       "dlon_arcsec": 0.432,
+       "diff_m": 12.0,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11083966",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2523425032，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 新站 | Q11083966 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q735428",
+         "label": "镇"
+        }
+       ],
+       "item_label": "新站镇",
+       "point_meaning": "条目是今乡镇级单位（镇）「新站镇」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #46（modern_name：河南省周口市淮阳区新站镇；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11083966",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q735428 镇"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "周口附近という手がかりに合う新站镇のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "曲興集",
+     "gazetteer_index": 52,
+     "gazetteer_name_on_map": "曲興集",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q11090585",
+     "checked_by_main_session": false,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q11090585",
+       "lastrevid": 2523426333,
+       "wikidata_lat": 34.83462,
+       "wikidata_lon": 114.67545,
+       "repo_lat": 34.83472222,
+       "repo_lon": 114.67555556,
+       "dlat_arcsec": 0.368,
+       "dlon_arcsec": 0.38,
+       "diff_m": 14.9,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11090585",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2523426333，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 曲興集 | Q11090585 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q735428",
+         "label": "镇"
+        }
+       ],
+       "item_label": "曲兴镇",
+       "point_meaning": "条目是今乡镇级单位（镇）「曲兴镇」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #52（modern_name：河南省开封市祥符区曲兴镇；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11090585",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q735428 镇"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "开封東という手がかりに合う曲兴镇のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "杞縣",
+     "gazetteer_index": 19,
+     "gazetteer_name_on_map": "杞縣",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q10929458",
+     "checked_by_main_session": false,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q10929458",
+       "lastrevid": 2526556563,
+       "wikidata_lat": 34.55064,
+       "wikidata_lon": 114.76878,
+       "repo_lat": 34.55055556,
+       "repo_lon": 114.76888889,
+       "dlat_arcsec": 0.304,
+       "dlon_arcsec": 0.392,
+       "diff_m": 13.7,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929458",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2526556563，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 杞縣 | Q10929458 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q986065",
+         "label": "街道"
+        }
+       ],
+       "item_label": "金城街道",
+       "point_meaning": "条目是今乡镇级单位（街道）「金城街道」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #19（modern_name：河南省开封市杞县金城街道；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929458",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q986065 街道"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "旧城关镇に対応する県城の町のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "槐店",
+     "gazetteer_index": 26,
+     "gazetteer_name_on_map": "槐店",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q11120620",
+     "checked_by_main_session": true,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q11120620",
+       "lastrevid": 2535258484,
+       "wikidata_lat": 33.3831,
+       "wikidata_lon": 115.07315,
+       "repo_lat": 33.38305556,
+       "repo_lon": 115.07305556,
+       "dlat_arcsec": 0.16,
+       "dlon_arcsec": 0.34,
+       "diff_m": 10.1,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11120620",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2535258484，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 槐店 | Q11120620 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q735428",
+         "label": "镇"
+        }
+       ],
+       "item_label": "槐店回族镇",
+       "point_meaning": "条目是今乡镇级单位（镇）「槐店回族镇」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #26（modern_name：河南省周口市沈丘县槐店回族镇；checked_by_main_session: true）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11120620",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q735428 镇"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "槐店の町のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "水寨集",
+     "gazetteer_index": 28,
+     "gazetteer_name_on_map": "水寨集",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q11129810",
+     "checked_by_main_session": false,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q11129810",
+       "lastrevid": 2526572049,
+       "wikidata_lat": 33.4493447,
+       "wikidata_lon": 114.9014572,
+       "repo_lat": 33.449345,
+       "repo_lon": 114.90145694,
+       "dlat_arcsec": 0.0011,
+       "dlon_arcsec": 0.0009,
+       "diff_m": 0.0,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11129810",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2526572049，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 水寨集 | Q11129810 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q986065",
+         "label": "街道"
+        }
+       ],
+       "item_label": "水寨街道",
+       "point_meaning": "条目是今乡镇级单位（街道）「水寨街道」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #28（modern_name：河南省周口市项城市水寨街道；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11129810",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q986065 街道"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "水寨の町に対応する街道のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "清河驛",
+     "gazetteer_index": 45,
+     "gazetteer_name_on_map": "清河驛",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q13965907",
+     "checked_by_main_session": false,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q13965907",
+       "lastrevid": 2581034609,
+       "wikidata_lat": 33.81104,
+       "wikidata_lon": 114.66626,
+       "repo_lat": 33.81111111,
+       "repo_lon": 114.66638889,
+       "dlat_arcsec": 0.256,
+       "dlon_arcsec": 0.464,
+       "diff_m": 14.3,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q13965907",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2581034609，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 清河驛 | Q13965907 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q1500350",
+         "label": "乡"
+        }
+       ],
+       "item_label": "清河驿乡",
+       "point_meaning": "条目是今乡镇级单位（乡）「清河驿乡」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #45（modern_name：河南省周口市西华县清河驿乡；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q13965907",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q1500350 乡"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "清河驿の町のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "睢縣",
+     "gazetteer_index": 20,
+     "gazetteer_name_on_map": "睢縣",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q10929327",
+     "checked_by_main_session": false,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q10929327",
+       "lastrevid": 2523412028,
+       "wikidata_lat": 34.4262,
+       "wikidata_lon": 115.06731,
+       "repo_lat": 34.42611111,
+       "repo_lon": 115.06722222,
+       "dlat_arcsec": 0.32,
+       "dlon_arcsec": 0.316,
+       "diff_m": 12.7,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929327",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2523412028，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 睢縣 | Q10929327 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q735428",
+         "label": "镇"
+        }
+       ],
+       "item_label": "城关回族镇",
+       "point_meaning": "条目是今乡镇级单位（镇）「城关回族镇」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #20（modern_name：河南省商丘市睢县城关回族镇；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929327",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q735428 镇"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "県域ではなく県城の町のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "蘭封",
+     "gazetteer_index": 24,
+     "gazetteer_name_on_map": "蘭封",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q10929368",
+     "checked_by_main_session": false,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q10929368",
+       "lastrevid": 2526556492,
+       "wikidata_lat": 34.83367,
+       "wikidata_lon": 114.81517,
+       "repo_lat": 34.83361111,
+       "repo_lon": 114.81527778,
+       "dlat_arcsec": 0.212,
+       "dlon_arcsec": 0.388,
+       "diff_m": 11.8,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929368",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2526556492，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 蘭封 | Q10929368 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q986065",
+         "label": "街道"
+        }
+       ],
+       "item_label": "兰阳街道",
+       "point_meaning": "条目是今乡镇级单位（街道）「兰阳街道」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #24（modern_name：河南省开封市兰考县兰阳街道；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929368",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q986065 街道"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "旧兰封県城に対応する兰阳街道のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "西華",
+     "gazetteer_index": 23,
+     "gazetteer_name_on_map": "西華",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q11087397",
+     "checked_by_main_session": false,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q11087397",
+       "lastrevid": 2526568011,
+       "wikidata_lat": 33.787723,
+       "wikidata_lon": 114.5291854,
+       "repo_lat": 33.78772306,
+       "repo_lon": 114.529185,
+       "dlat_arcsec": 0.0002,
+       "dlon_arcsec": 0.0014,
+       "diff_m": 0.0,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11087397",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2526568011，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 西華 | Q11087397 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q986065",
+         "label": "街道"
+        }
+       ],
+       "item_label": "昆山街道",
+       "point_meaning": "条目是今乡镇级单位（街道）「昆山街道」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #23（modern_name：河南省周口市西华县昆山街道；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q11087397",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q986065 街道"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "県域ではなく旧県城側の街道のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "通許",
+     "gazetteer_index": 11,
+     "gazetteer_name_on_map": "通許縣",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q10929535",
+     "checked_by_main_session": false,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q10929535",
+       "lastrevid": 2526556678,
+       "wikidata_lat": 34.47695,
+       "wikidata_lon": 114.47185,
+       "repo_lat": 34.47694444,
+       "repo_lon": 114.47194444,
+       "dlat_arcsec": 0.02,
+       "dlon_arcsec": 0.34,
+       "diff_m": 8.7,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929535",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2526556678，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 通許 | Q10929535 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q986065",
+         "label": "街道"
+        }
+       ],
+       "item_label": "咸平街道",
+       "point_meaning": "条目是今乡镇级单位（街道）「咸平街道」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #11（modern_name：河南省开封市通许县咸平街道；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929535",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q986065 街道"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "旧城关镇に対応する県城の町のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "錢店",
+     "gazetteer_index": 48,
+     "gazetteer_name_on_map": "錢店",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q13977217",
+     "checked_by_main_session": false,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q13977217",
+       "lastrevid": 2523449613,
+       "wikidata_lat": 33.55999,
+       "wikidata_lon": 115.13765,
+       "repo_lat": 33.56,
+       "repo_lon": 115.13777778,
+       "dlat_arcsec": 0.036,
+       "dlon_arcsec": 0.46,
+       "diff_m": 11.9,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q13977217",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2523449613，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 錢店 | Q13977217 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q735428",
+         "label": "镇"
+        }
+       ],
+       "item_label": "钱店镇",
+       "point_meaning": "条目是今乡镇级单位（镇）「钱店镇」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #48（modern_name：河南省周口市郸城县钱店镇；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q13977217",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q735428 镇"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "地域の手がかりに合う钱店镇のP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "開封",
+     "gazetteer_index": 17,
+     "gazetteer_name_on_map": "開封",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q208471",
+     "checked_by_main_session": false,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q208471",
+       "lastrevid": 2589437930,
+       "wikidata_lat": 34.795,
+       "wikidata_lon": 114.345,
+       "repo_lat": 34.795,
+       "repo_lon": 114.345,
+       "dlat_arcsec": 0.0,
+       "dlon_arcsec": 0.0,
+       "diff_m": 0.0,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q208471",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2589437930，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 開封 | Q208471 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "containing_unit",
+       "item_p31": [
+        {
+         "qid": "Q748149",
+         "label": "地级市"
+        },
+        {
+         "qid": "Q1549591",
+         "label": "大城市"
+        }
+       ],
+       "item_label": "开封市",
+       "point_meaning": "条目是今地级市「开封市」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #17（modern_name：河南省开封市旧城区；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q208471",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q748149 地级市、Q1549591 大城市"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "旧市街を指すP625の都市代表点。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "陳州",
+     "gazetteer_index": 27,
+     "gazetteer_name_on_map": "陳州",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q10929326",
+     "checked_by_main_session": false,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q10929326",
+       "lastrevid": 2526556410,
+       "wikidata_lat": 33.7321,
+       "wikidata_lon": 114.88244,
+       "repo_lat": 33.73222222,
+       "repo_lon": 114.8825,
+       "dlat_arcsec": 0.44,
+       "dlon_arcsec": 0.216,
+       "diff_m": 14.7,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929326",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2526556410，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 陳州 | Q10929326 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q986065",
+         "label": "街道"
+        }
+       ],
+       "item_label": "淮宁街道",
+       "point_meaning": "条目是今乡镇级单位（街道）「淮宁街道」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #27（modern_name：河南省周口市淮阳区淮宁街道；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q10929326",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q986065 街道"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "旧城关回族镇。旧府・県治の町に対応するP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    },
+    {
+     "name": "陳留",
+     "gazetteer_index": 18,
+     "gazetteer_name_on_map": "陳留",
+     "source_kind": "wikidata",
+     "source_url": "https://www.wikidata.org/wiki/Q2962659",
+     "checked_by_main_session": false,
+     "wikidata_recheck": {
+      "value": {
+       "qid": "Q2962659",
+       "lastrevid": 2523463937,
+       "wikidata_lat": 34.67102,
+       "wikidata_lon": 114.52907,
+       "repo_lat": 34.67111111,
+       "repo_lon": 114.52916667,
+       "dlat_arcsec": 0.328,
+       "dlon_arcsec": 0.348,
+       "diff_m": 13.4,
+       "verdict": "match"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q2962659",
+        "accessed": "2026-12-28",
+        "note": "Special:EntityData JSON，lastrevid 2523463937，P625 一条（rank normal）"
+       },
+       {
+        "path": "docs/sam/audit/P1-11_REPORT.md",
+        "anchor": "| 陳留 | Q2962659 |"
+       }
+      ],
+      "field": "抄录核对，不是地名同定。判据（Sam 2026-12-28 裁定）：纬、经两轴之差各 ≤0.5″＋0.01″ 记 match（仓库坐标多按整角秒取整）；diff_m 为大圆距离（米），只作参考"
+     },
+     "identity": {
+      "value": {
+       "level": "successor_unit",
+       "item_p31": [
+        {
+         "qid": "Q735428",
+         "label": "镇"
+        }
+       ],
+       "item_label": "陈留镇",
+       "point_meaning": "条目是今乡镇级单位（镇）「陈留镇」，坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心",
+       "identification_source": "沿用地名表 #18（modern_name：河南省开封市祥符区陈留镇；checked_by_main_session: false）",
+       "spatial_error_m": null,
+       "spatial_error_reason": "今单位代表点与 1938 年聚落中心之间的偏移没有依据，按 AGENTS §4 留 null；不并入抄录差，也不并入留一误差"
+      },
+      "status": "present",
+      "reason": null,
+      "evidence": [
+       {
+        "url": "https://www.wikidata.org/wiki/Q2962659",
+        "accessed": "2026-12-28",
+        "note": "条目 P31：Q735428 镇"
+       },
+       {
+        "path": "data/sam/gazetteer/huanghe1938_gazetteer.json",
+        "anchor": "旧陈留県城の町に対応するP625。"
+       }
+      ],
+      "field": "同定层级按条目 P31 机械归类（Sam 2026-12-28 裁定单列）：含地级市 → containing_unit；只含乡、镇、街道 → successor_unit；其余 → unresolved。层级只说明条目是什么单位，图上聚落与该单位的对应仍沿用地名表"
+     }
+    }
+   ]
+  }
+ },
+ "builds": {
+  "build-v3": {
+   "generator": {
+    "path": "scripts/sam/tools/build_huanghe1938_bmap_v3.py",
+    "sha256": "fd20b1d470d90c3154d5e513ea10e836f23948c60c57f08d0b3ce3be10c64aec",
+    "status": "present"
+   },
+   "generator_deps": [
+    {
+     "path": "scripts/sam/tools/build_fronts_1938_bmap_v2.py",
+     "sha256": "bb63078b6c18779a855bd3856fe192437f2cb9a1f3706cefd98e448db3566db5",
+     "status": "present"
+    }
+   ],
+   "inputs": [
+    {
+     "path": "docs/sam/audit/bmap_georef/analysis.json",
+     "sha256": "3e158e1aed6a8a6714798dc94c68c2f3f1edf4d9e81301ca1e6b0e6248559290",
+     "status": "present"
+    },
+    {
+     "path": "docs/sam/audit/bmap_georef/candidates.json",
+     "sha256": "82892078c51fea28cbd0e228af6944a5767e6337309123229585e955c0a5b154",
+     "status": "present"
+    },
+    {
+     "path": "docs/sam/audit/bmap_georef/gcp_set_bmap-r2-dedup.json",
+     "sha256": "944de4c20ebe2735ace9cbb81d2f9c01bfb2e8d8c0cafe3bdfd39ac25f70ee58",
+     "status": "present"
+    },
+    {
+     "path": "docs/sam/audit/trace14/jobs.json",
+     "sha256": "8089d8564fa86aaf3c8775df47b91893e371c0b5b2005bb5e1e201dde7daf849",
+     "status": "present"
+    },
+    {
+     "path": "data/sam/huanghe1938/fronts_place_anchor_v1.geojson",
+     "sha256": "d06795fe3c2d6e0c640f276ea2c2f394a56c66329c3f9175b658ce89939a2d63",
+     "status": "present"
+    },
+    {
+     "path": "docs/sam/audit/trace14/g1s1.json",
+     "sha256": "be65ae8669ebe8873c2fdb2e8b03843fd67482da3fbea67db1a1be035a027133",
+     "status": "present"
+    },
+    {
+     "path": "docs/sam/audit/trace14/g1t1.json",
+     "sha256": "b91cf9259f85993c5edcd236ad15e59bee72829475230380bdbb77c136fd21b7",
+     "status": "present"
+    },
+    {
+     "path": "docs/sam/audit/trace14/g1t2.json",
+     "sha256": "bc4ce87e9365df93232025b368f338ad9eaacd3fe108a045b49b54d60eb534f7",
+     "status": "present"
+    },
+    {
+     "path": "docs/sam/audit/trace14/g2s1.json",
+     "sha256": "7a0907c4c06a2d1751d18865cfd1b9bcd1589025388eed94aebd290a75b71314",
+     "status": "present"
+    },
+    {
+     "path": "docs/sam/audit/trace14/g2t1.json",
+     "sha256": "969b78e7627d45f00b0366f2a40364026eb53180ac3b2bec586ababc1b05019c",
+     "status": "present"
+    },
+    {
+     "path": "docs/sam/audit/trace14/g2t2.json",
+     "sha256": "9a14202d67cc75af8f98396bd5df03bf5431b2418612543c6f80f94e4d27b6c5",
+     "status": "present"
+    },
+    {
+     "path": "docs/sam/audit/trace14/g3s1.json",
+     "sha256": "61a9357148bd08b4352a5ec34cbd28d9fa730068dec24f9ee95e3cae77881c36",
+     "status": "present"
+    },
+    {
+     "path": "docs/sam/audit/trace14/g3t1.json",
+     "sha256": "2b350b62319c23d6cb00874477ea4912060e90aebce73de7e096826f3dc71748",
+     "status": "present"
+    },
+    {
+     "path": "docs/sam/audit/trace14/g3t2.json",
+     "sha256": "462ded8b6cf1b7e771128d1bbcade6375383e193f8b888a3e13a4dfe3c80444d",
+     "status": "present"
+    },
+    {
+     "path": "docs/sam/audit/trace14/g4s1.json",
+     "sha256": "7e925376d0233d5a08794e87eaa48c1c8ebc81e36f7e8a346948ae46e927d57e",
+     "status": "present"
+    },
+    {
+     "path": "docs/sam/audit/trace14/g4t1.json",
+     "sha256": "f66d466153bad999fd55c56cd2685c0d02cbe954105c42d022e06caf5beb80ce",
+     "status": "present"
+    },
+    {
+     "path": "docs/sam/audit/trace14/g4t2.json",
+     "sha256": "9e4a18c415e64588901739af40b2dd21accd442a3dba8284d5b383f90849ffdc",
+     "status": "present"
+    },
+    {
+     "path": "docs/sam/audit/trace14/g5s1.json",
+     "sha256": "08d2e00b6358b63f9b5767b21042dec197c09ff1cf2123378439105d9b422b30",
+     "status": "present"
+    },
+    {
+     "path": "docs/sam/audit/trace14/g5t1.json",
+     "sha256": "26cd44a967b65621485188f713b57d0c5e15d7af4da6445333ad64d94a306ae8",
+     "status": "present"
+    },
+    {
+     "path": "docs/sam/audit/trace14/g5t2.json",
+     "sha256": "0cc1bfd12e308431a8d3baa372f954e9061adf5e89659198d8a85f38cc00725a",
+     "status": "present"
+    },
+    {
+     "path": "docs/sam/audit/trace14/g6s1.json",
+     "sha256": "530a5c6e8c039cdac23e874161595715ee920eeab3e55a10ec3bbb5e38917ba9",
+     "status": "present"
+    },
+    {
+     "path": "docs/sam/audit/trace14/g6t1.json",
+     "sha256": "b91d2558506adc2a43fd746a53e270af0445541a5c349d4d80cd0da51c85c7e4",
+     "status": "present"
+    },
+    {
+     "path": "docs/sam/audit/trace14/g6t2.json",
+     "sha256": "672e6e7d91166d9aa74c43933138169b95c9fed3813dfeb4b4c36691c4cea8ed",
+     "status": "present"
+    }
+   ],
+   "command": {
+    "value": "python3 scripts/sam/tools/build_huanghe1938_bmap_v3.py --analysis docs/sam/audit/bmap_georef/analysis.json --candidates docs/sam/audit/bmap_georef/candidates.json --gcp docs/sam/audit/bmap_georef/gcp_set_bmap-r2-dedup.json --jobs docs/sam/audit/trace14/jobs.json --trace-dir docs/sam/audit/trace14 --v1 data/sam/huanghe1938/fronts_place_anchor_v1.geojson --output data/sam/huanghe1938/huanghe1938_bmap_v3.geojson",
+    "status": "present",
+    "reason": null,
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P1-8_REPORT.md",
+      "anchor": "- 生成命令：`python3 scripts/sam/tools/build_huanghe1938_bmap_v3.py"
+     }
+    ]
+   },
+   "generated_at_commit": {
+    "value": "43a336f030d8f9caf7a5cacfd2e90dc7406cba5d",
+    "status": "present",
+    "reason": "生成时的工作区状态未记录；以「数据与生成器同一提交首次入库，且其后无改动」认定",
+    "evidence": [
+     {
+      "command": "git log --format=%H -- <数据与生成器、依赖、全部输入>",
+      "output": "数据与两份生成器同在 43a336f 首次入库；此后到 18af89e 均未改动"
+     },
+     {
+      "path": "docs/sam/audit/P1-11_REPORT.md",
+      "anchor": "43a336f"
+     }
+    ]
+   },
+   "rerun": {
+    "value": "结构与全部非浮点值相同；145 个浮点值末位不同，最大差 1.42e-14 度",
+    "status": "present",
+    "reason": "逐字节相同只在原机成立（P1-10 报告 §2.6 同）；云端 2026-12-28 重跑以容差比对",
+    "evidence": [
+     {
+      "path": "docs/sam/audit/P1-11_REPORT.md",
+      "anchor": "145 个浮点值"
+     }
+    ]
+   }
+  }
+ },
+ "features": [
+  {
+   "feature_id": "hh1938-v3-front-0612",
+   "claim_ids": [
+    "c-v2-front-0612-dating",
+    "c-v2-front-0612-geometry",
+    "c-v2-front-0612-gcp"
+   ],
+   "pages": [
+    "D5-p06"
+   ],
+   "locators": [
+    {
+     "page_id": "D5-p06",
+     "x": 664.0,
+     "y": 661.7,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0612-dating"
+    },
+    {
+     "page_id": "D5-p06",
+     "x": 1185.7,
+     "y": 829.7,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0612-dating"
+    }
+   ],
+   "arms": [
+    "bmap_reads/p06_a",
+    "bmap_reads/p06_b",
+    "bmap_reads/p06_t"
+   ],
+   "arbitrations": [
+    "P0b-8-s3",
+    "P1-5-s2",
+    "P1-5-s3",
+    "P1-5-R2-1",
+    "P1-5-R2-2",
+    "P1-5-R2-3"
+   ],
+   "gcp_set": "bmap-r2-dedup",
+   "build": "build-v3",
+   "gaps": []
+  },
+  {
+   "feature_id": "hh1938-v3-front-0613",
+   "claim_ids": [
+    "c-v2-front-0613-dating",
+    "c-v2-front-0613-geometry",
+    "c-v2-front-0613-gcp"
+   ],
+   "pages": [
+    "D5-p05",
+    "D5-p06",
+    "D5-p08"
+   ],
+   "locators": [
+    {
+     "page_id": "D5-p05",
+     "x": 72.3,
+     "y": 942.3,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0613-dating"
+    },
+    {
+     "page_id": "D5-p06",
+     "x": 1509.3,
+     "y": 942.0,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0613-dating"
+    },
+    {
+     "page_id": "D5-p06",
+     "x": 1277.0,
+     "y": 922.7,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0613-dating"
+    },
+    {
+     "page_id": "D5-p06",
+     "x": 1307.0,
+     "y": 1344.3,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0613-dating"
+    },
+    {
+     "page_id": "D5-p08",
+     "x": 1323.3,
+     "y": 51.0,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0613-dating"
+    }
+   ],
+   "arms": [
+    "bmap_reads/p05_a",
+    "bmap_reads/p05_b",
+    "bmap_reads/p05_t",
+    "bmap_reads/p06_a",
+    "bmap_reads/p06_b",
+    "bmap_reads/p06_t",
+    "bmap_reads/p08_a",
+    "bmap_reads/p08_b",
+    "bmap_reads/p08_t"
+   ],
+   "arbitrations": [
+    "P0b-8-s3",
+    "P1-5-s2",
+    "P1-5-s3",
+    "P1-5-R2-1",
+    "P1-5-R2-2",
+    "P1-5-R2-3"
+   ],
+   "gcp_set": "bmap-r2-dedup",
+   "build": "build-v3",
+   "gaps": []
+  },
+  {
+   "feature_id": "hh1938-v3-front-0614",
+   "claim_ids": [
+    "c-v2-front-0614-dating",
+    "c-v2-front-0614-geometry",
+    "c-v2-front-0614-gcp"
+   ],
+   "pages": [
+    "D5-p05",
+    "D5-p06",
+    "D5-p07",
+    "D5-p08"
+   ],
+   "locators": [
+    {
+     "page_id": "D5-p05",
+     "x": 197.0,
+     "y": 931.7,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0614-dating"
+    },
+    {
+     "page_id": "D5-p06",
+     "x": 1620.3,
+     "y": 929.3,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0614-dating"
+    },
+    {
+     "page_id": "D5-p05",
+     "x": 115.5,
+     "y": 1239.0,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0614-dating"
+    },
+    {
+     "page_id": "D5-p06",
+     "x": 1547.0,
+     "y": 1227.7,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0614-dating"
+    },
+    {
+     "page_id": "D5-p06",
+     "x": 842.3,
+     "y": 811.3,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0614-dating"
+    },
+    {
+     "page_id": "D5-p06",
+     "x": 824.3,
+     "y": 1117.3,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0614-dating"
+    },
+    {
+     "page_id": "D5-p07",
+     "x": 301.0,
+     "y": 686.7,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0614-dating"
+    },
+    {
+     "page_id": "D5-p08",
+     "x": 1735.0,
+     "y": 775.0,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0614-dating"
+    },
+    {
+     "page_id": "D5-p08",
+     "x": 1226.7,
+     "y": 515.0,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0614-dating"
+    }
+   ],
+   "arms": [
+    "bmap_reads/p05_a",
+    "bmap_reads/p05_b",
+    "bmap_reads/p05_t",
+    "bmap_reads/p06_a",
+    "bmap_reads/p06_b",
+    "bmap_reads/p06_t",
+    "bmap_reads/p07_a",
+    "bmap_reads/p07_b",
+    "bmap_reads/p07_t",
+    "bmap_reads/p08_a",
+    "bmap_reads/p08_b",
+    "bmap_reads/p08_t"
+   ],
+   "arbitrations": [
+    "P0b-8-s3",
+    "P1-5-s2",
+    "P1-5-s3",
+    "P1-5-R2-1",
+    "P1-5-R2-2",
+    "P1-5-R2-3"
+   ],
+   "gcp_set": "bmap-r2-dedup",
+   "build": "build-v3",
+   "gaps": []
+  },
+  {
+   "feature_id": "hh1938-v3-front-0617",
+   "claim_ids": [
+    "c-v2-front-0617-dating",
+    "c-v2-front-0617-geometry",
+    "c-v2-front-0617-gcp"
+   ],
+   "pages": [
+    "D5-p07",
+    "D5-p08"
+   ],
+   "locators": [
+    {
+     "page_id": "D5-p07",
+     "x": 787.7,
+     "y": 1225.3,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0617-dating"
+    },
+    {
+     "page_id": "D5-p08",
+     "x": 2244.0,
+     "y": 1336.7,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0617-dating"
+    }
+   ],
+   "arms": [
+    "bmap_reads/p07_a",
+    "bmap_reads/p07_b",
+    "bmap_reads/p07_t",
+    "bmap_reads/p08_a",
+    "bmap_reads/p08_b",
+    "bmap_reads/p08_t"
+   ],
+   "arbitrations": [
+    "P0b-8-s3",
+    "P1-5-s2",
+    "P1-5-s3",
+    "P1-5-R2-1",
+    "P1-5-R2-2",
+    "P1-5-R2-3"
+   ],
+   "gcp_set": "bmap-r2-dedup",
+   "build": "build-v3",
+   "gaps": []
+  },
+  {
+   "feature_id": "hh1938-v3-front-0618-1500",
+   "claim_ids": [
+    "c-v2-front-0618-1500-dating",
+    "c-v2-front-0618-1500-geometry",
+    "c-v2-front-0618-1500-gcp"
+   ],
+   "pages": [
+    "D5-p07",
+    "D5-p08",
+    "D5-p09",
+    "D5-p10"
+   ],
+   "locators": [
+    {
+     "page_id": "D5-p07",
+     "x": 926.7,
+     "y": 1498.7,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0618-1500-dating"
+    },
+    {
+     "page_id": "D5-p08",
+     "x": 2366.3,
+     "y": 1602.3,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0618-1500-dating"
+    },
+    {
+     "page_id": "D5-p09",
+     "x": 802.0,
+     "y": 171.7,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0618-1500-dating"
+    },
+    {
+     "page_id": "D5-p10",
+     "x": 2334.0,
+     "y": 177.7,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0618-1500-dating"
+    }
+   ],
+   "arms": [
+    "bmap_reads/p07_a",
+    "bmap_reads/p07_b",
+    "bmap_reads/p07_t",
+    "bmap_reads/p08_a",
+    "bmap_reads/p08_b",
+    "bmap_reads/p08_t",
+    "bmap_reads/p09_a",
+    "bmap_reads/p09_b",
+    "bmap_reads/p09_t",
+    "bmap_reads/p10_a",
+    "bmap_reads/p10_b",
+    "bmap_reads/p10_t"
+   ],
+   "arbitrations": [
+    "P0b-8-s3",
+    "P1-5-s2",
+    "P1-5-s3",
+    "P1-5-R2-1",
+    "P1-5-R2-2",
+    "P1-5-R2-3"
+   ],
+   "gcp_set": "bmap-r2-dedup",
+   "build": "build-v3",
+   "gaps": []
+  },
+  {
+   "feature_id": "hh1938-v3-front-0619",
+   "claim_ids": [
+    "c-v2-front-0619-dating",
+    "c-v2-front-0619-geometry",
+    "c-v2-front-0619-gcp"
+   ],
+   "pages": [
+    "D5-p05",
+    "D5-p06"
+   ],
+   "locators": [
+    {
+     "page_id": "D5-p05",
+     "x": 417.0,
+     "y": 1229.3,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0619-dating"
+    },
+    {
+     "page_id": "D5-p06",
+     "x": 1835.0,
+     "y": 1220.7,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0619-dating"
+    }
+   ],
+   "arms": [
+    "bmap_reads/p05_a",
+    "bmap_reads/p05_b",
+    "bmap_reads/p05_t",
+    "bmap_reads/p06_a",
+    "bmap_reads/p06_b",
+    "bmap_reads/p06_t"
+   ],
+   "arbitrations": [
+    "P0b-8-s3",
+    "P1-5-s2",
+    "P1-5-s3",
+    "P1-5-R2-1",
+    "P1-5-R2-2",
+    "P1-5-R2-3"
+   ],
+   "gcp_set": "bmap-r2-dedup",
+   "build": "build-v3",
+   "gaps": []
+  },
+  {
+   "feature_id": "hh1938-v3-front-0625-0628",
+   "claim_ids": [
+    "c-v2-front-0625-0628-dating",
+    "c-v2-front-0625-0628-geometry",
+    "c-v2-front-0625-0628-gcp"
+   ],
+   "pages": [
+    "D5-p05",
+    "D5-p06",
+    "D5-p07",
+    "D5-p08"
+   ],
+   "locators": [
+    {
+     "page_id": "D5-p05",
+     "x": 802.7,
+     "y": 1175.0,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0625-0628-dating"
+    },
+    {
+     "page_id": "D5-p06",
+     "x": 2198.3,
+     "y": 1162.7,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0625-0628-dating"
+    },
+    {
+     "page_id": "D5-p07",
+     "x": 141.0,
+     "y": 1045.0,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0625-0628-dating"
+    },
+    {
+     "page_id": "D5-p08",
+     "x": 1566.3,
+     "y": 1147.7,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0625-0628-dating"
+    },
+    {
+     "page_id": "D5-p07",
+     "x": 142.0,
+     "y": 1025.0,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0625-0628-dating"
+    },
+    {
+     "page_id": "D5-p07",
+     "x": 141.0,
+     "y": 1066.0,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0625-0628-dating"
+    }
+   ],
+   "arms": [
+    "bmap_reads/p05_a",
+    "bmap_reads/p05_b",
+    "bmap_reads/p05_t",
+    "bmap_reads/p06_a",
+    "bmap_reads/p06_b",
+    "bmap_reads/p06_t",
+    "bmap_reads/p07_a",
+    "bmap_reads/p07_b",
+    "bmap_reads/p07_t",
+    "bmap_reads/p08_a",
+    "bmap_reads/p08_b",
+    "bmap_reads/p08_t"
+   ],
+   "arbitrations": [
+    "P0b-8-s3",
+    "P1-5-s2",
+    "P1-5-s3",
+    "P1-5-R2-1",
+    "P1-5-R2-2",
+    "P1-5-R2-3",
+    "P1-10-D-a"
+   ],
+   "gcp_set": "bmap-r2-dedup",
+   "build": "build-v3",
+   "gaps": []
+  },
+  {
+   "feature_id": "hh1938-v3-front-0625-1200",
+   "claim_ids": [
+    "c-v2-front-0625-1200-dating",
+    "c-v2-front-0625-1200-geometry",
+    "c-v2-front-0625-1200-gcp"
+   ],
+   "pages": [
+    "D5-p09",
+    "D5-p11"
+   ],
+   "locators": [
+    {
+     "page_id": "D5-p09",
+     "x": 1630.3,
+     "y": 964.7,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0625-1200-dating"
+    },
+    {
+     "page_id": "D5-p11",
+     "x": 1645.0,
+     "y": 67.0,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0625-1200-dating"
+    }
+   ],
+   "arms": [
+    "bmap_reads/p09_a",
+    "bmap_reads/p09_b",
+    "bmap_reads/p09_t",
+    "bmap_reads/p11_a",
+    "bmap_reads/p11_b"
+   ],
+   "arbitrations": [
+    "P0b-8-s3",
+    "P1-5-s2",
+    "P1-5-s3",
+    "P1-5-R2-1",
+    "P1-5-R2-2",
+    "P1-5-R2-3"
+   ],
+   "gcp_set": "bmap-r2-dedup",
+   "build": "build-v3",
+   "gaps": []
+  },
+  {
+   "feature_id": "hh1938-v3-front-0629",
+   "claim_ids": [
+    "c-v2-front-0629-dating",
+    "c-v2-front-0629-geometry",
+    "c-v2-front-0629-gcp"
+   ],
+   "pages": [
+    "D5-p05",
+    "D5-p07",
+    "D5-p08"
+   ],
+   "locators": [
+    {
+     "page_id": "D5-p05",
+     "x": 1065.3,
+     "y": 1434.7,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0629-dating"
+    },
+    {
+     "page_id": "D5-p07",
+     "x": 737.0,
+     "y": 635.3,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0629-dating"
+    },
+    {
+     "page_id": "D5-p08",
+     "x": 2185.0,
+     "y": 725.7,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0629-dating"
+    }
+   ],
+   "arms": [
+    "bmap_reads/p05_a",
+    "bmap_reads/p05_b",
+    "bmap_reads/p05_t",
+    "bmap_reads/p07_a",
+    "bmap_reads/p07_b",
+    "bmap_reads/p07_t",
+    "bmap_reads/p08_a",
+    "bmap_reads/p08_b",
+    "bmap_reads/p08_t"
+   ],
+   "arbitrations": [
+    "P0b-8-s3",
+    "P1-5-s2",
+    "P1-5-s3",
+    "P1-5-R2-1",
+    "P1-5-R2-2",
+    "P1-5-R2-3"
+   ],
+   "gcp_set": "bmap-r2-dedup",
+   "build": "build-v3",
+   "gaps": []
+  },
+  {
+   "feature_id": "hh1938-v3-front-0702",
+   "claim_ids": [
+    "c-v2-front-0702-dating",
+    "c-v2-front-0702-geometry",
+    "c-v2-front-0702-gcp"
+   ],
+   "pages": [
+    "D5-p09",
+    "D5-p11"
+   ],
+   "locators": [
+    {
+     "page_id": "D5-p09",
+     "x": 2110.3,
+     "y": 1518.7,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0702-dating"
+    },
+    {
+     "page_id": "D5-p11",
+     "x": 2121.7,
+     "y": 622.0,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0702-dating"
+    }
+   ],
+   "arms": [
+    "bmap_reads/p09_a",
+    "bmap_reads/p09_b",
+    "bmap_reads/p09_t",
+    "bmap_reads/p11_a",
+    "bmap_reads/p11_b",
+    "bmap_reads/p11_t"
+   ],
+   "arbitrations": [
+    "P0b-8-s3",
+    "P1-5-s2",
+    "P1-5-s3",
+    "P1-5-R2-1",
+    "P1-5-R2-2",
+    "P1-5-R2-3"
+   ],
+   "gcp_set": "bmap-r2-dedup",
+   "build": "build-v3",
+   "gaps": []
+  },
+  {
+   "feature_id": "hh1938-v3-front-0708",
+   "claim_ids": [
+    "c-v2-front-0708-dating",
+    "c-v2-front-0708-geometry",
+    "c-v2-front-0708-gcp"
+   ],
+   "pages": [
+    "D5-p11"
+   ],
+   "locators": [
+    {
+     "page_id": "D5-p11",
+     "x": 2169.7,
+     "y": 1372.7,
+     "coord_system": "page_px",
+     "from": "c-v2-front-0708-dating"
+    }
+   ],
+   "arms": [
+    "bmap_reads/p11_a",
+    "bmap_reads/p11_b",
+    "bmap_reads/p11_t"
+   ],
+   "arbitrations": [
+    "P0b-8-s3",
+    "P1-5-s2",
+    "P1-5-s3",
+    "P1-5-R2-1",
+    "P1-5-R2-2",
+    "P1-5-R2-3"
+   ],
+   "gcp_set": "bmap-r2-dedup",
+   "build": "build-v3",
+   "gaps": []
+  },
+  {
+   "feature_id": "hh1938-v3-extent-0614-reconstructed",
+   "claim_ids": [
+    "c-v3-extent-0614-reconstructed-dating",
+    "c-v3-extent-0614-reconstructed-geometry",
+    "c-v3-extent-0614-reconstructed-gcp"
+   ],
+   "pages": [
+    "D5-p06",
+    "D5-p08"
+   ],
+   "locators": [
+    {
+     "page_id": "D5-p06",
+     "x": 824.0,
+     "y": 1117.0,
+     "coord_system": "page_px",
+     "from": "c-v3-extent-0614-reconstructed-dating"
+    },
+    {
+     "page_id": "D5-p08",
+     "x": 1227.0,
+     "y": 515.0,
+     "coord_system": "page_px",
+     "from": "c-v3-extent-0614-reconstructed-dating"
+    }
+   ],
+   "arms": [
+    "bmap_reads/p06_a",
+    "bmap_reads/p06_b",
+    "bmap_reads/p06_t",
+    "bmap_reads/p08_a",
+    "bmap_reads/p08_b",
+    "bmap_reads/p08_t",
+    "trace14/g2s1",
+    "trace14/g2t1",
+    "trace14/g2t2",
+    "trace14/g6s1",
+    "trace14/g6t1"
+   ],
+   "arbitrations": [
+    "P0b-8-s3",
+    "P1-5-s2",
+    "P1-8-s1.2"
+   ],
+   "gcp_set": "bmap-r2-dedup",
+   "build": "build-v3",
+   "gaps": []
+  },
+  {
+   "feature_id": "hh1938-v3-extent-0614-hypothesis",
+   "claim_ids": [
+    "c-v3-extent-0614-hypothesis-dating",
+    "c-v3-extent-0614-hypothesis-geometry",
+    "c-v3-extent-0614-hypothesis-gcp"
+   ],
+   "pages": [
+    "D5-p06",
+    "D5-p08"
+   ],
+   "locators": [
+    {
+     "page_id": "D5-p06",
+     "x": 842.0,
+     "y": 811.0,
+     "coord_system": "page_px",
+     "from": "c-v3-extent-0614-hypothesis-dating"
+    },
+    {
+     "page_id": "D5-p06",
+     "x": 1620.0,
+     "y": 929.0,
+     "coord_system": "page_px",
+     "from": "c-v3-extent-0614-hypothesis-dating"
+    },
+    {
+     "page_id": "D5-p08",
+     "x": 1735.0,
+     "y": 775.0,
+     "coord_system": "page_px",
+     "from": "c-v3-extent-0614-hypothesis-dating"
+    }
+   ],
+   "arms": [
+    "bmap_reads/p06_a",
+    "bmap_reads/p06_b",
+    "bmap_reads/p06_t",
+    "bmap_reads/p08_a",
+    "bmap_reads/p08_b",
+    "bmap_reads/p08_t",
+    "trace14/g1s1",
+    "trace14/g3s1",
+    "trace14/g5s1"
+   ],
+   "arbitrations": [
+    "P0b-8-s3",
+    "P1-5-s2",
+    "P1-8-s1.2"
+   ],
+   "gcp_set": "bmap-r2-dedup",
+   "build": "build-v3",
+   "gaps": []
+  },
+  {
+   "feature_id": "hh1938-v3-breach-0610",
+   "claim_ids": [
+    "c-v3-breach-0610-dating",
+    "c-v3-breach-0610-geometry",
+    "c-v3-breach-0610-gcp"
+   ],
+   "pages": [
+    "D5-p06"
+   ],
+   "locators": [
+    {
+     "page_id": "D5-p06",
+     "x": 1104.7,
+     "y": 527.7,
+     "coord_system": "page_px",
+     "from": "c-v3-breach-0610-dating"
+    }
+   ],
+   "arms": [
+    "bmap_reads/p06_a",
+    "bmap_reads/p06_b",
+    "bmap_reads/p06_t"
+   ],
+   "arbitrations": [
+    "P0b-8-s3",
+    "P1-5-s2",
+    "P1-8-s1.3"
+   ],
+   "gcp_set": "bmap-r2-dedup",
+   "build": "build-v3",
+   "gaps": []
+  },
+  {
+   "feature_id": "hh1938-v3-breach-0611",
+   "claim_ids": [
+    "c-v3-breach-0611-dating",
+    "c-v3-breach-0611-geometry",
+    "c-v3-breach-0611-gcp"
+   ],
+   "pages": [
+    "D5-p06"
+   ],
+   "locators": [
+    {
+     "page_id": "D5-p06",
+     "x": 656.3,
+     "y": 425.7,
+     "coord_system": "page_px",
+     "from": "c-v3-breach-0611-dating"
+    }
+   ],
+   "arms": [
+    "bmap_reads/p06_a",
+    "bmap_reads/p06_b",
+    "bmap_reads/p06_t"
+   ],
+   "arbitrations": [
+    "P0b-8-s3",
+    "P1-5-s2",
+    "P1-8-s1.3"
+   ],
+   "gcp_set": "bmap-r2-dedup",
+   "build": "build-v3",
+   "gaps": []
+  }
+ ]
+}

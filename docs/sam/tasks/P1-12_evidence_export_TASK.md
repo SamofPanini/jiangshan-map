@@ -1,7 +1,10 @@
 # 任务单 P1-12｜P1 闭环「导出」：把某一状态下看到的研究要素连同出处、许可、时间精度一起导出（草稿，未派发）
 
 - task_id：`jsm-p1-12-evidence-export`
-- 起草：Sam's Agent(Opus-5.5)，2026-12-28；**状态：draft，未派发、未入 main**。
+- 起草：Sam's Agent(Opus-5.5)，2026-12-28；**状态：已派发，待验收，未入 main**。
+- **Sam 裁定（2026-12-28「都照建议」）**：D-E1 选命令行，浏览器按钮、视域与恢复留给 P1-S；D-E2 工作区不干净默认拒绝导出，给 `--allow-dirty` 才放行，并在清单里记 `dirty: true` 与变动文件列表。
+- 执行：频道另开的执行线程，2026-12-28（Sam「开工 P1-12」），从 main `e9145ff`（P1-11 云端部分已合入）开分支 `claude/project-thread-cui0g0`（本会话环境指定的分支名，未用 `sam/p1-12-export-…`）。执行中对 §2 白名单、§4 清单键的增补见报告「规格偏差」。
+- **Sam 裁定（2026-12-28「都照建议」，执行之后）**：D-E3 许可层只在状态为 present 且值恰为 `cleared`、`CC0`、`public_domain` 时算 cleared，其余一律不算；出处清单格式下次升级（0.2）时给每层加机读字段，导出改读该字段。D-E4「未核→已核」的拦截不放进导出器，另开发布前检查小单。D-E5 导出包随附整份出处清单（逐字节副本）。D-E6 照用分支 `claude/project-thread-cui0g0`，不改名。
 - 路线图位置：`docs/sam/ROADMAP.md` 第 6 项闭环最后一步「导出」，验收原文：「导出含代码 SHA、数据 revision、来源、许可、时间精度」。依据：Sam 2026-12-28 对 P1-9 草稿 D3 的裁定与当日「起草出处和导出」。
 - 前置：P1-11（出处清单与校验器）。本单把出处清单原样带进导出包，所以排在 P1-11 之后；接口（§4 的 `provenance` 段）可以先按 P1-11 §4 的格式写。
 - 基线：main `2c93887`（契约 0.4.0）。
@@ -35,6 +38,8 @@ ROADMAP 里有两处都叫导出：第 6 项闭环的最后一步，以及 P1-S�
 | `scripts/sam/export_evidence.test.js` | 新建 |
 | `docs/sam/audit/P1-12_REPORT.md` | 新建 |
 | `docs/sam/audit/P1-12_sample/` | 新建：用 v3 实数据跑出的一份示例导出（§6） |
+| `docs/sam/audit/P1-12_mutants.js` | 执行时增补：变异自检脚本（§7 第 10 条与另加变异体） |
+| `docs/sam/tasks/P1-12_evidence_export_TASK.md`、`docs/sam/ROADMAP.md` | 执行时增补（协调方指示）：记裁定与执行状态；第 6 项「导出」改待验收 |
 
 ## 3. 命令行
 
