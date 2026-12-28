@@ -50,7 +50,7 @@ function node(name) {
   return value;
 }
 
-function makeGlueHarness({ dataset = demo, failInsert = false, deferredFetch = false, search = '?research=demo.geojson&research_sources=sources.json' } = {}) {
+function makeGlueHarness({ dataset = demo, failInsert = false, deferredFetch = false, search = '?research=demo.geojson&research_sources=sources.json', sourceList = sources, provenance } = {}) {
   const errors = [];
   const document = { head: node('head'), body: node('body'), createElement: (name) => node(name), createElementNS: (_namespace, name) => node(name) };
   const svg = node('svg');
@@ -73,7 +73,8 @@ function makeGlueHarness({ dataset = demo, failInsert = false, deferredFetch = f
   };
   Controller.prototype._rescaleSvgTypography = function originalRescaleSvgTypography() { this.rescaleCalls = (this.rescaleCalls || 0) + 1; };
   const app = Object.assign(Object.create(Controller.prototype), { year: 1938, camera: { w: 1000 }, hydroData: loadHydro(), grpRivers: rivers, projector: { toScreen: (x, y) => [x, y] } });
-  const responses = [dataset, sources, inventory];
+  const responses = provenance === undefined ? [dataset, sourceList, inventory] : [dataset, sourceList, inventory, provenance];
+  const fetched = [];
   let release;
   const gate = deferredFetch ? new Promise((resolve) => { release = resolve; }) : Promise.resolve();
   let responseIndex = 0;
@@ -83,10 +84,10 @@ function makeGlueHarness({ dataset = demo, failInsert = false, deferredFetch = f
     SamResearchLayerCore: Core, SamResearchContract: Contract,
     addEventListener() {},
   };
-  const context = { window, document, URL, URLSearchParams, Map, Set, Symbol, Promise, console: { error: (...args) => errors.push(args.map((value) => typeof value === 'object' ? JSON.stringify(value) : value).join(' ')) }, fetch: () => gate.then(() => ({ ok: true, url: 'https://example.test/data', json: async () => responses[responseIndex++] })) };
+  const context = { window, document, URL, URLSearchParams, Map, Set, Symbol, Promise, console: { error: (...args) => errors.push(args.map((value) => typeof value === 'object' ? JSON.stringify(value) : value).join(' ')) }, fetch: (url) => { fetched.push(url); return gate.then(() => ({ ok: true, url: 'https://example.test/data', json: async () => responses[responseIndex++] })); } };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync(path.join(root, 'js/sam/research_layer.js'), 'utf8'), context, { filename: 'research_layer.js' });
-  return { app, Controller, document, errors, release, svg, window, rivers };
+  return { app, Controller, document, errors, release, svg, window, rivers, fetched };
 }
 
 async function flush() {
@@ -345,6 +346,72 @@ async function main() {
   await flush();
   assert.equal(overwritten.app.renderedLegacy, undefined, 'R2-07 replaced wrapper must prevent research rendering');
   assert.ok(overwritten.errors.some((message) => message.includes('与当前上游版本不兼容')), 'R2-07 must report replaced wrappers');
+
+  // P1-11: provenance on click/tap.
+  {
+    const v3 = JSON.parse(fs.readFileSync(path.join(root, 'data/sam/huanghe1938/huanghe1938_bmap_v3.geojson'), 'utf8'));
+    const v3Sources = JSON.parse(fs.readFileSync(path.join(root, 'data/sam/huanghe1938/fronts_sources.json'), 'utf8'));
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'data/sam/huanghe1938/provenance_v3.json'), 'utf8'));
+    assert.deepEqual(Core.parseResearchParams('?research=a.geojson&research_sources=b.json&research_provenance=c/p.json'), { enabled: true, dataPath: 'a.geojson', sourcesPath: 'b.json', provenancePath: 'c/p.json', error: null });
+    for (const bad of ['../p.json', 'https://evil.test/p.json', 'p.txt', '/p.json']) assert.ok(Core.parseResearchParams(`?research=a.geojson&research_sources=b.json&research_provenance=${encodeURIComponent(bad)}`).error, bad);
+    assert.match(Core.parseResearchParams('?research_provenance=p.json').error, /needs research/);
+    assert.deepEqual(Core.checkProvenanceManifest(manifest, v3), []);
+    const wrongRevision = structuredClone(manifest); wrongRevision.dataset.dataset_revision = 'r0';
+    assert.match(Core.checkProvenanceManifest(wrongRevision, v3).join(), /dataset_revision/);
+    const missing = structuredClone(manifest); missing.features.pop();
+    assert.match(Core.checkProvenanceManifest(missing, v3).join(), /no provenance for hh1938-v3-breach-0611/);
+    assert.match(Core.checkProvenanceManifest({ provenance_schema: 'x' }, v3).join(), /sam-provenance/);
+    const summary = Core.provenanceSummary(manifest, 'hh1938-v3-front-0612');
+    for (const needle of ['出处 hh1938-v3-front-0612', 'C04121393700 ［not_investigated］', '冲突：1939-07-07／昭和十四年十月七日（1939-10-07）（不择一）', 'D5-p06（页图不在仓库 1 张', '读数：3 份（gpt-6.1-sol、gpt-6.1-terra）；模型按文档推定', 'P1-5_fronts_v2_TASK.md §8 R2-3', 'bmap-r2-dedup，poly2，留一最大 8215.54 m；控制点 26 个，主会话核过 4 个；坐标与 Wikidata 条目一致 26 个（抄录核对，不等于地名同定）', '同定层级：今乡镇级单位 24、今地级市等包含单位 2（', '@43a336f', '衍生几何 unknown ［not_investigated］', '控制点坐标 CC0']) assert.ok(summary.includes(needle), `${needle}\n${summary}`);
+    assert.match(Core.provenanceSummary(manifest, 'nope'), /清单里没有这个要素/);
+
+    const search = '?research=data/sam/huanghe1938/huanghe1938_bmap_v3.geojson&research_sources=data/sam/huanghe1938/fronts_sources.json&research_provenance=data/sam/huanghe1938/provenance_v3.json';
+    const h = makeGlueHarness({ dataset: v3, sourceList: v3Sources, provenance: manifest, search }); await flush();
+    assert.equal(h.fetched.length, 4); assert.match(h.fetched[3], /provenance_v3\.json$/);
+    const group = h.svg.querySelector('#grp-sam-research');
+    assert.ok(group, h.errors.join('\n'));
+    const statusPanel = () => h.document.body.children.find((child) => child.id === 'sam-research-layer-status');
+    const box = () => statusPanel().children.find((child) => child.className === 'sam-provenance');
+    assert.equal(box().textContent, '点选（或轻触）一个研究要素查看出处');
+    const hits = group.children.filter((child) => child.attributes['data-hit-for']);
+    assert.ok(hits.some((child) => child.attributes.class === 'sam-research-hit-line' && child.attributes['data-hit-for'] === 'hh1938-v3-extent-0614-reconstructed'), 'lines get a wide hit path');
+    assert.ok(hits.some((child) => child.attributes.class === 'sam-research-hit-point' && child.attributes['data-hit-for'] === 'hh1938-v3-breach-0610'), 'points get a hit circle');
+    const expectedMarks = v3.features.reduce((total, feature) => total + (feature.geometry.type === 'MultiPoint' ? feature.geometry.coordinates.length : 1), 0);
+    assert.equal(group.children.filter((child) => child.attributes['data-feature-id']).length, expectedMarks, 'drawn marks unchanged by hit targets');
+    assert.equal(hits.length, expectedMarks, 'one hit target per drawn mark');
+    const breachHit = hits.find((child) => child.attributes['data-hit-for'] === 'hh1938-v3-breach-0610');
+    breachHit.onclick();
+    assert.match(box().children[0].textContent, /^出处 hh1938-v3-breach-0610\n/);
+    assert.match(box().children[0].textContent, /P1-8_bmap_v3_pilot_TASK\.md §1\.3/);
+    const line = group.children.find((child) => child.attributes['data-feature-id'] === 'hh1938-v3-extent-0614-hypothesis');
+    line.onclick();
+    assert.match(box().children[0].textContent, /^出处 hh1938-v3-extent-0614-hypothesis\n/);
+    h.app._buildTerrainRivers();
+    assert.match(box().children[0].textContent, /^出处 hh1938-v3-extent-0614-hypothesis\n/, 'selection survives a redraw');
+    box().children[1].onclick();
+    assert.equal(box().textContent, '点选（或轻触）一个研究要素查看出处');
+    assert.equal(h.app._urlStateParams().get('research_provenance'), 'data/sam/huanghe1938/provenance_v3.json');
+    assert.match(h.document.head.children.map((child) => child.textContent).join(' '), /\.sam-research-hit-line\{[^}]*stroke-width:16/);
+
+    const bad = makeGlueHarness({ dataset: v3, sourceList: v3Sources, provenance: wrongRevision, search }); await flush();
+    const badBox = bad.document.body.children.find((child) => child.id === 'sam-research-layer-status').children.find((child) => child.className === 'sam-provenance');
+    assert.match(badBox.textContent, /^出处清单不可用：dataset_revision r0 != r1-2026-11-10/);
+    const badGroup = bad.svg.querySelector('#grp-sam-research');
+    assert.ok(badGroup.children.length > 0, 'a bad manifest does not hide the research layer');
+    badGroup.children.find((child) => child.attributes['data-feature-id'] === 'hh1938-v3-breach-0610').onclick();
+    assert.match(badBox.textContent, /^出处清单不可用/, 'clicks do nothing without a valid manifest');
+
+    const off = makeGlueHarness({ dataset: v3, sourceList: v3Sources, search: '?research=a.geojson&research_sources=b.json' }); await flush();
+    const offGroup = off.svg.querySelector('#grp-sam-research');
+    assert.equal(off.fetched.length, 3);
+    assert.equal(offGroup.children.filter((child) => child.attributes['data-hit-for']).length, 0, 'no hit targets without research_provenance');
+    assert.equal(offGroup.children.filter((child) => typeof child.onclick === 'function').length, 0, 'no click handlers without research_provenance');
+    assert.equal(off.document.body.children.find((child) => child.id === 'sam-research-layer-status').children.some((child) => child.className === 'sam-provenance'), false);
+    assert.equal(off.app._urlStateParams().has('research_provenance'), false);
+    const lone = makeGlueHarness({ search: '?research_provenance=p.json' }); await flush();
+    assert.ok(lone.errors.some((message) => message.includes('配置错误')), 'research_provenance alone is a visible configuration error');
+    process.stdout.write('PASS P1-11 provenance params, manifest/dataset match, summary text, click/tap selection, hit targets, close, URL state, bad manifest, off by default\n');
+  }
 
   process.stdout.write('PASS research-layer regressions: R2-01/R2-02/R2-03/R2-04/R2-05/R2-06/R2-07/R2-09 + intervals + real HYDRO_DATA\n');
 }
