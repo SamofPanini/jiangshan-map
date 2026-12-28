@@ -4,7 +4,7 @@
 
 ## 1. 结论
 
-> **复验（2026-12-28，`6e34c87`）：R-1～R-4 全部落实，云端部分通过，见 §9。** 以下 §1–§8 是对 `be4e803` 的首轮记录，保留原样。
+> **复验（2026-12-28，`6e34c87`）：R-1～R-4 全部落实，云端部分通过，见 §9。按 Sam 三项裁定改后的 `e53bec1` 复核通过并合入 main，见 §10。** 以下 §1–§8 是对 `be4e803` 的首轮记录，保留原样。
 
 评分 B，退回小修：R-1～R-4（§6）修完、由验收方复验后即可算云端部分通过，不需要重做。出处清单的内容经独立复核是对的：15 个要素各有一条，指向的文件都在、sha256 都对得上，三份黄河数据、地名表、控制点文件、契约和上游代码一个字节都没动，送付状日期两说并存没有择一，档号仍标未核，没有任何坐标或日期由模型补造。校验器对结构性的破坏是真的 fail-closed（自写 24 项结构探针全部拒绝）。
 
@@ -203,3 +203,48 @@ node scripts/validate_atlas.js: exit 0（末行 110 curated regional/rival regim
 - 地名同定的标法（§5.5）未动，面板文字已改成「坐标与 Wikidata 条目一致 22 个（抄录核对，不等于地名同定）」，不会再被读成同定已核。
 - R-5（主会话 4 点复核进清单）执行方本轮没做，可选；我在 §5.3 核过的结果仍只在本记录里。
 - 浏览器终验仍是 Sam 的，网址与要看的三件事见 §7，面板配准一行的预期文字以本节为准。
+
+## 10. 按 Sam 裁定改后的复核（`6e34c87..e53bec1`）与合入
+
+Sam 2026-12-28「都照建议」定了三件：控制点抄录核对判据收紧为逐轴 ≤0.5″（加 0.01″ 余量）；出处清单为每个控制点单列「同定层级」，不改坐标；云端部分复核通过后先合入 main，ROADMAP 写「云端部分已验收，原件两环待补」。执行方在 `e53bec1`（「feat(sam): P1-11 Sam rulings — per-axis 0.5" criterion, identity level, ROADMAP item 6」）实现，并顺带做了 R-5（主会话 4 点也复核进清单）。改了 8 个文件：清单、校验器及其测试、`research_layer_core.js` 加一行面板文字及其测试一行、报告、任务单抬头一行、ROADMAP（§1 裁定一行、第 6 项状态、更新记录一行）。
+
+**结论：通过，已合入 main（SHA 见 §10.5）。** 三份黄河数据、来源记录、地名表、契约、`index.html`、`validate_atlas.js` 对 main `2c93887` 仍零改动。
+
+### 10.1 实跑（在 `git archive e53bec1` 副本上）
+
+JS 五套 exit 0：`check_provenance.test.js`「64 cases passed」（48 → 64），其余四套照旧。Python 三套 exit 0，`build_huanghe1938_bmap_v3_test.py` 仍是那条旧的跨机器浮点失败。`node scripts/validate_atlas.js` exit 0。
+
+```text
+check_provenance: provenance data/sam/huanghe1938/provenance_v3.json sha256=83805b9b25882025b95104f4241ed370d3d6eb4dc2c23708c10a29d33ab28afa features=15 sources=2 pages=8 arms=42 arbitrations=9 gcp_sets=1 builds=1
+ring L5 present=58 not_in_repo=0 not_investigated=0 no_access=0 known_absent=0 conflict=0
+gcp bmap-r2-dedup points=26 wikidata=26 checked_by_main_session=4
+gaps not_investigated=20 conflict=1
+PROVENANCE OK
+--require-complete: exit 1, E_INCOMPLETE=21（页图渲染 8、页图同一文件 8、档号、送付状日期、来源 url、页图许可、衍生几何许可各 1）, 其他错误 0
+```
+
+L5 由 `present=28 not_investigated=4` 变为 `present=58 not_investigated=0`：26 点复核记录加 26 条同定层级加 6 条链接与事实。
+
+### 10.2 0.500″ 边界点
+
+南曹集经向差的精确值是 0.500004″：Wikidata 现值 114.20125（114°12′04.5″，正好半角秒），仓库值 114.20138889（取整为 114°12′05″），两者真实差恰为 0.5″，多出的 4×10⁻⁶″ 是十进制与浮点表示的噪声。判定在 0.51″ 门槛下稳妥：浮点噪声比 0.01″ 余量小三个数量级以上，而 0.01″ 在这个纬度上的经向长度约 0.26 m，真正的抄录错误（至少差一个整角秒，约 25 m）不可能藏在余量里。反过来看，余量是必要的：把门槛改成正好 0.5″ 的变异会让真实清单报错，被测试抓住（10.4）。我又把南曹集的 Wikidata 经度再挪 0.02″（到 0.52″）而仍判 match，校验器报 `E_RECHECK`。
+
+### 10.3 同定层级是否有据
+
+规则写在校验器里，由条目的 P31 机械推出：含 Q748149（地级市）→ `containing_unit`；只含 Q735428（镇）、Q1500350（乡）、Q986065（街道）→ `successor_unit`；其余 → `unresolved`（须配 `not_investigated`）。`same_settlement` 这一级定义了但按规则推不出来，等于目前不允许单凭 Wikidata 宣称「条目就是该聚落」，这是保守的，以后若由人核出同定，要先改规则。
+
+我对 26 个条目重新只读取了 Wikidata 现值（`Special:EntityData`），25 个的 P31、lastrevid、P625 与清单逐项相同；南曹集（Q10908122）连续被限流没取到，清单里它的值与执行方第二轮记录一致、内部算术经校验器核对无误。分类结果是周家口、開封为 `containing_unit`（P31 为地级市、大城市），其余 24 点为 `successor_unit`，与条目类型相符。每点带 `point_meaning`（如周口市一条写明「坐标是该单位在 Wikidata 的代表点，不是经核实的 1938 年聚落中心」）、`identification_source`（沿用地名表某号）、`spatial_error_m: null` 及按 AGENTS §4 写的理由。面板加了一行「同定层级：今乡镇级单位 24、今地级市等包含单位 2（条目是哪一级现代单位；与 1938 年聚落的对应沿用地名表）」。
+
+补充探针：把周家口改标 `successor_unit`、把它的 P31 删到只剩「大城市」而仍标 `containing_unit`、把崔橋标成 `same_settlement`，都报 `E_IDENTITY`；P31 只剩「大城市」时改标 `unresolved` 加 `not_investigated` 则通过，符合规则。
+
+两点小意见，不阻塞。一是键名 `successor_unit` 字面上有「继承」的意思，而规则只看条目是乡镇级单位，没有核过继承关系；面板和 `field` 说明写的是「今乡镇级单位」「层级只说明条目是什么单位」，读者不会误解，但以后改键名为 `township_level_unit` 之类会更准。二是 `spatial_error_m` 填数字时不要求证据，现在全是 null 不成问题，日后填值时应要求附出处。另外圃田集条目的清单标签取了 zh-hans 变体「圃田乡」，而该条目 P31 是街道、主中文标签为「圃田街道」，层级判定不受影响。
+
+### 10.4 重放探针与变异
+
+首轮 `mutants.py` 20 个：killed 20/20。针对本轮新检查自写 `mutants3.py` 11 个（判据放宽到 5″、去掉余量、只判纬向、存储的逐轴差不重算两条、层级不由 P31 推、地级市类不认、unresolved 与状态不配对、null 误差不要理由、证据网址不核、整个同定检查跳过）：killed 11/11。`mutants2.py` 里除「判据 31 m 放宽」一条因常量已删而跳过外 7/7。`probe.js` 结构类 24 项照旧全部拒绝；仍放行的 4 项是 §5.1 所说的规格边界（状态由未核改已核等），不变。`lastrevid` 写成字符串仍能通过（§9.4 遗留，未改，不阻塞）。
+
+### 10.5 合入
+
+合入前 `git fetch` 确认 origin/main 仍是 `2c93887`。按 Sam 的裁定，先 `--no-ff` 合执行分支 `sam/p1-11-provenance-i3mtvs`（`e53bec1`），再 `--no-ff` 合本验收分支，合并结果上重跑测试与 `validate_atlas.js` 后推送，`ls-remote` 核对。合入后的 main SHA 记在本节末行的提交信息里，并在线程回报。
+
+遗留待办（都已写入报告或 ROADMAP，不阻塞）：原件两环（JACAR 档号、送付状日期）与页图同一文件核对等 Sam 上传；页图与衍生几何许可要问所藏机关；v3 逐字节测试交 P1-9b 改容差；状态由未核改已核的比对检查交 P1-12 或发布前；`lastrevid` 类型检查；清单生成脚本与复核脚本进仓库；浏览器终验仍是 Sam 的（§7，面板配准两行以本节为准）。
