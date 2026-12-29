@@ -37,6 +37,10 @@ const MUTANTS = [
   // Acceptance R-3 (P1-13 acceptance §9).
   ['C24 the provenance manifest may be its own evidence', PUB, 'if (item.path === ctx.provenancePath) return false;', ''],
   ['C25 url accessed after the export commit allowed', PUB, ' && item.accessed <= ctx.exportDate;', ';'],
+  // Acceptance R-4 (P1-13 acceptance §10): fail closed. C27 restores the pre-R-4 behaviour (two edits at once); the
+  // `completed` flag alone is defence in depth behind E_INTERNAL and has no separate mutant (it would be equivalent).
+  ['C26 an early stop is not recorded as E_INTERNAL', PUB, "if (!(error instanceof Stop && error.recorded)) err('E_INTERNAL'", "if (false) err('E_INTERNAL'"],
+  ['C27 fail open: early stop neither recorded nor blocking OK', PUB, ["if (!(error instanceof Stop && error.recorded)) err('E_INTERNAL'", 'const ok = completed && errors.length === 0'], ["if (false) err('E_INTERNAL'", 'const ok = errors.length === 0']],
   ['C17 lastrevid type not checked', PROV, 'if (!(Number.isInteger(v.lastrevid) && v.lastrevid > 0)) err(', 'if (false) err('],
   ['C18 three-mismatch stop not applied', PROV, 'if (mismatches.length >= GCP_MISMATCH_STOP) err(', 'if (false) err('],
   ['C19 stop already at two mismatches', PROV, 'const GCP_MISMATCH_STOP = 3;', 'const GCP_MISMATCH_STOP = 2;'],
@@ -47,10 +51,15 @@ let caught = 0;
 try {
   for (const [label, [file, test], from, to] of MUTANTS) {
     const target = path.join(root, file);
-    const text = originals.get(file).toString('utf8');
-    const count = text.split(from).length - 1;
-    if (count !== 1) throw new Error(`${label}: expected exactly one match, found ${count}`);
-    fs.writeFileSync(target, text.replace(from, to));
+    let text = originals.get(file).toString('utf8');
+    const froms = Array.isArray(from) ? from : [from];
+    const tos = Array.isArray(to) ? to : [to];
+    froms.forEach((part, index) => {
+      const count = text.split(part).length - 1;
+      if (count !== 1) throw new Error(`${label}: expected exactly one match, found ${count}`);
+      text = text.replace(part, tos[index]);
+    });
+    fs.writeFileSync(target, text);
     const result = childProcess.spawnSync(process.execPath, [path.join(root, test)], { cwd: root, encoding: 'utf8' });
     fs.writeFileSync(target, originals.get(file));
     const last = ((result.stdout.match(/^ok (\d+) /gm) || []).pop() || 'ok 0').trim();

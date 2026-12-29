@@ -19,7 +19,9 @@ const USAGE = 'usage: node scripts/sam/check_publish.js --export <package direct
 const PACKAGE_FILES = ['features.geojson', 'manifest.json', 'provenance.json', 'sources.json'];
 const EXPORT_SCHEMA = 'sam-evidence-export/0.1';
 
-class Stop extends Error { constructor(code, message) { super(message); this.exitCode = code; } }
+// A Stop with exit code 1 ends the check early. `recorded` is true when an ERROR line was already written for it;
+// any other early end becomes ERROR E_INTERNAL. Whatever happens, only a run that reaches the end can say PUBLISH OK.
+class Stop extends Error { constructor(code, message, recorded = false) { super(message); this.exitCode = code; this.recorded = recorded; } }
 const sha256 = (buffer) => crypto.createHash('sha256').update(buffer).digest('hex');
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -168,6 +170,7 @@ function run(argv) {
   const errors = [];
   const blocks = [];
   const err = (code, pointer, message) => errors.push({ code, pointer, message });
+  let completed = false;
   try {
     const args = parseArgs(argv);
     const packageDir = path.resolve(args.exportDir);
@@ -177,23 +180,23 @@ function run(argv) {
     lines.push(`check_publish: package ${args.exportDir} files=${names.join(',')}`);
     if (!same(names, PACKAGE_FILES)) {
       err('E_PACKAGE_FILES', '/', `package must hold exactly ${PACKAGE_FILES.join(', ')}; it holds ${names.join(', ') || 'nothing'}`);
-      throw new Stop(1, 'package incomplete');
+      throw new Stop(1, 'package incomplete', true);
     }
     const buffers = Object.fromEntries(PACKAGE_FILES.map((name) => [name, fs.readFileSync(path.join(packageDir, name))]));
     let manifest;
-    try { manifest = JSON.parse(buffers['manifest.json'].toString('utf8')); } catch (error) { err('E_MANIFEST', '/manifest.json', `cannot parse: ${error.message}`); throw new Stop(1, 'manifest unreadable'); }
-    if (!isObject(manifest) || manifest.export_schema !== EXPORT_SCHEMA) { err('E_MANIFEST', '/export_schema', `must be ${EXPORT_SCHEMA}`); throw new Stop(1, 'unknown package format'); }
+    try { manifest = JSON.parse(buffers['manifest.json'].toString('utf8')); } catch (error) { err('E_MANIFEST', '/manifest.json', `cannot parse: ${error.message}`); throw new Stop(1, 'manifest unreadable', true); }
+    if (!isObject(manifest) || manifest.export_schema !== EXPORT_SCHEMA) { err('E_MANIFEST', '/export_schema', `must be ${EXPORT_SCHEMA}`); throw new Stop(1, 'unknown package format', true); }
     for (const name of PACKAGE_FILES) lines.push(`check_publish: ${name} sha256=${sha256(buffers[name])}`);
     if (sha256(buffers['provenance.json']) !== manifest.provenance.sha256) err('E_PROVENANCE_SHA', '/provenance/sha256', `provenance.json sha256 is ${sha256(buffers['provenance.json'])}`);
     if (manifest.code.dirty !== false) err('E_DIRTY_EXPORT', '/code/dirty', `the package was exported from a dirty work tree (${(manifest.code.dirty_files || []).join(', ')}); re-export from a clean commit`);
     const head = manifest.code.git_head;
-    if (!(typeof head === 'string' && /^[0-9a-f]{40}$/.test(head)) || gitRaw(root, ['cat-file', '-e', `${head}^{commit}`]).status !== 0) { err('E_GIT_HEAD', '/code/git_head', `commit ${head} is not in this repository`); throw new Stop(1, 'unknown commit'); }
+    if (!(typeof head === 'string' && /^[0-9a-f]{40}$/.test(head)) || gitRaw(root, ['cat-file', '-e', `${head}^{commit}`]).status !== 0) { err('E_GIT_HEAD', '/code/git_head', `commit ${head} is not in this repository`); throw new Stop(1, 'unknown commit', true); }
     const baselineResult = gitRaw(root, ['rev-parse', '--verify', '--quiet', `${args.baseline}^{commit}`]);
     if (baselineResult.status !== 0) throw new Stop(2, `--baseline ${args.baseline} is not a commit in this repository`);
     const baseline = baselineResult.stdout.toString('utf8').trim();
     const baselineDate = git(root, ['show', '-s', '--format=%cs', baseline]).toString('utf8').trim();
     lines.push(`check_publish: export commit ${head}; baseline ${args.baseline} = ${baseline} (${baselineDate})`);
-    if (gitRaw(root, ['merge-base', '--is-ancestor', baseline, head]).status !== 0) { err('E_BASELINE', '/', `baseline ${baseline} is not an ancestor of the export commit ${head}`); throw new Stop(1, 'baseline not before export'); }
+    if (gitRaw(root, ['merge-base', '--is-ancestor', baseline, head]).status !== 0) { err('E_BASELINE', '/', `baseline ${baseline} is not an ancestor of the export commit ${head}`); throw new Stop(1, 'baseline not before export', true); }
 
     // 1. The package is what the exporter at that commit produces for that state, byte for byte.
     let current = null;
@@ -251,14 +254,16 @@ function run(argv) {
       if (reasons.length === 0) blocks.push({ code: 'B_NOT_CLEARED', pointer: '/redistribution', message: `redistribution is ${manifest.redistribution}` });
       for (const reason of reasons) blocks.push({ code: 'B_NOT_CLEARED', pointer: '/redistribution_reasons', message: reason });
     }
+    completed = true;
   } catch (error) {
-    if (!(error instanceof Stop)) throw error;
-    if (error.exitCode === 2) return { code: 2, stdout: lines.length ? `${lines.join('\n')}\n` : '', stderr: `check_publish: ${error.message}\n` };
+    if (error instanceof Stop && error.exitCode === 2) return { code: 2, stdout: lines.length ? `${lines.join('\n')}\n` : '', stderr: `check_publish: ${error.message}\n` };
+    // Fail closed: a git failure, a checker outside a repository or a bug ends the check as a refusal, never as OK.
+    if (!(error instanceof Stop && error.recorded)) err('E_INTERNAL', '/', `check stopped before finishing: ${error instanceof Stop ? error.message : (error && error.stack ? error.stack.split('\n').slice(0, 2).join(' | ') : String(error))}`);
   }
   const order = (a, b) => (a.code < b.code ? -1 : a.code > b.code ? 1 : a.pointer < b.pointer ? -1 : a.pointer > b.pointer ? 1 : 0);
   for (const item of [...errors].sort(order)) lines.push(`ERROR ${item.code} ${item.pointer || '/'} ${item.message}`);
   for (const item of [...blocks].sort(order)) lines.push(`BLOCK ${item.code} ${item.pointer || '/'} ${item.message}`);
-  const ok = errors.length === 0 && blocks.length === 0;
+  const ok = completed && errors.length === 0 && blocks.length === 0;
   lines.push(ok ? 'PUBLISH OK' : `PUBLISH REFUSED errors=${errors.length} blocks=${blocks.length}`);
   return { code: ok ? 0 : 1, stdout: `${lines.join('\n')}\n`, stderr: '' };
 }

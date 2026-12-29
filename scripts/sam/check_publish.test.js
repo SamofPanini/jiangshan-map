@@ -49,8 +49,8 @@ function exportPackage(args) {
   assert.equal(result.status, 0, result.stdout + result.stderr);
   return out;
 }
-function publish(args) {
-  const result = childProcess.spawnSync(process.execPath, [path.join(repo, 'scripts/sam/check_publish.js'), ...args], { cwd: repo, encoding: 'utf8' });
+function publish(args, { env, script, cwd } = {}) {
+  const result = childProcess.spawnSync(process.execPath, [script || path.join(repo, 'scripts/sam/check_publish.js'), ...args], { cwd: cwd || repo, encoding: 'utf8', env: env || process.env });
   return { code: result.status, out: result.stdout, err: result.stderr, lines: result.stdout.split('\n') };
 }
 const has = (result, prefix, code, pattern) => result.lines.some((line) => line.startsWith(`${prefix} ${code} `) && (!pattern || pattern.test(line)));
@@ -288,5 +288,36 @@ ok('real v3 sample: refused with only B_UNVERIFIED (archive_ref, document_date, 
   assert.ok(has(r, 'ERROR', 'E_PROVENANCE', /E_RECHECK .*lastrevid must be a positive integer/), r.out);
 }
 ok('provenance accepted by the export-time checker is re-checked with the current one (string lastrevid is an error)');
+
+// 8 (acceptance R-4). Fail closed: a failing git subcommand or a checker outside a git work tree refuses a package that
+// would otherwise pass; only a run that reaches the end can say PUBLISH OK.
+{
+  const realGit = childProcess.spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim();
+  assert.ok(realGit, 'git on PATH');
+  const wrapDir = tempDir('p113-gitwrap-');
+  fs.writeFileSync(path.join(wrapDir, 'git'), `#!/bin/sh\nfor a in "$@"; do if [ "$a" = "$FAIL_ARG" ]; then echo "simulated failure" >&2; exit 128; fi; done\nexec ${realGit} "$@"\n`);
+  fs.chmodSync(path.join(wrapDir, 'git'), 0o755);
+  const failing = (arg) => ({ ...process.env, PATH: `${wrapDir}${path.delimiter}${process.env.PATH}`, FAIL_ARG: arg });
+  const internal = (r) => { refused(r); assert.ok(has(r, 'ERROR', 'E_INTERNAL', /check stopped before finishing/), r.out + r.err); assert.doesNotMatch(r.out, /PUBLISH OK/); };
+
+  git(repo, ['reset', '-q', '--hard', clean]);
+  const cleanPackage = exportPackage(ARGS);
+  assert.equal(publish(['--export', cleanPackage, '--baseline', clean]).code, 0, 'the clean package passes when git works');
+  internal(publish(['--export', cleanPackage, '--baseline', clean], { env: failing('--format=%cs') }));
+  internal(publish(['--export', cleanPackage, '--baseline', clean], { env: failing('worktree') }));
+  assert.equal(worktrees(), before, 'no worktree left after a failed run');
+
+  git(repo, ['reset', '-q', '--hard', base]);
+  provenance((source) => { pending(source); toPresent(source.archive_ref, 'SYN-REF-1', null, [...EV, freshEvidence()]); toPresent(source.document_date, '1939-07-07', null, [...EV, freshEvidence()]); delete source.document_date.candidates; });
+  commitAll(repo, 'honest flips for the git grep failure case');
+  const flipPackage = exportPackage(ARGS);
+  assert.equal(publish(['--export', flipPackage, '--baseline', base]).code, 0, 'honest flips pass when git works');
+  internal(publish(['--export', flipPackage, '--baseline', base], { env: failing('grep') }));
+
+  const outside = tempDir('p113-outside-');
+  for (const name of ['check_publish.js', 'check_provenance.js']) fs.copyFileSync(path.join(repo, 'scripts/sam', name), path.join(outside, name));
+  internal(publish(['--export', cleanPackage, '--baseline', clean], { script: path.join(outside, 'check_publish.js'), cwd: os.tmpdir() }));
+}
+ok('fail closed: git show, git worktree or git grep failing, or the checker outside a git work tree, refuse with E_INTERNAL');
 
 process.stdout.write(`check_publish.test.js: ${passed} cases passed\n`);
