@@ -180,3 +180,52 @@ s1–s6、s10 照旧报错；s8（整份抄旧文件）、s11（证据指向出�
 ### 10.5 合入意见
 
 R-4 完成并复验后建议合入（`--no-ff`，先合执行分支，再合本验收分支）。合入需等 Sam 同意。
+
+## 11. 复验 R-4（2026-12-29，对象 `claude/project-thread-cui0g0` @ `d5ca274`，代码在 `23c082b`）
+
+**判定：A，通过。** 建议在 Sam 同意后合入：先 `--no-ff` 合执行分支 `d5ca274`，再合本验收分支（本节所在提交）。
+
+### 11.1 改动范围
+
+`19f1a76..d5ca274` 两个提交，改了四个文件：`check_publish.js`（+16/−7）、`check_publish.test.js`（新第 8 项）、`P1-13_mutants.js`（C26、C27）、`P1-13_REPORT.md`（§8）。出处校验器、导出器、数据、示例、ROADMAP 都没有动。改法如下：
+- `Stop` 带一个 `recorded` 标记，凡是先写了 `ERROR` 的停止都标为真；
+- `catch` 里凡不是 exit 2、也没标记的停止（包括 git 失败、仓库外运行、程序异常），一律记 `ERROR E_INTERNAL`；
+- 结论改为 `completed && 无错误 && 无阻断`，`completed` 在许可检查之后才置真。
+
+### 11.2 失败场景（全部在未改动的 `d5ca274` 检出上跑）
+
+| 情形 | 结果 |
+|---|---|
+| 正常（06-14 示例包） | REFUSED，`errors=0 blocks=27` |
+| `git show --format=%cs` 失败 | REFUSED，`E_INTERNAL` |
+| `git worktree` 失败 | REFUSED，`E_INTERNAL` |
+| `git grep` 失败 | 示例包没有状态翻转，走不到这一步；执行方测试第 8 项用一个有诚实改动的包覆盖，判 `E_INTERNAL` |
+| 检查器拷到仓库外运行 | REFUSED，`E_INTERNAL` |
+| `TMPDIR` 指向不存在的目录（建临时目录失败） | REFUSED，`E_INTERNAL`（`mkdtemp` ENOENT） |
+| 文件大小上限 1 块（`ulimit -f 1`，写盘失败） | 先输出 `E_INTERNAL`，随后进程被 SIGXFSZ 终止，没有输出 `PUBLISH OK` |
+| 主仓库 `.git/index.lock` 残留 | 不影响检查，照常 REFUSED 27（`worktree add` 不用主索引锁） |
+| 运行中被 `kill -9` | 没有任何输出、exit 137，不会被误读为通过。残留的临时工作树不影响下一次运行（下一次照常 REFUSED 27），需要手动 `git worktree remove` 清理；即 N-2，报告已写 |
+
+说明：本环境以 root 运行，「临时目录不可写」「包内文件不可读」这类权限场景测不出效果（root 无视权限），所以只测了上表能真正造成失败的情形。
+
+### 11.3 重跑
+
+测试 8／65／14 项全过；其余回归测试、validate_atlas、`PROVENANCE OK` 都过；v3 逐字节测试照旧跨机器失败（交 P1-9b）；三份示例包照旧 `errors=0 blocks=27`。场景 s1–s13 与 §10 相同（s7、s9 为已接受的残余，s12 由出处校验器先拒）。
+
+变异：
+- 执行方 27/27 抓到。
+- 验收方 12 个抓到 10 个，B9、B12 同前，可以接受。
+- 另针对 R-4 写了 4 个（`P1-13_acceptance_scenarios/mut_r4.js`），抓到 2 个：「不把未标记的停止记成 `E_INTERNAL`」和「把 git 失败标成已记录」都被第 8 项抓到。存活的 2 个是去掉 `completed` 条件，以及提前置真。在现行代码下，任何提前结束都必然留下一条错误（已记录的或 `E_INTERNAL`），`completed` 是第二道保险，所以这两个是等价变异，可以接受。
+
+跑完工作区干净，工作树只剩主工作区。
+
+### 11.4 遗留（均不阻塞合入）
+
+- **N-1** 基线选晚会漏检，靠下一单「已验收出处清单哈希」记录文件解决（Sam 已定）。
+- **N-2** 进程被强杀会留下临时工作树，报告的发布步骤里应写明用 `git worktree remove` 清理。
+- **N-5** 残余 s7（编造网址）、s9（旧句加标点）留给出处清单 0.2 的结构化核实记录与人工复核。
+- B9、B12、R1、R4 四个存活变异都不会放行。
+
+### 11.5 可合入的提交
+
+执行分支 `claude/project-thread-cui0g0` @ `d5ca274`，加本验收分支 `claude/project-thread-xmveex` 的本节提交。两者都基于 main `1828136`，没有冲突。合入需等 Sam 同意。
