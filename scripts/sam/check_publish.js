@@ -3,9 +3,11 @@
 
 // P1-13: fail-closed pre-publish check for a P1-12 evidence export package. Run it before a package is published or
 // shared outside; anything but PUBLISH OK means do not publish.
-// Usage: node scripts/sam/check_publish.js --export <package directory> --baseline <git revision>
-//   --baseline is the last accepted state of the provenance manifest (for example the main merge that accepted it);
-//   every provenance status that changed between it and the export's commit is checked against its reason and evidence.
+// Usage: node scripts/sam/check_publish.js --export <package directory> [--baseline <git revision>]
+//   The baseline is the last accepted state of the provenance manifest. P1-14: it is read from the committed record
+//   data/sam/accepted_provenance.json (see scripts/sam/accepted_provenance.js); --baseline, if given, must name the same
+//   commit. Every provenance status that changed between the baseline and the export's commit is checked against its
+//   reason and evidence.
 // Exit codes: 0 publishable; 1 refused (an error or a blocking condition); 2 usage or unreadable input.
 
 const childProcess = require('node:child_process');
@@ -14,8 +16,12 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { validate: validateProvenance } = require('./check_provenance.js');
+const { RECORD_PATH, loadRecord } = require('./accepted_provenance.js');
 
-const USAGE = 'usage: node scripts/sam/check_publish.js --export <package directory> --baseline <git revision>';
+const USAGE = 'usage: node scripts/sam/check_publish.js --export <package directory> [--baseline <git revision>]';
+// Temporary directories: <tmp>/p113-head-XXXXXX/ holds owner.pid (the running check's process id), tree/ (the temporary
+// worktree) and out/ (the re-export). The prefix is kept from P1-13 so that its leftovers are found too.
+const WORK_PREFIX = 'p113-head-';
 const PACKAGE_FILES = ['features.geojson', 'manifest.json', 'provenance.json', 'sources.json'];
 const EXPORT_SCHEMA = 'sam-evidence-export/0.1';
 
@@ -37,8 +43,8 @@ function parseArgs(argv) {
     out[name] = value;
     index += 1;
   }
-  for (const name of ['--export', '--baseline']) if (!out[name]) throw new Stop(2, `missing ${name}\n${USAGE}`);
-  return { exportDir: out['--export'], baseline: out['--baseline'] };
+  if (!out['--export']) throw new Stop(2, `missing --export\n${USAGE}`);
+  return { exportDir: out['--export'], baseline: Object.prototype.hasOwnProperty.call(out, '--baseline') ? out['--baseline'] : null };
 }
 
 function gitRaw(root, args) {
@@ -161,8 +167,32 @@ function reproduce(root, manifest, packageDir, work) {
 
 function cleanup(root, work) {
   if (work.added) { gitRaw(root, ['worktree', 'remove', '--force', work.tree]); gitRaw(root, ['worktree', 'prune']); }
-  fs.rmSync(path.dirname(work.tree), { recursive: true, force: true });
-  fs.rmSync(work.out, { recursive: true, force: true });
+  fs.rmSync(work.base, { recursive: true, force: true });
+}
+
+// P1-13 acceptance N-2: a check killed mid-run leaves its temporary worktree registered. Before starting, remove the
+// worktrees that this tool left in the system temporary directory and whose owner process is gone (or, for P1-13
+// leftovers, never recorded). Live runs and every other worktree are left alone.
+function processAlive(pid) {
+  try { process.kill(pid, 0); return true; } catch (error) { return error.code === 'EPERM'; }
+}
+function removeStaleWorktrees(root) {
+  const tmpRoots = new Set([path.resolve(os.tmpdir())]);
+  try { tmpRoots.add(fs.realpathSync(os.tmpdir())); } catch (error) { /* the plain path is enough */ }
+  const listed = git(root, ['worktree', 'list', '--porcelain']).toString('utf8').split('\n').filter((line) => line.startsWith('worktree ')).map((line) => line.slice('worktree '.length));
+  const removed = [];
+  for (const tree of listed) {
+    const base = path.dirname(tree);
+    if (path.basename(tree) !== 'tree' || !tmpRoots.has(path.dirname(base)) || !new RegExp(`^${WORK_PREFIX}[A-Za-z0-9]{6}$`).test(path.basename(base))) continue;
+    let pid = null;
+    try { pid = Number.parseInt(fs.readFileSync(path.join(base, 'owner.pid'), 'utf8').trim(), 10); } catch (error) { pid = null; }
+    if (Number.isInteger(pid) && pid > 0 && processAlive(pid)) continue;
+    git(root, ['worktree', 'remove', '--force', tree]);
+    fs.rmSync(base, { recursive: true, force: true });
+    removed.push(tree);
+  }
+  if (removed.length) git(root, ['worktree', 'prune']);
+  return removed;
 }
 
 function run(argv) {
@@ -177,6 +207,8 @@ function run(argv) {
     let names;
     try { names = fs.readdirSync(packageDir).sort(); } catch (error) { throw new Stop(2, `cannot read --export ${args.exportDir}: ${error.code || error.message}`); }
     const root = repositoryRoot();
+    const stale = removeStaleWorktrees(root);
+    if (stale.length) lines.push(`check_publish: removed ${stale.length} temporary worktree(s) left by interrupted runs: ${stale.join(', ')}`);
     lines.push(`check_publish: package ${args.exportDir} files=${names.join(',')}`);
     if (!same(names, PACKAGE_FILES)) {
       err('E_PACKAGE_FILES', '/', `package must hold exactly ${PACKAGE_FILES.join(', ')}; it holds ${names.join(', ') || 'nothing'}`);
@@ -191,17 +223,31 @@ function run(argv) {
     if (manifest.code.dirty !== false) err('E_DIRTY_EXPORT', '/code/dirty', `the package was exported from a dirty work tree (${(manifest.code.dirty_files || []).join(', ')}); re-export from a clean commit`);
     const head = manifest.code.git_head;
     if (!(typeof head === 'string' && /^[0-9a-f]{40}$/.test(head)) || gitRaw(root, ['cat-file', '-e', `${head}^{commit}`]).status !== 0) { err('E_GIT_HEAD', '/code/git_head', `commit ${head} is not in this repository`); throw new Stop(1, 'unknown commit', true); }
-    const baselineResult = gitRaw(root, ['rev-parse', '--verify', '--quiet', `${args.baseline}^{commit}`]);
-    if (baselineResult.status !== 0) throw new Stop(2, `--baseline ${args.baseline} is not a commit in this repository`);
-    const baseline = baselineResult.stdout.toString('utf8').trim();
+    let explicit = null;
+    if (args.baseline !== null) {
+      const baselineResult = gitRaw(root, ['rev-parse', '--verify', '--quiet', `${args.baseline}^{commit}`]);
+      if (baselineResult.status !== 0) throw new Stop(2, `--baseline ${args.baseline} is not a commit in this repository`);
+      explicit = baselineResult.stdout.toString('utf8').trim();
+    }
+    // P1-14: the baseline is the recorded acceptance of this provenance manifest; the record must be fully valid.
+    const record = loadRecord(root, (gitArgs) => gitRaw(root, gitArgs));
+    for (const message of record.errors) err('E_BASELINE_RECORD', `/${RECORD_PATH}`, message);
+    if (record.errors.length) throw new Stop(1, 'accepted-provenance record unusable', true);
+    const accepted = record.entries.get(manifest.provenance.path);
+    if (!accepted) { err('E_BASELINE_RECORD', '/provenance/path', `${RECORD_PATH} records no accepted baseline for ${manifest.provenance.path}`); throw new Stop(1, 'no accepted baseline', true); }
+    if (explicit !== null && explicit !== accepted.accepted_commit) { err('E_BASELINE_RECORD', '/', `--baseline ${args.baseline} = ${explicit} differs from the recorded acceptance ${accepted.accepted_commit} of ${manifest.provenance.path} in ${RECORD_PATH}; leave --baseline out or fix the record`); throw new Stop(1, 'baseline differs from the record', true); }
+    const baseline = accepted.accepted_commit;
     const baselineDate = git(root, ['show', '-s', '--format=%cs', baseline]).toString('utf8').trim();
-    lines.push(`check_publish: export commit ${head}; baseline ${args.baseline} = ${baseline} (${baselineDate})`);
+    lines.push(`check_publish: export commit ${head}; baseline ${baseline} (${baselineDate}) from ${RECORD_PATH}${explicit !== null ? ', matches --baseline' : ''}; accepted provenance sha256=${accepted.sha256}; acceptance record ${accepted.acceptance_record}`);
     if (gitRaw(root, ['merge-base', '--is-ancestor', baseline, head]).status !== 0) { err('E_BASELINE', '/', `baseline ${baseline} is not an ancestor of the export commit ${head}`); throw new Stop(1, 'baseline not before export', true); }
 
     // 1. The package is what the exporter at that commit produces for that state, byte for byte.
     let current = null;
-    const work = { tree: path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'p113-head-')), 'tree'), out: fs.mkdtempSync(path.join(os.tmpdir(), 'p113-out-')), added: false };
+    const workBase = fs.mkdtempSync(path.join(os.tmpdir(), WORK_PREFIX));
+    const work = { base: workBase, tree: path.join(workBase, 'tree'), out: path.join(workBase, 'out'), added: false };
     try {
+      fs.writeFileSync(path.join(workBase, 'owner.pid'), `${process.pid}\n`);
+      fs.mkdirSync(work.out);
       if (manifest.code.dirty === false) {
         const result = reproduce(root, manifest, packageDir, work);
         errors.push(...result.errors);
@@ -229,6 +275,7 @@ function run(argv) {
     if (current !== null) {
       const baseBuffer = gitRaw(root, ['show', `${baseline}:${manifest.provenance.path}`]);
       if (baseBuffer.status !== 0) err('E_BASELINE', '/provenance/path', `${manifest.provenance.path} does not exist at the baseline ${baseline}`);
+      else if (sha256(baseBuffer.stdout) !== accepted.sha256) err('E_BASELINE_RECORD', '/provenance/path', `${manifest.provenance.path} at the baseline ${baseline} has sha256 ${sha256(baseBuffer.stdout)}, the record says ${accepted.sha256}`);
       else {
         let base = null;
         try { base = JSON.parse(baseBuffer.stdout.toString('utf8')); } catch (error) { err('E_BASELINE', '/provenance/path', `cannot parse the baseline manifest: ${error.message}`); }
@@ -275,4 +322,4 @@ if (require.main === module) {
   process.exitCode = result.code;
 }
 
-module.exports = { run, parseArgs, compareProvenance, indexStatuses, evidenceIsNew, normalizeReason };
+module.exports = { run, parseArgs, compareProvenance, indexStatuses, evidenceIsNew, normalizeReason, removeStaleWorktrees };
