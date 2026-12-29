@@ -2,7 +2,7 @@
 
 - 任务单：[`docs/sam/tasks/P1-14_accepted_provenance_record_TASK.md`](../tasks/P1-14_accepted_provenance_record_TASK.md)
 - 执行：频道执行线程，2026-12-30（Sam「开工出处清单哈希」）；基线 main `92a45f7`（P1-13 已合入）；分支 `claude/project-thread-199i50`
-- 提交：`6691531`（记录、工具、检查器改动、任务单）→ `dd7f290`（测试、变异脚本）→ 本报告与 ROADMAP
+- 提交：`6691531`（记录、工具、检查器改动、任务单）→ `dd7f290`（测试、变异脚本）→ `997070b`（被锁遗留工作树用 `--force --force`、W5、本报告、ROADMAP）→ 本行
 - 状态：待验收；未合入 main，未对 upstream 开 PR
 
 ## 1. 交付物清单
