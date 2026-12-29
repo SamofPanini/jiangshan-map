@@ -37,6 +37,9 @@ const MUTANTS = [
   ['C11 any worktree directly under p113-head-XXXXXX eligible (not only tree/)', PUB, PUBT, "path.basename(tree) !== 'tree' || ", ''],
   ['C12 owner process of another user (EPERM) treated as gone', PUB, PUBT, "return error.code === 'EPERM';", 'return false;'],
   ['C13 directory name not anchored at the end', PUB, PUBT, '[A-Za-z0-9]{6}$`)', '[A-Za-z0-9]{6}`)'],
+  // Re-verify 2026-12-30: first-parent constraint (Sam「加第一父链约束」).
+  ['F1 chain listed without --first-parent (any ancestor passes)', ACC, BOTH, "['rev-list', '--first-parent', 'HEAD']", "['rev-list', 'HEAD']"],
+  ['F2 --set: failing rev-list counts as on the chain (fail open)', ACC, BOTH, 'if (chain.error) errors.push(chain.error);', 'if (chain.error) chain.commits = { has: () => true };'],
 ];
 
 const only = process.argv.slice(3);

@@ -3,7 +3,7 @@
 - 验收方：频道独立验收线程，2026-12-30（Sam「开工出处清单哈希」）
 - 对象：分支 `claude/project-thread-199i50` @ `bc75513`（范围 main `92a45f7`..`bc75513`，4 个提交）；任务单 `docs/sam/tasks/P1-14_accepted_provenance_record_TASK.md`，报告 `docs/sam/audit/P1-14_REPORT.md`
 - 本记录与验收方变异脚本 `docs/sam/audit/P1-14_acceptance_mutants.js` 在分支 `claude/project-thread-hkgfds`（基于 `bc75513`），未合入 main，未开 PR
-- **判定：B**（须返工 R-1、R-2；R-3 建议）
+- **判定：B**（须返工 R-1、R-2；R-3 建议）→ **复验（§9）：A**，可合入 `c1b00cd` 与本记录，须 Sam 同意
 
 ## 1. 重跑门槛（Linux，node v22.24.0）
 
@@ -97,3 +97,19 @@ S8 说明报告 §5 第 1 条与 D-2 的缓解说法只在合入之前成立：�
 ## 8. 残余风险评估
 
 执行方写的风险（同一分支既改状态又前移记录，在该分支上跑看不到）属实，但范围更大：**`--no-ff` 合入后从 main 跑也看不到**（S8）。不加第一父链约束时，唯一防线是合入评审看出记录被改；加了以后，剩下的只有在分支上自己跑（约定从 main 跑即可）和有人直接往 main 推提交，后者本来就只能靠评审。
+
+## 9. 复验（2026-12-30）：返工 `8ebcd7a`、第一父链约束 `15a33c7`、报告同步 `c1b00cd` → 判定 A
+
+Sam 2026-12-30「加第一父链约束」。本分支已合入 `c1b00cd`（`42383f4`），在其上复验。
+
+**代码**：`firstParentChain` 用 `git rev-list --first-parent HEAD`，失败返回错误；`loadRecord` 先查祖先再查第一父链，列链失败即整份记录拒绝；`--set` 同样要求，列链失败即拒，记录不变。`check_publish.js` 未改，经 `loadRecord` 得到约束。写法正确。
+
+**门槛**：`accepted_provenance.test.js` 6 项、`check_publish.test.js` 10 项及其余回归全过；`build_huanghe1938_bmap_v3_test.py` 照旧跨机器失败（已知）；`validate_atlas.js` exit 0；`PROVENANCE OK`；`--check` 为 `ACCEPTED RECORD OK entries=1`（`e9145ff` 在 main 第一父链上）；三份示例包不带 `--baseline` 均 `PUBLISH REFUSED errors=0 blocks=27`；`--baseline e9145ff` 同；`--baseline de094a0` 仍 `errors=1`。
+
+**S8 复现（我的脚本，真实数据）**：分支改状态并前移记录后 `--no-ff` 合入，从主线运行，现报 `E_BASELINE_RECORD … not on the first-parent chain of HEAD`，`errors=1 blocks=0`，在重导之前停下。原先是 `changes 0`、`errors=0`。
+
+**变异**：执行方 `P1-14_mutants.js` 22/22。我的原 13 个 9/13：C1、C2、C6、C10、C11、C13 现在都抓到；存活 C3、C4、C9、C12，与 §4 判断相同（无害、等价，C12 需另一用户的进程）。为父链约束新增 F1（列链不带 `--first-parent`，任何祖先都通过）、F2（`--set` 列链失败当作在链上）：2/2 抓到（`P1-14_acceptance_mutants.js` 已加）。
+
+**报告 §5 第 1 条**：两个剩余口子（在那个分支上自己运行看不到；直接推到 main 的提交挡不住）我都实测属实：分支上自跑 `changes 0`；在主线上直接提交改状态、再 `--set` 指向它，`changes 0`、`errors=0`。写得准确。建议补半句（不阻塞）：**用快进方式合入分支**（不是 `--no-ff`）效果等同直推，分支提交会落在第一父链上，我实测同样 `changes 0`；现行规程固定用 `--no-ff`，所以只是写明。另注：在合并过 main 的分支上运行，较新的验收提交可能不在该分支第一父链上而被拒，方向安全，约定从 main 运行即可。
+
+**结论**：R-1（文档与第一父链约束）、R-2、R-3 均已完成，判定 **A**。可合入 `c1b00cd` 与本记录；合入须 Sam 同意。本单没改出处清单，合入后不需要动记录。
