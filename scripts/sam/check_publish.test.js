@@ -397,8 +397,30 @@ ok('fail closed: git show, git worktree or git grep failing, or the checker outs
     assert.doesNotMatch(r.out, /re-export at/);
     assert.equal(publish(['--export', pkg, '--baseline', clean]).code, 0, 'the explicit --baseline equal to the record passes');
   }
+  {
+    // Acceptance S8 (P1-14 acceptance §3), now refused: on a branch, flip a status without new evidence and move the
+    // record to that branch commit; merge the branch --no-ff into the mainline and run from the mainline.
+    const mainline = git(repo, ['rev-parse', '--abbrev-ref', 'HEAD']);
+    git(repo, ['reset', '-q', '--hard', base]);
+    accept(base);
+    commitAll(repo, 'accepted-provenance: base (S8)');
+    git(repo, ['checkout', '-q', '-b', 's8-branch']);
+    provenance((source) => { pending(source); toPresent(source.archive_ref, 'SYN-REF-1', source.archive_ref.reason, EV); });
+    const flip = commitAll(repo, 'S8: flip without new evidence');
+    accept(flip);
+    commitAll(repo, 'S8: move the record on the branch');
+    git(repo, ['checkout', '-q', mainline]);
+    fs.writeFileSync(path.join(repo, 'docs/syn/mainline.md'), `mainline ${token()}\n`);
+    commitAll(repo, 'S8: a mainline commit');
+    git(repo, ['merge', '--no-ff', '-q', '-m', 'S8: merge the branch', 's8-branch']);
+    const r = publish(['--export', exportPackage(ARGS)]);
+    refused(r);
+    assert.ok(has(r, 'ERROR', 'E_BASELINE_RECORD', new RegExp(`accepted_commit ${flip} is not on the first-parent chain of HEAD`)), r.out);
+    assert.doesNotMatch(r.out, /re-export at/);
+    git(repo, ['reset', '-q', '--hard', cleanAccepted]);
+  }
 }
-ok('accepted-provenance record: missing, unparsable, wrong schema or keys, bad ids, duplicate, sha256 mismatch, commit without the manifest, unknown or unmerged commit, missing acceptance record, no entry, uncommitted edit, explicit --baseline other than the record are all refused');
+ok('accepted-provenance record: a record moved on a branch and merged --no-ff (acceptance S8), missing, unparsable, wrong schema or keys, bad ids, duplicate, sha256 mismatch, commit without the manifest, unknown or unmerged commit, missing acceptance record, no entry, uncommitted edit, explicit --baseline other than the record are all refused');
 
 // 10 (P1-13 acceptance N-2). Worktrees left by killed runs are removed at the next start; live ones and others are kept.
 {

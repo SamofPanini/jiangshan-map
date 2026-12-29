@@ -3,7 +3,8 @@
 
 // P1-14: the accepted-provenance record. data/sam/accepted_provenance.json says, for each provenance manifest, at which
 // commit it was last accepted into main, the sha256 of the file at that commit and where the acceptance record is.
-// scripts/sam/check_publish.js takes its baseline from here. Only the committed version (HEAD) counts.
+// scripts/sam/check_publish.js takes its baseline from here. Only the committed version (HEAD) counts, and each accepted
+// commit must be on the first-parent chain of HEAD (run from main).
 // Usage:
 //   node scripts/sam/accepted_provenance.js --check
 //   node scripts/sam/accepted_provenance.js --set --provenance <path> --commit <rev> --acceptance <acceptance record path>
@@ -25,6 +26,15 @@ const sha256 = (buffer) => crypto.createHash('sha256').update(buffer).digest('he
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const sameKeys = (value, keys) => JSON.stringify(Object.keys(value).sort()) === JSON.stringify(keys);
 const repoPath = (value) => typeof value === 'string' && value !== '' && !value.startsWith('/') && !value.includes('\\') && !value.split('/').some((part) => part === '' || part === '.' || part === '..');
+
+// P1-14 acceptance R-1 (Sam 2026-12-30「加第一父链约束」): an accepted commit must be on the first-parent chain of
+// HEAD, i.e. made on main itself (an acceptance merge), not a commit that came in from a merged branch. Fail closed:
+// if git cannot list the chain, the answer is an error, never "yes".
+function firstParentChain(gitRaw) {
+  const result = gitRaw(['rev-list', '--first-parent', 'HEAD']);
+  if (result.error || result.status !== 0) return { commits: null, error: `git rev-list --first-parent HEAD failed: ${result.error ? result.error.message : result.stderr.toString('utf8').trim()}` };
+  return { commits: new Set(result.stdout.toString('utf8').split('\n').filter(Boolean)), error: null };
+}
 
 function defaultGit(root) {
   return (args) => childProcess.spawnSync('git', args, { cwd: root, encoding: 'buffer', maxBuffer: 64 * 1024 * 1024 });
@@ -68,10 +78,13 @@ function loadRecord(root, gitRaw = defaultGit(root)) {
   try { record = JSON.parse(head.stdout.toString('utf8')); } catch (error) { return fail([`cannot parse ${RECORD_PATH}: ${error.message}`]); }
   const errors = structureErrors(record);
   if (errors.length) return fail(errors);
+  const chain = firstParentChain(gitRaw);
+  if (chain.error) return fail([chain.error]);
   for (const [index, entry] of record.entries.entries()) {
     const at = `entries[${index}] (${entry.provenance})`;
     if (gitRaw(['cat-file', '-e', `${entry.accepted_commit}^{commit}`]).status !== 0) { errors.push(`${at}: accepted_commit ${entry.accepted_commit} is not a commit in this repository`); continue; }
     if (gitRaw(['merge-base', '--is-ancestor', entry.accepted_commit, 'HEAD']).status !== 0) errors.push(`${at}: accepted_commit ${entry.accepted_commit} is not an ancestor of HEAD (not merged here)`);
+    else if (!chain.commits.has(entry.accepted_commit)) errors.push(`${at}: accepted_commit ${entry.accepted_commit} is not on the first-parent chain of HEAD; only a commit made on main itself (the acceptance merge) can be recorded, not one that came in from a merged branch`);
     const file = gitRaw(['show', `${entry.accepted_commit}:${entry.provenance}`]);
     if (file.error || file.status !== 0) errors.push(`${at}: ${entry.provenance} cannot be read at ${entry.accepted_commit}`);
     else if (sha256(file.stdout) !== entry.sha256) errors.push(`${at}: sha256 at ${entry.accepted_commit} is ${sha256(file.stdout)}, the record says ${entry.sha256}`);
@@ -123,6 +136,11 @@ function run(argv, cwd = process.cwd()) {
   if (!commit) errors.push(`--commit ${args.commit} is not a commit in this repository`);
   if (errors.length === 0) {
     if (gitRaw(['merge-base', '--is-ancestor', commit, 'HEAD']).status !== 0) errors.push(`--commit ${commit} is not an ancestor of HEAD; merge first, then record the merge`);
+    else {
+      const chain = firstParentChain(gitRaw);
+      if (chain.error) errors.push(chain.error);
+      else if (!chain.commits.has(commit)) errors.push(`--commit ${commit} is not on the first-parent chain of HEAD; record the acceptance merge on main, not a commit from the merged branch`);
+    }
     if (!fs.existsSync(path.join(root, ...args.acceptance.split('/')))) errors.push(`--acceptance ${args.acceptance} does not exist`);
   }
   const file = commit ? gitRaw(['show', `${commit}:${args.provenance}`]) : null;

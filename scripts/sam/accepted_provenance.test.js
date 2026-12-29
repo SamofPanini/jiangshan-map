@@ -142,4 +142,43 @@ ok('--check refuses a stale sha256; usage errors exit 2; outside a git work tree
 }
 ok('--set hashes the file at --commit (not HEAD); a deleted working copy and a failing git merge-base are refused');
 
+// 6 (P1-14 acceptance R-1, Sam「加第一父链约束」). An accepted commit must be on the first-parent chain of HEAD: a commit
+// that came in from a --no-ff merged branch is refused by --set and by --check; the merge commit itself is accepted;
+// a failing `git rev-list --first-parent` refuses.
+{
+  const mainline = git(['rev-parse', '--abbrev-ref', 'HEAD']);
+  git(['checkout', '-q', '-b', 'fp-branch']);
+  fs.writeFileSync(path.join(repo, PROV), '{"v":5}\n');
+  const onBranch = commitAll('state on a branch');
+  git(['checkout', '-q', mainline]);
+  fs.writeFileSync(path.join(repo, 'docs/syn/mainline.md'), 'mainline\n');
+  commitAll('mainline commit');
+  git(['merge', '--no-ff', '-q', '-m', 'merge fp-branch', 'fp-branch']);
+  const merge = git(['rev-parse', 'HEAD']);
+  const before = fs.readFileSync(path.join(repo, RECORD));
+  { const x = tool(['--set', '--provenance', PROV, '--commit', onBranch, '--acceptance', 'docs/syn/acceptance.md']); assert.equal(x.code, 1, x.out); assert.match(x.out, /is not on the first-parent chain of HEAD/); assert.ok(fs.readFileSync(path.join(repo, RECORD)).equals(before)); }
+  { const x = tool(['--set', '--provenance', PROV, '--commit', merge, '--acceptance', 'docs/syn/acceptance.md']); assert.equal(x.code, 0, x.out); }
+  commitAll('accepted-provenance: merge');
+  assert.equal(tool(['--check']).code, 0, 'the merge commit on the mainline is accepted');
+  const record = readRecord();
+  Object.assign(record.entries[1], { accepted_commit: onBranch, sha256: sha('{"v":5}\n') });
+  fs.writeFileSync(path.join(repo, RECORD), `${JSON.stringify(record, null, 2)}\n`);
+  commitAll('record moved by hand to the branch commit');
+  { const x = tool(['--check']); assert.equal(x.code, 1, x.out); assert.match(x.out, /accepted_commit [0-9a-f]{40} is not on the first-parent chain of HEAD/); }
+  git(['reset', '-q', '--hard', 'HEAD^']);
+  assert.equal(tool(['--check']).code, 0);
+  const realGit = childProcess.spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim();
+  const wrap = fs.mkdtempSync(path.join(os.tmpdir(), 'p114-gitwrap-'));
+  fs.writeFileSync(path.join(wrap, 'git'), `#!/bin/sh\nif [ "$1" = rev-list ]; then echo "simulated failure" >&2; exit 128; fi\nexec ${realGit} "$@"\n`);
+  fs.chmodSync(path.join(wrap, 'git'), 0o755);
+  const env = { ...process.env, PATH: `${wrap}${path.delimiter}${process.env.PATH}` };
+  const run = (args) => childProcess.spawnSync(process.execPath, [path.join(repo, 'scripts/sam/accepted_provenance.js'), ...args], { cwd: repo, encoding: 'utf8', env });
+  const c = run(['--check']);
+  const sset = run(['--set', '--provenance', PROV, '--commit', merge, '--acceptance', 'docs/syn/acceptance.md']);
+  fs.rmSync(wrap, { recursive: true, force: true });
+  assert.equal(c.status, 1, c.stdout); assert.match(c.stdout, /git rev-list --first-parent HEAD failed/);
+  assert.equal(sset.status, 1, sset.stdout); assert.match(sset.stdout, /git rev-list --first-parent HEAD failed/);
+}
+ok('first-parent chain: a merged branch commit is refused by --set and --check, the merge commit is accepted, a failing rev-list refuses');
+
 process.stdout.write(`accepted_provenance.test.js: ${passed} cases passed\n`);
