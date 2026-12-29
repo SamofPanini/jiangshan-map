@@ -28,6 +28,7 @@ const IDENTITY_LEVELS = ['same_settlement', 'successor_unit', 'containing_unit',
 const IDENTITY_KEYS = ['level', 'item_p31', 'item_label', 'point_meaning', 'identification_source', 'spatial_error_m', 'spatial_error_reason'];
 const CONTAINING_CLASSES = ['Q748149']; // prefecture-level city of China
 const SUCCESSOR_CLASSES = ['Q735428', 'Q1500350', 'Q986065']; // town, township, subdistrict of China
+const GCP_MISMATCH_STOP = 3;
 const TOP_KEYS = ['provenance_schema', 'dataset', 'sources', 'pages', 'arms', 'arbitrations', 'gcp_sets', 'builds', 'features'];
 
 class UsageError extends Error {}
@@ -293,6 +294,7 @@ function validate(manifest, dataset, context) {
     if (gcpPoints !== null && gcpPoints.length !== set.points.length) err('E_GCP', `${p}/points`, `gcp file has ${gcpPoints.length} points, manifest lists ${set.points.length}`);
     const names = new Set();
     let wikidata = 0; let checked = 0;
+    const mismatches = [];
     const nonWikidata = [];
     set.points.forEach((point, index) => {
       const q = `${p}/points/${index}`;
@@ -319,6 +321,8 @@ function validate(manifest, dataset, context) {
         const r = `${q}/wikidata_recheck/value`;
         const v = recheck.value;
         if (!strictKeys(v, r, RECHECK_KEYS)) return;
+        // P1-13 (P1-11 acceptance residual): the Wikidata revision id is a positive integer, not a string or a guess.
+        if (!(Number.isInteger(v.lastrevid) && v.lastrevid > 0)) err('E_RECHECK', `${r}/lastrevid`, 'lastrevid must be a positive integer revision id');
         if (!(typeof v.qid === 'string' && /^Q\d+$/.test(v.qid)) || point.source_url !== `https://www.wikidata.org/wiki/${v.qid}`) err('E_RECHECK', `${r}/qid`, `qid ${v.qid} does not match source_url ${point.source_url}`);
         if (!(Array.isArray(recheck.evidence) && recheck.evidence.some((item) => isObject(item) && item.url === `https://www.wikidata.org/wiki/${v.qid}`))) err('E_RECHECK', `${q}/wikidata_recheck/evidence`, `no evidence url for ${v.qid}`);
         if (v.repo_lat !== record.lat || v.repo_lon !== record.lon) err('E_RECHECK', `${r}/repo_lat`, `repo coordinates (${v.repo_lat}, ${v.repo_lon}) differ from gazetteer (${record.lat}, ${record.lon})`);
@@ -331,9 +335,13 @@ function validate(manifest, dataset, context) {
         if (!Number.isFinite(v.dlat_arcsec) || Math.abs(dlat - v.dlat_arcsec) > RECHECK_ARCSEC_TOLERANCE) err('E_RECHECK', `${r}/dlat_arcsec`, `recomputed latitude difference is ${dlat.toFixed(4)}"`);
         if (!Number.isFinite(v.dlon_arcsec) || Math.abs(dlon - v.dlon_arcsec) > RECHECK_ARCSEC_TOLERANCE) err('E_RECHECK', `${r}/dlon_arcsec`, `recomputed longitude difference is ${dlon.toFixed(4)}"`);
         const verdict = dlat <= RECHECK_MATCH_ARCSEC && dlon <= RECHECK_MATCH_ARCSEC ? 'match' : 'mismatch';
+        if (verdict === 'mismatch') mismatches.push(point.name);
         if (v.verdict !== verdict) err('E_RECHECK', `${r}/verdict`, `differences ${dlat.toFixed(3)}" / ${dlon.toFixed(3)}" give ${verdict} under the per-axis 0.51" criterion`);
       }
     });
+    // P1-13 (P1-11 task §8 stop rule): 3 or more control points that do not match Wikidata stop the work;
+    // the registration error has to be re-estimated before anything built on this set is trusted.
+    if (mismatches.length >= GCP_MISMATCH_STOP) err('E_GCP_MISMATCH_STOP', `${p}/points`, `${mismatches.length} control points do not match Wikidata (${mismatches.join(', ')}); P1-11 §8: 3 or more ⇒ stop and re-estimate the registration`);
     if (nonWikidata.length) err('E_GCP_NON_WIKIDATA', `${p}/points`, `control points not from Wikidata: ${nonWikidata.join(', ')}`);
     gcpSummaries.push(`gcp ${id} points=${set.points.length} wikidata=${wikidata} checked_by_main_session=${checked}`);
   }
@@ -459,4 +467,4 @@ if (require.main === module) {
   process.exitCode = result.code;
 }
 
-module.exports = { run, validate, parseArgs, SCHEMA, LINK_STATUSES, FACT_STATUSES };
+module.exports = { run, validate, parseArgs, SCHEMA, LINK_STATUSES, FACT_STATUSES, GCP_MISMATCH_STOP };
