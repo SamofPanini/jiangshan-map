@@ -420,6 +420,16 @@ ok('accepted-provenance record: missing, unparsable, wrong schema or keys, bad i
   const otherDir = tempDir('p114-other-');
   git(repo, ['worktree', 'add', '--detach', '--quiet', path.join(otherDir, 'tree'), 'HEAD']);
   const other = path.join(otherDir, 'tree');
+  // Mis-deletion guards (P1-14 acceptance R-2): same name but outside the system temporary directory; under a
+  // p113-head-XXXXXX directory but not named tree; a longer name with the same prefix. All without an owner, all kept.
+  const outsideTmp = path.join(tempDir('p114-notmp-'), `p113-head-${crypto.randomBytes(3).toString('hex')}`, 'tree');
+  git(repo, ['worktree', 'add', '--detach', '--quiet', outsideTmp, 'HEAD']);
+  const subDir = fs.mkdtempSync(path.join(os.tmpdir(), 'p113-head-')); tempDirs.push(subDir);
+  const notTree = path.join(subDir, 'sub');
+  git(repo, ['worktree', 'add', '--detach', '--quiet', notTree, 'HEAD']);
+  const longDir = path.join(os.tmpdir(), `p113-head-${crypto.randomBytes(4).toString('hex').slice(0, 7)}`); tempDirs.push(longDir);
+  const longName = path.join(longDir, 'tree');
+  git(repo, ['worktree', 'add', '--detach', '--quiet', longName, 'HEAD']);
   const r = publish(['--export', pkg]);
   assert.equal(r.code, 0, r.out + r.err);
   assert.match(r.out, /removed 2 temporary worktree\(s\) left by interrupted runs/);
@@ -428,8 +438,11 @@ ok('accepted-provenance record: missing, unparsable, wrong schema or keys, bad i
   assert.ok(!fs.existsSync(legacy), 'P1-13 leftover without owner.pid removed');
   assert.ok(now.includes(fs.realpathSync(live)), 'live owner kept');
   assert.ok(now.includes(fs.realpathSync(other)), 'unrelated worktree kept');
-  assert.equal(now.length, before + 2, now.join('\n'));
-  for (const tree of [live, other]) git(repo, ['worktree', 'remove', '--force', tree]);
+  assert.ok(now.includes(fs.realpathSync(outsideTmp)), 'same name outside the system temporary directory kept');
+  assert.ok(now.includes(fs.realpathSync(notTree)), 'worktree under p113-head-XXXXXX not named tree kept');
+  assert.ok(now.includes(fs.realpathSync(longName)), 'longer directory name with the same prefix kept');
+  assert.equal(now.length, before + 5, now.join('\n'));
+  for (const tree of [live, other, outsideTmp, notTree, longName]) git(repo, ['worktree', 'remove', '--force', tree]);
   assert.equal(worktrees(), before);
   // The running check marks its own temporary directory with its process id before it adds the worktree.
   const realGit = childProcess.spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim();
@@ -443,6 +456,6 @@ ok('accepted-provenance record: missing, unparsable, wrong schema or keys, bad i
   assert.match(owner, /^[1-9][0-9]*$/, `owner.pid when the worktree is added: ${owner}`);
   assert.notEqual(Number(owner), process.pid);
 }
-ok('worktrees left by killed runs (dead owner, also locked, or no owner.pid) are removed at the next start; a live run and other worktrees are kept; a run writes owner.pid before adding its worktree');
+ok('worktrees left by killed runs (dead owner, also locked, or no owner.pid) are removed at the next start; a live run, other worktrees, the same name outside the temporary directory, a non-tree worktree and a longer name are kept; a run writes owner.pid before adding its worktree');
 
 process.stdout.write(`check_publish.test.js: ${passed} cases passed\n`);

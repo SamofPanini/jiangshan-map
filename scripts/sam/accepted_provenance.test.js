@@ -111,4 +111,35 @@ ok('--set moves an entry forward; refuses backwards, unmerged commit, missing fi
 }
 ok('--check refuses a stale sha256; usage errors exit 2; outside a git work tree exit 1');
 
+// 5 (P1-14 acceptance R-3). --set hashes the manifest at --commit, not at HEAD; a deleted working copy of the record is
+// refused; a failing `git merge-base` in the record check refuses instead of counting as merged.
+{
+  git(['checkout', '--', RECORD]);
+  const record = readRecord();
+  record.entries[1].sha256 = sha('{"v":2}\n');
+  fs.writeFileSync(path.join(repo, RECORD), `${JSON.stringify(record, null, 2)}\n`);
+  commitAll('record back to the second state');
+  assert.equal(tool(['--check']).code, 0);
+  fs.writeFileSync(path.join(repo, PROV), '{"v":4}\n');
+  commitAll('a later, not yet accepted state at HEAD');
+  const r = tool(['--set', '--provenance', PROV, '--commit', second, '--acceptance', 'docs/syn/acceptance.md']);
+  assert.equal(r.code, 0, r.out);
+  assert.equal(readRecord().entries[1].sha256, sha('{"v":2}\n'), 'hash of the file at --commit, not at HEAD');
+  git(['checkout', '--', RECORD]);
+
+  fs.rmSync(path.join(repo, RECORD));
+  { const x = tool(['--check']); assert.equal(x.code, 1, x.out); assert.match(x.out, /cannot read the working copy of data\/sam\/accepted_provenance\.json/); }
+  git(['checkout', '--', RECORD]);
+  assert.equal(tool(['--check']).code, 0);
+
+  const realGit = childProcess.spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim();
+  const wrap = fs.mkdtempSync(path.join(os.tmpdir(), 'p114-gitwrap-'));
+  fs.writeFileSync(path.join(wrap, 'git'), `#!/bin/sh\nif [ "$1" = merge-base ]; then echo "simulated failure" >&2; exit 128; fi\nexec ${realGit} "$@"\n`);
+  fs.chmodSync(path.join(wrap, 'git'), 0o755);
+  const x = childProcess.spawnSync(process.execPath, [path.join(repo, 'scripts/sam/accepted_provenance.js'), '--check'], { cwd: repo, encoding: 'utf8', env: { ...process.env, PATH: `${wrap}${path.delimiter}${process.env.PATH}` } });
+  fs.rmSync(wrap, { recursive: true, force: true });
+  assert.equal(x.status, 1, x.stdout); assert.match(x.stdout, /is not an ancestor of HEAD/);
+}
+ok('--set hashes the file at --commit (not HEAD); a deleted working copy and a failing git merge-base are refused');
+
 process.stdout.write(`accepted_provenance.test.js: ${passed} cases passed\n`);
