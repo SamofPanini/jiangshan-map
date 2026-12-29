@@ -397,8 +397,30 @@ ok('fail closed: git show, git worktree or git grep failing, or the checker outs
     assert.doesNotMatch(r.out, /re-export at/);
     assert.equal(publish(['--export', pkg, '--baseline', clean]).code, 0, 'the explicit --baseline equal to the record passes');
   }
+  {
+    // Acceptance S8 (P1-14 acceptance §3), now refused: on a branch, flip a status without new evidence and move the
+    // record to that branch commit; merge the branch --no-ff into the mainline and run from the mainline.
+    const mainline = git(repo, ['rev-parse', '--abbrev-ref', 'HEAD']);
+    git(repo, ['reset', '-q', '--hard', base]);
+    accept(base);
+    commitAll(repo, 'accepted-provenance: base (S8)');
+    git(repo, ['checkout', '-q', '-b', 's8-branch']);
+    provenance((source) => { pending(source); toPresent(source.archive_ref, 'SYN-REF-1', source.archive_ref.reason, EV); });
+    const flip = commitAll(repo, 'S8: flip without new evidence');
+    accept(flip);
+    commitAll(repo, 'S8: move the record on the branch');
+    git(repo, ['checkout', '-q', mainline]);
+    fs.writeFileSync(path.join(repo, 'docs/syn/mainline.md'), `mainline ${token()}\n`);
+    commitAll(repo, 'S8: a mainline commit');
+    git(repo, ['merge', '--no-ff', '-q', '-m', 'S8: merge the branch', 's8-branch']);
+    const r = publish(['--export', exportPackage(ARGS)]);
+    refused(r);
+    assert.ok(has(r, 'ERROR', 'E_BASELINE_RECORD', new RegExp(`accepted_commit ${flip} is not on the first-parent chain of HEAD`)), r.out);
+    assert.doesNotMatch(r.out, /re-export at/);
+    git(repo, ['reset', '-q', '--hard', cleanAccepted]);
+  }
 }
-ok('accepted-provenance record: missing, unparsable, wrong schema or keys, bad ids, duplicate, sha256 mismatch, commit without the manifest, unknown or unmerged commit, missing acceptance record, no entry, uncommitted edit, explicit --baseline other than the record are all refused');
+ok('accepted-provenance record: a record moved on a branch and merged --no-ff (acceptance S8), missing, unparsable, wrong schema or keys, bad ids, duplicate, sha256 mismatch, commit without the manifest, unknown or unmerged commit, missing acceptance record, no entry, uncommitted edit, explicit --baseline other than the record are all refused');
 
 // 10 (P1-13 acceptance N-2). Worktrees left by killed runs are removed at the next start; live ones and others are kept.
 {
@@ -420,6 +442,16 @@ ok('accepted-provenance record: missing, unparsable, wrong schema or keys, bad i
   const otherDir = tempDir('p114-other-');
   git(repo, ['worktree', 'add', '--detach', '--quiet', path.join(otherDir, 'tree'), 'HEAD']);
   const other = path.join(otherDir, 'tree');
+  // Mis-deletion guards (P1-14 acceptance R-2): same name but outside the system temporary directory; under a
+  // p113-head-XXXXXX directory but not named tree; a longer name with the same prefix. All without an owner, all kept.
+  const outsideTmp = path.join(tempDir('p114-notmp-'), `p113-head-${crypto.randomBytes(3).toString('hex')}`, 'tree');
+  git(repo, ['worktree', 'add', '--detach', '--quiet', outsideTmp, 'HEAD']);
+  const subDir = fs.mkdtempSync(path.join(os.tmpdir(), 'p113-head-')); tempDirs.push(subDir);
+  const notTree = path.join(subDir, 'sub');
+  git(repo, ['worktree', 'add', '--detach', '--quiet', notTree, 'HEAD']);
+  const longDir = path.join(os.tmpdir(), `p113-head-${crypto.randomBytes(4).toString('hex').slice(0, 7)}`); tempDirs.push(longDir);
+  const longName = path.join(longDir, 'tree');
+  git(repo, ['worktree', 'add', '--detach', '--quiet', longName, 'HEAD']);
   const r = publish(['--export', pkg]);
   assert.equal(r.code, 0, r.out + r.err);
   assert.match(r.out, /removed 2 temporary worktree\(s\) left by interrupted runs/);
@@ -428,8 +460,11 @@ ok('accepted-provenance record: missing, unparsable, wrong schema or keys, bad i
   assert.ok(!fs.existsSync(legacy), 'P1-13 leftover without owner.pid removed');
   assert.ok(now.includes(fs.realpathSync(live)), 'live owner kept');
   assert.ok(now.includes(fs.realpathSync(other)), 'unrelated worktree kept');
-  assert.equal(now.length, before + 2, now.join('\n'));
-  for (const tree of [live, other]) git(repo, ['worktree', 'remove', '--force', tree]);
+  assert.ok(now.includes(fs.realpathSync(outsideTmp)), 'same name outside the system temporary directory kept');
+  assert.ok(now.includes(fs.realpathSync(notTree)), 'worktree under p113-head-XXXXXX not named tree kept');
+  assert.ok(now.includes(fs.realpathSync(longName)), 'longer directory name with the same prefix kept');
+  assert.equal(now.length, before + 5, now.join('\n'));
+  for (const tree of [live, other, outsideTmp, notTree, longName]) git(repo, ['worktree', 'remove', '--force', tree]);
   assert.equal(worktrees(), before);
   // The running check marks its own temporary directory with its process id before it adds the worktree.
   const realGit = childProcess.spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim();
@@ -443,6 +478,6 @@ ok('accepted-provenance record: missing, unparsable, wrong schema or keys, bad i
   assert.match(owner, /^[1-9][0-9]*$/, `owner.pid when the worktree is added: ${owner}`);
   assert.notEqual(Number(owner), process.pid);
 }
-ok('worktrees left by killed runs (dead owner, also locked, or no owner.pid) are removed at the next start; a live run and other worktrees are kept; a run writes owner.pid before adding its worktree');
+ok('worktrees left by killed runs (dead owner, also locked, or no owner.pid) are removed at the next start; a live run, other worktrees, the same name outside the temporary directory, a non-tree worktree and a longer name are kept; a run writes owner.pid before adding its worktree');
 
 process.stdout.write(`check_publish.test.js: ${passed} cases passed\n`);

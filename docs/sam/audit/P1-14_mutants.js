@@ -28,6 +28,10 @@ const MUTANTS = [
   ['A9 paths outside the repository allowed', ACC_FILE, BOTH, "const repoPath = (value) => typeof value === 'string' && value !== '' && !value.startsWith('/')", "const repoPath = (value) => typeof value === 'string' && value !== '' || !value.startsWith('/')"],
   ['A10 --set moves an entry backwards', ACC_FILE, BOTH, "if (old && gitRaw(['merge-base', '--is-ancestor', old.accepted_commit, commit]).status !== 0) errors.push(", 'if (false) errors.push('],
   ['A11 --set records an unmerged commit', ACC_FILE, BOTH, "if (gitRaw(['merge-base', '--is-ancestor', commit, 'HEAD']).status !== 0) errors.push(", 'if (false) errors.push('],
+  // Acceptance R-1 (Sam 2026-12-30「加第一父链约束」).
+  ['A12 record accepted_commit need not be on the first-parent chain', ACC_FILE, BOTH, 'else if (!chain.commits.has(entry.accepted_commit)) errors.push(', 'else if (false) errors.push('],
+  ['A13 --set records a commit off the first-parent chain', ACC_FILE, BOTH, 'else if (!chain.commits.has(commit)) errors.push(', 'else if (false) errors.push('],
+  ['A14 failing rev-list counts as on the chain (fail open)', ACC_FILE, BOTH, 'if (chain.error) return fail([chain.error]);', 'if (chain.error) chain.commits = { has: () => true };'],
   // check_publish.js uses the record.
   ['P1 explicit --baseline other than the record allowed', PUB_FILE, PUB_TEST, 'if (explicit !== null && explicit !== accepted.accepted_commit) {', 'if (false) {'],
   ['P2 no entry falls back to the explicit baseline or the export commit', PUB_FILE, PUB_TEST, 'const accepted = record.entries.get(manifest.provenance.path);', "const accepted = record.entries.get(manifest.provenance.path) || { accepted_commit: explicit || head, sha256: '', acceptance_record: '' };"],
