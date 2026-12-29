@@ -36,6 +36,7 @@ const MUTANTS = [
   ['W1 stale worktrees not removed', PUB_FILE, PUB_TEST, 'const stale = removeStaleWorktrees(root);', 'const stale = [];'],
   ['W2 worktrees of live runs removed', PUB_FILE, PUB_TEST, 'if (Number.isInteger(pid) && pid > 0 && processAlive(pid)) continue;', ''],
   ['W3 worktrees not made by this tool removed', PUB_FILE, PUB_TEST, ' || !new RegExp(`^${WORK_PREFIX}[A-Za-z0-9]{6}$`).test(path.basename(base))) continue;', ') continue;'],
+  ['W5 locked leftovers not removable (single --force)', PUB_FILE, PUB_TEST, "git(root, ['worktree', 'remove', '--force', '--force', tree]);", "git(root, ['worktree', 'remove', '--force', tree]);"],
   ['W4 owner.pid not written', PUB_FILE, PUB_TEST, "fs.writeFileSync(path.join(workBase, 'owner.pid'), `${process.pid}\\n`);", ''],
 ];
 

@@ -187,7 +187,8 @@ function removeStaleWorktrees(root) {
     let pid = null;
     try { pid = Number.parseInt(fs.readFileSync(path.join(base, 'owner.pid'), 'utf8').trim(), 10); } catch (error) { pid = null; }
     if (Number.isInteger(pid) && pid > 0 && processAlive(pid)) continue;
-    git(root, ['worktree', 'remove', '--force', tree]);
+    // Twice --force: a run killed inside `git worktree add` leaves the worktree locked ("initializing").
+    git(root, ['worktree', 'remove', '--force', '--force', tree]);
     fs.rmSync(base, { recursive: true, force: true });
     removed.push(tree);
   }

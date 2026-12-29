@@ -414,6 +414,7 @@ ok('accepted-provenance record: missing, unparsable, wrong schema or keys, bad i
   };
   const deadPid = childProcess.spawnSync(process.execPath, ['-e', '0']).pid;
   const dead = leftover(deadPid);
+  git(repo, ['worktree', 'lock', '--reason', 'initializing', dead]); // as left by a run killed inside `git worktree add`
   const legacy = leftover(null);
   const live = leftover(process.pid);
   const otherDir = tempDir('p114-other-');
@@ -442,6 +443,6 @@ ok('accepted-provenance record: missing, unparsable, wrong schema or keys, bad i
   assert.match(owner, /^[1-9][0-9]*$/, `owner.pid when the worktree is added: ${owner}`);
   assert.notEqual(Number(owner), process.pid);
 }
-ok('worktrees left by killed runs (dead owner or no owner.pid) are removed at the next start; a live run and other worktrees are kept; a run writes owner.pid before adding its worktree');
+ok('worktrees left by killed runs (dead owner, also locked, or no owner.pid) are removed at the next start; a live run and other worktrees are kept; a run writes owner.pid before adding its worktree');
 
 process.stdout.write(`check_publish.test.js: ${passed} cases passed\n`);
