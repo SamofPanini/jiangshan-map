@@ -1,0 +1,12 @@
+{
+  "schema": "sam-accepted-provenance/0.1",
+  "note": "P1-14: last accepted state of each provenance manifest; update with scripts/sam/accepted_provenance.js --set right after the acceptance merge.",
+  "entries": [
+    {
+      "provenance": "data/sam/huanghe1938/provenance_v3.json",
+      "sha256": "83805b9b25882025b95104f4241ed370d3d6eb4dc2c23708c10a29d33ab28afa",
+      "accepted_commit": "e9145ffde99852ee9a311bcf7bdf7eddee0d8c1f",
+      "acceptance_record": "docs/sam/audit/P1-11_acceptance.md"
+    }
+  ]
+}
