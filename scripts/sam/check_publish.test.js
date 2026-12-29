@@ -1,6 +1,6 @@
 'use strict';
 
-// P1-13 tests for scripts/sam/check_publish.js. Every case must be able to fail.
+// P1-13 / P1-14 tests for scripts/sam/check_publish.js. Every case must be able to fail.
 // All cases run in a temporary clone of this repository with the working copies of the code laid over it and committed.
 const assert = require('node:assert/strict');
 const childProcess = require('node:child_process');
@@ -10,7 +10,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..', '..');
-const OVERLAY = ['scripts/sam/check_publish.js', 'scripts/sam/export_evidence.js', 'scripts/sam/check_provenance.js', 'scripts/sam/research_contract.js', 'js/sam/research_layer_core.js', 'js/sam/legacy_fingerprint.js'];
+const OVERLAY = ['scripts/sam/check_publish.js', 'scripts/sam/export_evidence.js', 'scripts/sam/check_provenance.js', 'scripts/sam/research_contract.js', 'js/sam/research_layer_core.js', 'js/sam/legacy_fingerprint.js', 'scripts/sam/accepted_provenance.js', 'data/sam/accepted_provenance.json'];
 const GIT_ID = ['-c', 'user.name=p113-test', '-c', 'user.email=p113-test@example.invalid', '-c', 'commit.gpgsign=false'];
 const DEMO_DIR = 'scripts/sam/fixtures/research_demo';
 const LEGACY = 'docs/sam/audit/hydro_inventory.json';
@@ -115,24 +115,41 @@ const pending = (source) => {
   source.document_date = { value: null, status: 'conflict', reason: 'two records disagree', evidence: EV, candidates: [{ value: '1939-07-07', evidence: [OLD_ANCHOR] }, { value: '1939-10-07', evidence: [CANDIDATE_B_EV] }] };
 };
 
-// 1. A clean, cleared, fully verified package is publishable; the temporary worktree is removed.
+// P1-14: record `commit` as the accepted state of a provenance manifest, with the tool, in the working tree (the
+// caller commits it, as the acceptance thread does right after an acceptance merge).
+const RECORD = 'data/sam/accepted_provenance.json';
+function accept(commit, provenancePath = PROV) {
+  const doc = path.join(repo, 'docs/syn/acceptance.md');
+  if (!fs.existsSync(doc)) { fs.mkdirSync(path.dirname(doc), { recursive: true }); fs.writeFileSync(doc, '# synthetic acceptance record\n'); }
+  const result = childProcess.spawnSync(process.execPath, [path.join(repo, 'scripts/sam/accepted_provenance.js'), '--set', '--provenance', provenancePath, '--commit', commit, '--acceptance', 'docs/syn/acceptance.md'], { cwd: repo, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+}
+
+// 1. A clean, cleared, fully verified package is publishable with the baseline taken from the record; the temporary
+// worktree is removed. An explicit --baseline equal to the record is accepted.
 provenance();
 const clean = commitAll(repo, 'publishable fixture');
+accept(clean);
+const cleanAccepted = commitAll(repo, 'accepted-provenance: clean');
 const before = worktrees();
-const okResult = publish(['--export', exportPackage(ARGS), '--baseline', clean]);
+const okResult = publish(['--export', exportPackage(ARGS)]);
 assert.equal(okResult.code, 0, okResult.out + okResult.err);
 assert.match(okResult.out, /re-export at [0-9a-f]{7} identical \(4 files\)\n/);
+assert.ok(okResult.out.includes(`baseline ${clean} (`) && okResult.out.includes(`from ${RECORD}`), okResult.out);
 assert.match(okResult.out, /\nPUBLISH OK\n$/);
 assert.equal(worktrees(), before, 'temporary worktree removed');
 const withInterpretation = publish(['--export', exportPackage([...ARGS, '--interpretation', 'demo-v04']), '--baseline', clean]);
 assert.equal(withInterpretation.code, 0, withInterpretation.out + withInterpretation.err);
-ok('clean, cleared, verified package: PUBLISH OK (also exported with --interpretation); re-export identical; worktree removed');
+assert.match(withInterpretation.out, /, matches --baseline;/);
+ok('clean, cleared, verified package: PUBLISH OK with the recorded baseline (also exported with --interpretation and an explicit matching --baseline); re-export identical; worktree removed');
 
 // 2. Pending provenance blocks; unchanged pending items are blocks, not errors.
 provenance(pending);
 const base = commitAll(repo, 'baseline with a pending archive reference and a date conflict');
 const baseDate = git(repo, ['show', '-s', '--format=%cs', base]);
-const pendingResult = publish(['--export', exportPackage(ARGS), '--baseline', base]);
+accept(base);
+commitAll(repo, 'accepted-provenance: base');
+const pendingResult = publish(['--export', exportPackage(ARGS)]);
 refused(pendingResult);
 assert.deepEqual(codes(pendingResult, 'ERROR'), []);
 assert.ok(has(pendingResult, 'BLOCK', 'B_UNVERIFIED', /archive_ref provenance status not_investigated/));
@@ -143,8 +160,9 @@ ok('pending archive reference and date conflict block publication without errors
 function variant(label, edit) {
   git(repo, ['reset', '-q', '--hard', base]);
   provenance((source, m) => { pending(source); edit(source, m); });
+  accept(base);
   commitAll(repo, label);
-  return publish(['--export', exportPackage(ARGS), '--baseline', base]);
+  return publish(['--export', exportPackage(ARGS)]);
 }
 const toPresent = (fact, value, reason, evidence) => Object.assign(fact, { value, status: 'present', reason, evidence });
 {
@@ -190,52 +208,54 @@ const toPresent = (fact, value, reason, evidence) => Object.assign(fact, { value
   provenance((source, m) => { pending(source); mixed(m, false); });
   const mixedBase = commitAll(repo, 'mixed gap statuses');
   provenance((source, m) => { pending(source); mixed(m, true); });
+  accept(mixedBase);
   commitAll(repo, 'same gaps, reordered');
-  const r = publish(['--export', exportPackage(ARGS), '--baseline', mixedBase]);
+  const r = publish(['--export', exportPackage(ARGS)]);
   assert.deepEqual(codes(r, 'ERROR'), [], r.out);
   assert.match(r.out, /provenance changes since baseline 0\n/, r.out);
 }
 ok('status changes: kept reason (also with changed whitespace), no new evidence, stale url, old anchor in an old file, old text copied into a new file, the manifest as its own evidence, future url, reused candidate evidence, command alone, outside conflict value, sideways move with old reason, silent value change, different file all fail; honest flips pass and are listed');
 
 // 4. A tampered or incomplete package, a dirty export and a bad baseline are refused.
-git(repo, ['reset', '-q', '--hard', clean]);
+git(repo, ['reset', '-q', '--hard', cleanAccepted]);
 const good = exportPackage(ARGS);
 const copyPackage = () => { const dir = path.join(outBase, `copy-${outCount += 1}`); fs.cpSync(good, dir, { recursive: true }); return dir; };
-{ const dir = copyPackage(); fs.writeFileSync(path.join(dir, 'notes.txt'), 'x'); const r = publish(['--export', dir, '--baseline', clean]); refused(r); assert.ok(has(r, 'ERROR', 'E_PACKAGE_FILES')); }
-{ const dir = copyPackage(); fs.rmSync(path.join(dir, 'sources.json')); const r = publish(['--export', dir, '--baseline', clean]); refused(r); assert.ok(has(r, 'ERROR', 'E_PACKAGE_FILES')); }
-{ const dir = copyPackage(); const m = readJson(path.join(dir, 'manifest.json')); m.features[0].spatial_error = { meters: 1, reason: 'tampered' }; writeJson(path.join(dir, 'manifest.json'), m); const r = publish(['--export', dir, '--baseline', clean]); refused(r); assert.ok(has(r, 'ERROR', 'E_REPRODUCE', /^ERROR E_REPRODUCE \/manifest\.json /), r.out); }
-{ const dir = copyPackage(); const f = readJson(path.join(dir, 'features.geojson')); f.features.pop(); writeJson(path.join(dir, 'features.geojson'), f); const r = publish(['--export', dir, '--baseline', clean]); refused(r); assert.ok(has(r, 'ERROR', 'E_REPRODUCE', /features\.geojson differs/), r.out); }
-{ const dir = copyPackage(); fs.appendFileSync(path.join(dir, 'provenance.json'), ' '); const r = publish(['--export', dir, '--baseline', clean]); refused(r); assert.ok(has(r, 'ERROR', 'E_PROVENANCE_SHA'), r.out); }
-{ const dir = copyPackage(); const m = readJson(path.join(dir, 'manifest.json')); m.code.git_head = 'f'.repeat(40); writeJson(path.join(dir, 'manifest.json'), m); const r = publish(['--export', dir, '--baseline', clean]); refused(r); assert.ok(has(r, 'ERROR', 'E_GIT_HEAD'), r.out); }
+{ const dir = copyPackage(); fs.writeFileSync(path.join(dir, 'notes.txt'), 'x'); const r = publish(['--export', dir]); refused(r); assert.ok(has(r, 'ERROR', 'E_PACKAGE_FILES')); }
+{ const dir = copyPackage(); fs.rmSync(path.join(dir, 'sources.json')); const r = publish(['--export', dir]); refused(r); assert.ok(has(r, 'ERROR', 'E_PACKAGE_FILES')); }
+{ const dir = copyPackage(); const m = readJson(path.join(dir, 'manifest.json')); m.features[0].spatial_error = { meters: 1, reason: 'tampered' }; writeJson(path.join(dir, 'manifest.json'), m); const r = publish(['--export', dir]); refused(r); assert.ok(has(r, 'ERROR', 'E_REPRODUCE', /^ERROR E_REPRODUCE \/manifest\.json /), r.out); }
+{ const dir = copyPackage(); const f = readJson(path.join(dir, 'features.geojson')); f.features.pop(); writeJson(path.join(dir, 'features.geojson'), f); const r = publish(['--export', dir]); refused(r); assert.ok(has(r, 'ERROR', 'E_REPRODUCE', /features\.geojson differs/), r.out); }
+{ const dir = copyPackage(); fs.appendFileSync(path.join(dir, 'provenance.json'), ' '); const r = publish(['--export', dir]); refused(r); assert.ok(has(r, 'ERROR', 'E_PROVENANCE_SHA'), r.out); }
+{ const dir = copyPackage(); const m = readJson(path.join(dir, 'manifest.json')); m.code.git_head = 'f'.repeat(40); writeJson(path.join(dir, 'manifest.json'), m); const r = publish(['--export', dir]); refused(r); assert.ok(has(r, 'ERROR', 'E_GIT_HEAD'), r.out); }
 {
   fs.appendFileSync(path.join(repo, 'README.md'), '\nlocal edit\n');
   const out = path.join(outBase, `dirty-${outCount += 1}`);
   const result = childProcess.spawnSync(process.execPath, [path.join(repo, 'scripts/sam/export_evidence.js'), ...ARGS, '--allow-dirty', '--out', out], { cwd: repo, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
   git(repo, ['checkout', '--', 'README.md']);
-  const r = publish(['--export', out, '--baseline', clean]); refused(r); assert.ok(has(r, 'ERROR', 'E_DIRTY_EXPORT', / M README\.md/), r.out);
+  const r = publish(['--export', out]); refused(r); assert.ok(has(r, 'ERROR', 'E_DIRTY_EXPORT', / M README\.md/), r.out);
 }
 {
-  git(repo, ['checkout', '-q', '-b', 'side']); fs.writeFileSync(path.join(repo, 'docs/syn/side.md'), 'side\n'); const side = commitAll(repo, 'side commit'); git(repo, ['checkout', '-q', '-']);
-  const r = publish(['--export', good, '--baseline', side]); refused(r); assert.ok(has(r, 'ERROR', 'E_BASELINE', /is not an ancestor/), r.out);
-  // The commit before the fixture was added has no provenance manifest at that path (no root-commit walk: clones may be shallow).
-  const r2 = publish(['--export', good, '--baseline', `${clean}^`]); refused(r2); assert.ok(has(r2, 'ERROR', 'E_BASELINE', /does not exist at the baseline/), r2.out);
+  // A later acceptance than the export: the recorded baseline is not an ancestor of the package's commit.
+  fs.writeFileSync(path.join(repo, 'docs/syn/later.md'), 'later\n'); const later = commitAll(repo, 'later commit'); accept(later); commitAll(repo, 'accepted-provenance: later');
+  const r = publish(['--export', good]); refused(r); assert.ok(has(r, 'ERROR', 'E_BASELINE', /is not an ancestor of the export commit/), r.out);
+  git(repo, ['reset', '-q', '--hard', cleanAccepted]);
 }
-ok('extra or missing file, edited manifest, edited features, edited provenance, unknown commit, dirty export, baseline off-line or without the manifest are refused');
+ok('extra or missing file, edited manifest, edited features, edited provenance, unknown commit, dirty export, a recorded baseline later than the export are refused');
 
 // 5. Arguments fail closed with exit 2.
-for (const [args, pattern] of [[['--export', good], /missing --baseline/], [['--baseline', clean], /missing --export/], [['--export', good, '--baseline', clean, '--force'], /unknown argument/], [['--export', good, '--export', good, '--baseline', clean], /duplicate argument/], [['--export', good, '--baseline', 'no-such-rev'], /is not a commit/], [['--export', path.join(outBase, 'missing'), '--baseline', clean], /cannot read --export/]]) {
+for (const [args, pattern] of [[['--baseline', clean], /missing --export/], [['--export', good, '--baseline', clean, '--force'], /unknown argument/], [['--export', good, '--export', good, '--baseline', clean], /duplicate argument/], [['--export', good, '--baseline', 'no-such-rev'], /is not a commit/], [['--export', path.join(outBase, 'missing'), '--baseline', clean], /cannot read --export/]]) {
   const r = publish(args); assert.equal(r.code, 2, r.out + r.err); assert.match(r.err, pattern);
 }
-ok('missing, unknown or duplicate arguments, a non-commit baseline and an unreadable package exit 2');
+ok('missing --export, unknown or duplicate arguments, a non-commit baseline and an unreadable package exit 2');
 
 // 6. Real v3 data: the committed P1-12 sample is refused for the expected reasons only; honest GCP mismatches block and
 // a value change without new evidence is an error.
-git(repo, ['reset', '-q', '--hard', clean]);
+git(repo, ['reset', '-q', '--hard', cleanAccepted]);
 const sample = path.join(repo, 'docs/sam/audit/P1-12_sample/1938-06-14');
-const sampleHead = readJson(path.join(sample, 'manifest.json')).code.git_head;
 {
-  const r = publish(['--export', sample, '--baseline', sampleHead]);
+  // No --baseline: the real record names e9145ff for provenance_v3.json (P1-13 ran these with --baseline e9145ff).
+  const r = publish(['--export', sample]);
+  assert.match(r.out, /baseline e9145ffde99852ee9a311bcf7bdf7eddee0d8c1f \(2026-12-28\) from data\/sam\/accepted_provenance\.json/, r.out);
   refused(r);
   assert.deepEqual(codes(r, 'ERROR'), [], r.out);
   assert.deepEqual(codes(r, 'BLOCK'), ['B_NOT_CLEARED', 'B_UNVERIFIED']);
@@ -257,7 +277,7 @@ const sampleHead = readJson(path.join(sample, 'manifest.json')).code.git_head;
   fs.writeFileSync(file, JSON.stringify(m, null, 2) + '\n');
   commitAll(repo, 'two honest GCP mismatches');
   const D = 'data/sam/huanghe1938';
-  const r = publish(['--export', exportPackage(['--data', `${D}/huanghe1938_bmap_v3.geojson`, '--sources', `${D}/fronts_sources.json`, '--legacy-inventory', LEGACY, '--provenance', `${D}/provenance_v3.json`, '--year', '1938', '--date', '1938-06-14']), '--baseline', clean]);
+  const r = publish(['--export', exportPackage(['--data', `${D}/huanghe1938_bmap_v3.geojson`, '--sources', `${D}/fronts_sources.json`, '--legacy-inventory', LEGACY, '--provenance', `${D}/provenance_v3.json`, '--year', '1938', '--date', '1938-06-14'])]);
   refused(r);
   assert.equal(r.lines.filter((line) => line.startsWith('BLOCK B_GCP_MISMATCH ')).length, 2, r.out);
   assert.equal(r.lines.filter((line) => line.startsWith('ERROR E_SILENT_CHANGE ') && line.includes('/wikidata_recheck ')).length, 2, r.out);
@@ -267,7 +287,7 @@ ok('real v3 sample: refused with only B_UNVERIFIED (archive_ref, document_date, 
 // 7. The provenance is re-checked with this checker, not only the one the export ran with: a string lastrevid that the
 // P1-12-era checker accepted is an error here.
 {
-  git(repo, ['reset', '-q', '--hard', clean]);
+  git(repo, ['reset', '-q', '--hard', cleanAccepted]);
   const oldChecker = childProcess.spawnSync('git', ['show', 'de094a0:scripts/sam/check_provenance.js'], { cwd: repo, encoding: 'buffer' });
   assert.equal(oldChecker.status, 0);
   const newChecker = fs.readFileSync(path.join(repo, 'scripts/sam/check_provenance.js'));
@@ -277,12 +297,12 @@ ok('real v3 sample: refused with only B_UNVERIFIED (archive_ref, document_date, 
   const v = m.gcp_sets['bmap-r2-dedup'].points[0].wikidata_recheck.value;
   v.lastrevid = String(v.lastrevid);
   fs.writeFileSync(file, JSON.stringify(m, null, 2) + '\n');
-  const oldCommit = commitAll(repo, 'P1-12-era checker and a string lastrevid');
+  commitAll(repo, 'P1-12-era checker and a string lastrevid');
   const D = 'data/sam/huanghe1938';
   const pkg = exportPackage(['--data', `${D}/huanghe1938_bmap_v3.geojson`, '--sources', `${D}/fronts_sources.json`, '--legacy-inventory', LEGACY, '--provenance', `${D}/provenance_v3.json`, '--year', '1938']);
   fs.writeFileSync(path.join(repo, 'scripts/sam/check_provenance.js'), newChecker);
   commitAll(repo, 'current checker back');
-  const r = publish(['--export', pkg, '--baseline', oldCommit]);
+  const r = publish(['--export', pkg]);
   refused(r);
   assert.match(r.out, /re-export at [0-9a-f]{7} identical/);
   assert.ok(has(r, 'ERROR', 'E_PROVENANCE', /E_RECHECK .*lastrevid must be a positive integer/), r.out);
@@ -300,24 +320,128 @@ ok('provenance accepted by the export-time checker is re-checked with the curren
   const failing = (arg) => ({ ...process.env, PATH: `${wrapDir}${path.delimiter}${process.env.PATH}`, FAIL_ARG: arg });
   const internal = (r) => { refused(r); assert.ok(has(r, 'ERROR', 'E_INTERNAL', /check stopped before finishing/), r.out + r.err); assert.doesNotMatch(r.out, /PUBLISH OK/); };
 
-  git(repo, ['reset', '-q', '--hard', clean]);
+  git(repo, ['reset', '-q', '--hard', cleanAccepted]);
   const cleanPackage = exportPackage(ARGS);
-  assert.equal(publish(['--export', cleanPackage, '--baseline', clean]).code, 0, 'the clean package passes when git works');
-  internal(publish(['--export', cleanPackage, '--baseline', clean], { env: failing('--format=%cs') }));
-  internal(publish(['--export', cleanPackage, '--baseline', clean], { env: failing('worktree') }));
+  assert.equal(publish(['--export', cleanPackage]).code, 0, 'the clean package passes when git works');
+  internal(publish(['--export', cleanPackage], { env: failing('--format=%cs') }));
+  internal(publish(['--export', cleanPackage], { env: failing('worktree') }));
   assert.equal(worktrees(), before, 'no worktree left after a failed run');
 
   git(repo, ['reset', '-q', '--hard', base]);
   provenance((source) => { pending(source); toPresent(source.archive_ref, 'SYN-REF-1', null, [...EV, freshEvidence()]); toPresent(source.document_date, '1939-07-07', null, [...EV, freshEvidence()]); delete source.document_date.candidates; });
+  accept(base);
   commitAll(repo, 'honest flips for the git grep failure case');
   const flipPackage = exportPackage(ARGS);
-  assert.equal(publish(['--export', flipPackage, '--baseline', base]).code, 0, 'honest flips pass when git works');
-  internal(publish(['--export', flipPackage, '--baseline', base], { env: failing('grep') }));
+  assert.equal(publish(['--export', flipPackage]).code, 0, 'honest flips pass when git works');
+  internal(publish(['--export', flipPackage], { env: failing('grep') }));
 
   const outside = tempDir('p113-outside-');
-  for (const name of ['check_publish.js', 'check_provenance.js']) fs.copyFileSync(path.join(repo, 'scripts/sam', name), path.join(outside, name));
-  internal(publish(['--export', cleanPackage, '--baseline', clean], { script: path.join(outside, 'check_publish.js'), cwd: os.tmpdir() }));
+  for (const name of ['check_publish.js', 'check_provenance.js', 'accepted_provenance.js']) fs.copyFileSync(path.join(repo, 'scripts/sam', name), path.join(outside, name));
+  internal(publish(['--export', cleanPackage], { script: path.join(outside, 'check_publish.js'), cwd: os.tmpdir() }));
 }
 ok('fail closed: git show, git worktree or git grep failing, or the checker outside a git work tree, refuse with E_INTERNAL');
+
+// 9 (P1-14). The accepted-provenance record: fail closed on every defect; an explicit --baseline must equal the record.
+{
+  git(repo, ['reset', '-q', '--hard', cleanAccepted]);
+  const pkg = exportPackage(ARGS);
+  const recordFile = path.join(repo, RECORD);
+  const recorded = readJson(recordFile);
+  const entryOf = (record) => record.entries.find((entry) => entry.provenance === PROV);
+  const recordCase = (label, edit, pattern) => {
+    git(repo, ['reset', '-q', '--hard', cleanAccepted]);
+    const record = JSON.parse(JSON.stringify(recorded));
+    const text = edit(record);
+    if (text === null) fs.rmSync(recordFile); else fs.writeFileSync(recordFile, typeof text === 'string' ? text : `${JSON.stringify(record, null, 2)}\n`);
+    commitAll(repo, `record case: ${label}`);
+    const r = publish(['--export', pkg]);
+    refused(r);
+    assert.ok(has(r, 'ERROR', 'E_BASELINE_RECORD', pattern), `${label}\n${r.out}`);
+    assert.doesNotMatch(r.out, /re-export at/, `${label}: the check must stop before comparing`);
+  };
+  recordCase('record removed', () => null, /cannot read data\/sam\/accepted_provenance\.json at HEAD/);
+  recordCase('record not JSON', () => '{"schema": ', /cannot parse/);
+  recordCase('wrong schema', (record) => { record.schema = 'sam-accepted-provenance/0.2'; }, /schema must be sam-accepted-provenance\/0\.1/);
+  recordCase('unknown top-level key', (record) => { record.baseline = clean; }, /top-level keys must be/);
+  recordCase('no entries', (record) => { record.entries = []; }, /entries must be a non-empty array/);
+  recordCase('extra entry key', (record) => { entryOf(record).accepted_on = '2026-12-28'; }, /must have exactly acceptance_record, accepted_commit, provenance, sha256/);
+  recordCase('short commit id', (record) => { entryOf(record).accepted_commit = clean.slice(0, 7); }, /full 40-digit lowercase commit id/);
+  recordCase('uppercase sha256', (record) => { entryOf(record).sha256 = entryOf(record).sha256.toUpperCase(); }, /64 lowercase hex digits/);
+  recordCase('path outside the repository', (record) => { entryOf(record).acceptance_record = '../acceptance.md'; }, /acceptance_record must be a path inside the repository/);
+  recordCase('duplicate entry', (record) => { record.entries.push({ ...entryOf(record) }); }, /has more than one entry/);
+  recordCase('sha256 does not match the file at the commit', (record) => { entryOf(record).sha256 = 'a'.repeat(64); }, /sha256 at [0-9a-f]{40} is [0-9a-f]{64}, the record says a{64}/);
+  recordCase('commit without the manifest', (record) => { entryOf(record).accepted_commit = git(repo, ['rev-parse', `${clean}^`]); }, /docs\/syn\/pub_provenance\.json cannot be read at/);
+  recordCase('unknown commit', (record) => { entryOf(record).accepted_commit = 'e'.repeat(40); }, /is not a commit in this repository/);
+  recordCase('acceptance record missing', (record) => { entryOf(record).acceptance_record = 'docs/syn/no-such-acceptance.md'; }, /acceptance_record docs\/syn\/no-such-acceptance\.md does not exist at HEAD/);
+  recordCase('no entry for this manifest', (record) => { record.entries = record.entries.filter((entry) => entry.provenance !== PROV); }, /records no accepted baseline for docs\/syn\/pub_provenance\.json/);
+  {
+    // A commit on a side branch (same manifest bytes) is not merged here: refused even though its sha256 matches.
+    git(repo, ['reset', '-q', '--hard', cleanAccepted]);
+    git(repo, ['checkout', '-q', '-b', 'record-side']); fs.writeFileSync(path.join(repo, 'docs/syn/side.md'), 'side\n'); const side = commitAll(repo, 'side commit'); git(repo, ['checkout', '-q', '-']);
+    recordCase('commit not an ancestor of HEAD', (record) => { entryOf(record).accepted_commit = side; }, /is not an ancestor of HEAD/);
+  }
+  {
+    // Only the committed record counts: an uncommitted edit is refused, even one that would be valid.
+    git(repo, ['reset', '-q', '--hard', cleanAccepted]);
+    const record = JSON.parse(JSON.stringify(recorded));
+    record.note = 'edited but not committed';
+    fs.writeFileSync(recordFile, `${JSON.stringify(record, null, 2)}\n`);
+    const r = publish(['--export', pkg]); refused(r); assert.ok(has(r, 'ERROR', 'E_BASELINE_RECORD', /has uncommitted changes/), r.out);
+    git(repo, ['checkout', '--', RECORD]);
+  }
+  {
+    // An explicit --baseline other than the record is refused, also when it names the same file content.
+    git(repo, ['reset', '-q', '--hard', cleanAccepted]);
+    const r = publish(['--export', pkg, '--baseline', cleanAccepted]); refused(r);
+    assert.ok(has(r, 'ERROR', 'E_BASELINE_RECORD', /differs from the recorded acceptance/), r.out);
+    assert.doesNotMatch(r.out, /re-export at/);
+    assert.equal(publish(['--export', pkg, '--baseline', clean]).code, 0, 'the explicit --baseline equal to the record passes');
+  }
+}
+ok('accepted-provenance record: missing, unparsable, wrong schema or keys, bad ids, duplicate, sha256 mismatch, commit without the manifest, unknown or unmerged commit, missing acceptance record, no entry, uncommitted edit, explicit --baseline other than the record are all refused');
+
+// 10 (P1-13 acceptance N-2). Worktrees left by killed runs are removed at the next start; live ones and others are kept.
+{
+  git(repo, ['reset', '-q', '--hard', cleanAccepted]);
+  const pkg = exportPackage(ARGS);
+  const listed = () => git(repo, ['worktree', 'list', '--porcelain']).split('\n').filter((line) => line.startsWith('worktree ')).map((line) => line.slice('worktree '.length));
+  const leftover = (pid) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'p113-head-'));
+    tempDirs.push(dir);
+    if (pid !== null) fs.writeFileSync(path.join(dir, 'owner.pid'), `${pid}\n`);
+    git(repo, ['worktree', 'add', '--detach', '--quiet', path.join(dir, 'tree'), 'HEAD']);
+    return path.join(dir, 'tree');
+  };
+  const deadPid = childProcess.spawnSync(process.execPath, ['-e', '0']).pid;
+  const dead = leftover(deadPid);
+  const legacy = leftover(null);
+  const live = leftover(process.pid);
+  const otherDir = tempDir('p114-other-');
+  git(repo, ['worktree', 'add', '--detach', '--quiet', path.join(otherDir, 'tree'), 'HEAD']);
+  const other = path.join(otherDir, 'tree');
+  const r = publish(['--export', pkg]);
+  assert.equal(r.code, 0, r.out + r.err);
+  assert.match(r.out, /removed 2 temporary worktree\(s\) left by interrupted runs/);
+  const now = listed().map((p) => (fs.existsSync(p) ? fs.realpathSync(p) : p));
+  assert.ok(!fs.existsSync(dead) && !fs.existsSync(path.dirname(dead)), 'dead owner: directory removed');
+  assert.ok(!fs.existsSync(legacy), 'P1-13 leftover without owner.pid removed');
+  assert.ok(now.includes(fs.realpathSync(live)), 'live owner kept');
+  assert.ok(now.includes(fs.realpathSync(other)), 'unrelated worktree kept');
+  assert.equal(now.length, before + 2, now.join('\n'));
+  for (const tree of [live, other]) git(repo, ['worktree', 'remove', '--force', tree]);
+  assert.equal(worktrees(), before);
+  // The running check marks its own temporary directory with its process id before it adds the worktree.
+  const realGit = childProcess.spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim();
+  const spyDir = tempDir('p114-gitspy-');
+  const log = path.join(spyDir, 'owner.log');
+  fs.writeFileSync(path.join(spyDir, 'git'), `#!/bin/sh\nif [ "$1" = worktree ] && [ "$2" = add ]; then cat "$(dirname "$5")/owner.pid" >> "${log}" 2>/dev/null || echo missing >> "${log}"; fi\nexec ${realGit} "$@"\n`);
+  fs.chmodSync(path.join(spyDir, 'git'), 0o755);
+  const spied = publish(['--export', pkg], { env: { ...process.env, PATH: `${spyDir}${path.delimiter}${process.env.PATH}` } });
+  assert.equal(spied.code, 0, spied.out + spied.err);
+  const owner = fs.readFileSync(log, 'utf8').trim();
+  assert.match(owner, /^[1-9][0-9]*$/, `owner.pid when the worktree is added: ${owner}`);
+  assert.notEqual(Number(owner), process.pid);
+}
+ok('worktrees left by killed runs (dead owner or no owner.pid) are removed at the next start; a live run and other worktrees are kept; a run writes owner.pid before adding its worktree');
 
 process.stdout.write(`check_publish.test.js: ${passed} cases passed\n`);
