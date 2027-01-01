@@ -467,52 +467,52 @@
   <script defer src="js/atlas_search.js?v=9003e755"></script>
   <script id="sam-research-intake">
     // Fork: private research parameters must never reach the upstream feedback service.
-    // Defer research-only downloads until the upstream deferred scripts are available.
-    window.addEventListener('DOMContentLoaded', function () {
+    (function () {
       if (window.__ATLAS_GUARD_BLOCKED) return;
-      var Controller = window.HistoricalAtlasController;
-      if (Controller && Controller.prototype) {
-        Controller.prototype._openFeedback = function () { return Promise.resolve(false); };
-        Controller.prototype._ensureFeedback = function () { return Promise.resolve(false); };
-      }
-      var feedback = document.getElementById('lnk-more-contact');
-      if (feedback) { feedback.hidden = true; feedback.style.display = 'none'; }
       var q = new URLSearchParams(window.location.search);
-      if (!['research', 'research_sources', 'research_provenance'].some(function (key) { return q.has(key); })) return;
-      // Preserve opening research parameters before the delayed scripts or app boot can sync the URL.
-      var keys = ['research', 'research_sources', 'research_date', 'research_provenance'];
-      var proto = Controller && Controller.prototype;
-      if (proto && typeof proto._urlStateParams === 'function') {
-        var originalParams = proto._urlStateParams;
-        proto._urlStateParams = function () {
-          var params = originalParams.apply(this, arguments);
-          keys.forEach(function (key) { q.getAll(key).forEach(function (value) { params.append(key, value); }); });
-          return params;
-        };
-        // Keep the upstream method available when the real research wrapper takes over.
-        window.__samResearchIntakeOriginalParams = originalParams;
-        window.__samResearchIntakeWrappedParams = proto._urlStateParams;
-      }
-      var scripts = ['scripts/sam/research_contract.js', 'js/sam/legacy_fingerprint.js', 'js/sam/research_layer_core.js', 'js/sam/research_layer.js'];
-      // Dynamic scripts download together; async=false keeps evaluation in insertion order.
-      Promise.all(scripts.map(function (name) {
-        return new Promise(function (resolve, reject) {
-          var script = document.createElement('script');
-          script.async = false;
-          script.src = name;
-          script.onload = resolve;
-          script.onerror = function () { reject(new Error(name)); };
-          document.head.appendChild(script);
+      var wantsResearch = ['research', 'research_sources', 'research_provenance'].some(function (key) { return q.has(key); });
+      if (wantsResearch) {
+        window.__samIntakeFailed = [];
+        var scripts = ['scripts/sam/research_contract.js', 'js/sam/legacy_fingerprint.js', 'js/sam/research_layer_core.js', 'js/sam/research_layer.js'];
+        // Parser-inserted defer: parallel downloads, ordered evaluation after app.js,
+        // before its DOMContentLoaded boot. Very slow research scripts now delay map boot.
+        scripts.forEach(function (name) {
+          document.write('<script defer src="' + name + '" onerror="window.__samIntakeFailed.push(this.src)"></scr' + 'ipt>');
         });
-      })).catch(function (error) {
-        console.error('Sam research scripts unavailable', error);
+      }
+      window.addEventListener('DOMContentLoaded', function () {
+        if (window.__ATLAS_GUARD_BLOCKED) return;
+        var Controller = window.HistoricalAtlasController;
+        if (Controller && Controller.prototype) {
+          Controller.prototype._openFeedback = function () { return Promise.resolve(false); };
+          Controller.prototype._ensureFeedback = function () { return Promise.resolve(false); };
+        }
+        var feedback = document.getElementById('lnk-more-contact');
+        if (feedback) { feedback.hidden = true; feedback.style.display = 'none'; }
+        if (!wantsResearch || !window.__samIntakeFailed.length) return;
+        // This listener was registered before deferred app.js. Only failed loading
+        // needs a fallback wrapper; successful research installs its own before boot.
+        var keys = ['research', 'research_sources', 'research_date', 'research_provenance'];
+        var proto = Controller && Controller.prototype;
+        if (proto && typeof proto._urlStateParams === 'function') {
+          var originalParams = proto._urlStateParams;
+          proto._urlStateParams = function () {
+            var params = originalParams.apply(this, arguments);
+            keys.forEach(function (key) {
+              params.delete(key);
+              q.getAll(key).forEach(function (value) { params.append(key, value); });
+            });
+            return params;
+          };
+        }
+        console.error('Sam research scripts unavailable', window.__samIntakeFailed);
         var status = document.createElement('div');
         status.id = 'sam-research-load-error';
         status.textContent = '研究图层未启用：脚本加载失败';
         status.style.cssText = 'position:fixed;left:8px;bottom:100px;z-index:9999;background:#7a1f1f;color:#fff;padding:6px 10px;font:12px sans-serif;border-radius:4px';
         document.body.appendChild(status);
-      });
-    }, { once: true });
+      }, { once: true });
+    })();
   </script>
   <meta name="description" id="meta-description" content="交互式中国历史地图时间轴（公元前403年战国三家分晋至现代）：浏览18个朝代200+多阶段历史疆域、州郡道省政区、黄河改道水系、历代古城古今地名对照（点地溯源）、天下名关与青史人物行迹，支持现代省界对照、古地名挑战与简繁中英三语。" />
   <meta name="keywords" content="江山时序,江山时序历史地图,中国历史地图,历史地图时间轴,历代疆域变迁,中国历代地图,古今地名对照,政区沿革查询,点地溯源,古诗词路线地图,战国七雄地图,秦朝郡县地图,西汉地图,西域都护府,三国地图,东晋十六国地图,南北朝地图,唐朝地图,五代十国地图,燕云十六州,北宋地图,南宋地图,大理国地图,元朝行省地图,明朝地图,清朝地图,名关雄隘,函谷关,潼关,剑门关,雁门关,玉门关,山海关,张骞出使西域路线,诸葛亮北伐路线,玄奘西行路线,李白壮游路线,杜甫闻官军收河南河北路线,苏轼贬谪路线,文天祥过零丁洋路线,王阳明行迹,长平之战地图,赤壁之战地图,淝水之战地图,Historical Atlas of China,Chinese History Map Timeline,Jiangshan Atlas" />

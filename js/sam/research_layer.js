@@ -13,6 +13,8 @@
     const missing = [!Core && 'SamResearchLayerCore', !Contract && 'SamResearchContract', !LegacyFingerprint && 'SamLegacyFingerprint'].filter(Boolean).join(', ');
     const message = `研究图层未启用：缺少 ${missing}（检查 index.html 的 script 顺序）`;
     console.error(message);
+    // The parser-inserted loader already reports network errors once at DOM ready.
+    if (window.__samIntakeFailed && window.__samIntakeFailed.length) return;
     window.addEventListener('DOMContentLoaded', () => {
       const node = document.createElement('div');
       node.className = 'sam-research-fatal';

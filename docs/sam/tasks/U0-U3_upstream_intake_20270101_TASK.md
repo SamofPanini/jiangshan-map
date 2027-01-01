@@ -11,3 +11,6 @@
 
 ### MAP-30（2027-01-01，v1 a1）
 Lucky 18:39 Duet 转述、Sam 18:53 直接授权认领。以 1d7068dc175a1d766f94ae221c7cb4c4a9c665e9 为唯一基准；仅并行下载、按序执行研究脚本、依赖缺失关闭研究层、本站链接保留研究参数与失败提示上移。白名单：index.html 的 sam-research-intake 段、js/sam/research_layer.js、scripts/sam/upstream_intake_loader.test.js、scripts/sam/research_layer_core.test.js（原断言不变）、本文末尾。本地追加提交及交付包；不得推送、开 PR、并 main、发布或吸收上游新提交。
+
+### MAP-31（2027-01-01，v1 a1）
+Lucky 19:53 Duet 转述授权定时执行。唯一基准 07441c4ad7dae1bff9e063ebe25777813ba6d63a。仅将研究专用四脚本改为解析器插入 defer，在 app.js 后、地图启动前按序执行；失败单提示、保留四研究参数，非研究及 guard 拦截零请求。代价：慢研究脚本会延后地图首次显示（票面每脚本延迟3秒时试验版3.2秒、07441c4为0.3秒、旧main为3.4秒），仅研究链接，已由 Lucky 选择。白名单 index.html 的 sam-research-intake 段、js/sam/research_layer.js、scripts/sam/upstream_intake_loader.test.js、scripts/sam/research_layer_core.test.js（只新增用例）、本文末尾。仅本地追加提交及交付包；禁止推送、PR、并 main、发布或吸收新上游。

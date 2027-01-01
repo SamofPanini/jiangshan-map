@@ -455,6 +455,38 @@ async function main() {
   }
   process.stdout.write('PASS MAP-30 missing dependency fail-closed (3/3)\n');
 
+  // MAP-31: standalone dependency error shows one fatal alert; if the intake
+  // already recorded a script failure, let it own the single visible alert.
+  for (const recorded of [false,true]) {
+    const errors=[], callbacks=[], alerts=[];
+    const window={location:{search:'?research=r.geojson&research_sources=s.json'},
+      SamResearchContract:Contract, SamResearchLayerCore:Core,
+      __samIntakeFailed:recorded?['js/sam/legacy_fingerprint.js']:[],
+      addEventListener(name,cb){assert.equal(name,'DOMContentLoaded');callbacks.push(cb);}};
+    const document={createElement:()=>({style:{}}),body:{appendChild(n){alerts.push(n);}}};
+    vm.runInNewContext(fs.readFileSync(path.join(root,'js/sam/research_layer.js'),'utf8'),
+      {window,document,URLSearchParams,console:{error:(message)=>errors.push(message)}});
+    callbacks.forEach(cb=>cb());
+    assert.equal(errors.length,1);
+    assert.match(errors[0],/SamLegacyFingerprint/);
+    assert.equal(alerts.length,recorded?0:1,'intake-recorded failure must not show second alert');
+    if(!recorded)assert.equal(alerts[0].className,'sam-research-fatal');
+  }
+  // Slow script prerequisite now defers map boot; once installed, changing year
+  // before delayed data arrive must still show a research group at the new year.
+  {
+    const h=makeGlueHarness({deferredFetch:true,search:'?research=demo.geojson&research_sources=sources.json&research_date=1938-06-14'});
+    h.app.year=1940;
+    h.app._buildTerrainRivers();
+    assert.equal(h.svg.querySelector('#grp-sam-research'),null);
+    assert.equal(h.app._urlStateParams().get('research'),'demo.geojson');
+    assert.equal(h.app._urlStateParams().get('research_date'),'1938-06-14');
+    h.release(); await flush();
+    assert.ok(h.svg.querySelector('#grp-sam-research'),'research group installed after delayed data at latest year');
+    assert.equal(h.app.year,1940);
+  }
+  process.stdout.write('PASS MAP-31 one fatal alert owner, delayed data and new year\n');
+
   process.stdout.write('PASS research-layer regressions: R2-01/R2-02/R2-03/R2-04/R2-05/R2-06/R2-07/R2-09 + intervals + real HYDRO_DATA\n');
 }
 
