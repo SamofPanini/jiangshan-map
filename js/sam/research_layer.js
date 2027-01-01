@@ -166,7 +166,7 @@
     const visible = Core.computeVisible(state.dataset, this.year, state.researchDate);
     const suppressed = new Set(Core.computeSuppressed(visible, state.enabled));
     const originalData = this.hydroData;
-    const filteredData = {};
+    const filteredData = { ...originalData };
     const kinds = { rivers: 'river', lakes: 'lake', labels: 'label' };
     for (const key of Object.keys(kinds)) filteredData[key] = (originalData[key] || []).filter((item, index) => {
       const entry = state.inventory.entries.find((candidate) => candidate.kind === kinds[key] && candidate.index === index);
@@ -292,7 +292,7 @@
       if (url.origin !== page.origin) throw new Error('research paths must resolve to the page origin');
       return url.href;
     };
-    urls = [sameOrigin(parsed.dataPath), sameOrigin(parsed.sourcesPath), sameOrigin('docs/sam/audit/hydro_inventory.json')];
+    urls = [sameOrigin(parsed.dataPath), sameOrigin(parsed.sourcesPath), sameOrigin('docs/sam/audit/hydro_inventory_d138671.json')];
     if (wantsProvenance) urls.push(sameOrigin(parsed.provenancePath));
   } catch (error) {
     reportError('配置错误', [{ code: 'E_CONFIG', path: '/', message: error.message }]);
