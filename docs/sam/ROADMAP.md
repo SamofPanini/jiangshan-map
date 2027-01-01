@@ -54,7 +54,7 @@
   - 后台开：`nohup python3 -m http.server 8765 --bind 127.0.0.1 --directory ~/Documents/Explore/project/jiangshan-map >/dev/null 2>&1 &`
   - 后台关：`lsof -ti tcp:8765 -sTCP:LISTEN | xargs kill`
   - 看是否在开：`lsof -nP -iTCP:8765 -sTCP:LISTEN`
-  - 研究演示：`http://localhost:8765/?research=scripts/sam/fixtures/research_demo/demo_synthetic.geojson&research_sources=scripts/sam/fixtures/research_demo/demo_sources.json`
+  - 研究演示：`http://localhost:8765/?research=scripts/sam/fixtures/research_demo/demo_synthetic_d138671.geojson&research_sources=scripts/sam/fixtures/research_demo/demo_sources.json`
 
 ## 3｜优先序与验收
 

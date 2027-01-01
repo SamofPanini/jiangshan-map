@@ -6,12 +6,15 @@
   (function installResearchLayer() {
   const Core = window.SamResearchLayerCore;
   const Contract = window.SamResearchContract;
-  if (!Core || !Contract) {
+  const LegacyFingerprint = window.SamLegacyFingerprint;
+  if (!Core || !Contract || !LegacyFingerprint) {
     // Fail closed and visibly: index.html must load research_contract.js and
-    // research_layer_core.js before this file.
-    const missing = [!Core && 'SamResearchLayerCore', !Contract && 'SamResearchContract'].filter(Boolean).join(', ');
+    // legacy_fingerprint.js and research_layer_core.js before this file.
+    const missing = [!Core && 'SamResearchLayerCore', !Contract && 'SamResearchContract', !LegacyFingerprint && 'SamLegacyFingerprint'].filter(Boolean).join(', ');
     const message = `研究图层未启用：缺少 ${missing}（检查 index.html 的 script 顺序）`;
     console.error(message);
+    // The parser-inserted loader already reports network errors once at DOM ready.
+    if (window.__samIntakeFailed && window.__samIntakeFailed.length) return;
     window.addEventListener('DOMContentLoaded', () => {
       const node = document.createElement('div');
       node.className = 'sam-research-fatal';
@@ -109,7 +112,11 @@
     reportError('与当前上游版本不兼容', [{ code: 'E_COMPAT', path: '/HistoricalAtlasController' }]);
     return;
   }
-  const originalUrlStateParams = Controller.prototype._urlStateParams;
+  if (window.__samResearchIntakeWrappedParams && Controller.prototype._urlStateParams !== window.__samResearchIntakeWrappedParams) {
+    reportError('与当前上游版本不兼容', [{ code: 'E_COMPAT', path: '/HistoricalAtlasController', message: 'research intake wrapper replaced before installation' }]);
+    return;
+  }
+  const originalUrlStateParams = window.__samResearchIntakeOriginalParams || Controller.prototype._urlStateParams;
   const originalHydroMask = Controller.prototype._hydroMask;
   const originalBuildTerrainRivers = Controller.prototype._buildTerrainRivers;
   const originalRescaleSvgTypography = Controller.prototype._rescaleSvgTypography;
@@ -166,7 +173,7 @@
     const visible = Core.computeVisible(state.dataset, this.year, state.researchDate);
     const suppressed = new Set(Core.computeSuppressed(visible, state.enabled));
     const originalData = this.hydroData;
-    const filteredData = {};
+    const filteredData = { ...originalData };
     const kinds = { rivers: 'river', lakes: 'lake', labels: 'label' };
     for (const key of Object.keys(kinds)) filteredData[key] = (originalData[key] || []).filter((item, index) => {
       const entry = state.inventory.entries.find((candidate) => candidate.kind === kinds[key] && candidate.index === index);
@@ -292,7 +299,7 @@
       if (url.origin !== page.origin) throw new Error('research paths must resolve to the page origin');
       return url.href;
     };
-    urls = [sameOrigin(parsed.dataPath), sameOrigin(parsed.sourcesPath), sameOrigin('docs/sam/audit/hydro_inventory.json')];
+    urls = [sameOrigin(parsed.dataPath), sameOrigin(parsed.sourcesPath), sameOrigin('docs/sam/audit/hydro_inventory_d138671.json')];
     if (wantsProvenance) urls.push(sameOrigin(parsed.provenancePath));
   } catch (error) {
     reportError('配置错误', [{ code: 'E_CONFIG', path: '/', message: error.message }]);

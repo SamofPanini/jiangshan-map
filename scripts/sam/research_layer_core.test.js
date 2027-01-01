@@ -15,10 +15,10 @@ const demo = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/research_
 const fronts = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/research_demo/demo_fronts_v02.geojson'), 'utf8'));
 const sources = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/research_demo/demo_sources.json'), 'utf8'));
 
-function loadHydro() {
+function loadHydro(geoPath = path.join(__dirname, 'fixtures/china_geo_data_dda2fd2.js')) {
   const sandbox = { window: {} };
   vm.createContext(sandbox);
-  vm.runInContext(fs.readFileSync(path.join(root, 'js/china_geo_data.js'), 'utf8'), sandbox, { filename: 'china_geo_data.js' });
+  vm.runInContext(fs.readFileSync(geoPath, 'utf8'), sandbox, { filename: 'china_geo_data.js' });
   return sandbox.window.HYDRO_DATA;
 }
 
@@ -50,7 +50,7 @@ function node(name) {
   return value;
 }
 
-function makeGlueHarness({ dataset = demo, failInsert = false, deferredFetch = false, search = '?research=demo.geojson&research_sources=sources.json', sourceList = sources, provenance } = {}) {
+function makeGlueHarness({ dataset = demo, failInsert = false, deferredFetch = false, search = '?research=demo.geojson&research_sources=sources.json', sourceList = sources, provenance, hydroData = loadHydro(), legacyInventory = inventory, missingDependency = null } = {}) {
   const errors = [];
   const document = { head: node('head'), body: node('body'), createElement: (name) => node(name), createElementNS: (_namespace, name) => node(name) };
   const svg = node('svg');
@@ -69,11 +69,12 @@ function makeGlueHarness({ dataset = demo, failInsert = false, deferredFetch = f
   Controller.prototype._hydroMask = function originalHydroMask() { return 'legacy-mask'; };
   Controller.prototype._buildTerrainRivers = function originalBuildTerrainRivers() {
     this.renderedLegacy = this.hydroData.rivers.map((item) => item.name);
+    this.renderedHydro = this.hydroData;
     this.activeHydroMask = this._hydroMask(this.year);
   };
   Controller.prototype._rescaleSvgTypography = function originalRescaleSvgTypography() { this.rescaleCalls = (this.rescaleCalls || 0) + 1; };
-  const app = Object.assign(Object.create(Controller.prototype), { year: 1938, camera: { w: 1000 }, hydroData: loadHydro(), grpRivers: rivers, projector: { toScreen: (x, y) => [x, y] } });
-  const responses = provenance === undefined ? [dataset, sourceList, inventory] : [dataset, sourceList, inventory, provenance];
+  const app = Object.assign(Object.create(Controller.prototype), { year: 1938, camera: { w: 1000 }, hydroData, grpRivers: rivers, projector: { toScreen: (x, y) => [x, y] } });
+  const responses = provenance === undefined ? [dataset, sourceList, legacyInventory] : [dataset, sourceList, legacyInventory, provenance];
   const fetched = [];
   let release;
   const gate = deferredFetch ? new Promise((resolve) => { release = resolve; }) : Promise.resolve();
@@ -81,13 +82,15 @@ function makeGlueHarness({ dataset = demo, failInsert = false, deferredFetch = f
   const window = {
     location: { search, href: 'https://example.test/atlas/' }, innerWidth: 1280,
     HistoricalAtlasController: Controller, atlasApp: app, HYDRO_DATA: app.hydroData,
-    SamResearchLayerCore: Core, SamResearchContract: Contract,
+    SamResearchLayerCore: Core, SamResearchContract: Contract, SamLegacyFingerprint: LegacyFingerprint,
     addEventListener() {},
   };
+  if (missingDependency) delete window[missingDependency];
+  const originalRivers = Controller.prototype._buildTerrainRivers;
   const context = { window, document, URL, URLSearchParams, Map, Set, Symbol, Promise, console: { error: (...args) => errors.push(args.map((value) => typeof value === 'object' ? JSON.stringify(value) : value).join(' ')) }, fetch: (url) => { fetched.push(url); return gate.then(() => ({ ok: true, url: 'https://example.test/data', json: async () => responses[responseIndex++] })); } };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync(path.join(root, 'js/sam/research_layer.js'), 'utf8'), context, { filename: 'research_layer.js' });
-  return { app, Controller, document, errors, release, svg, window, rivers, fetched };
+  return { app, Controller, document, errors, release, svg, window, rivers, fetched, originalRivers };
 }
 
 async function flush() {
@@ -274,7 +277,7 @@ async function main() {
   }
 
   const hydro = loadHydro();
-  assert.equal((await Core.checkLegacyDrift(inventory, hydro, inventory.entries.map((entry) => entry.legacy_id))).length, 0, 'R2-04 all 323 current entries must match inventory fingerprints');
+  assert.equal((await Core.checkLegacyDrift(inventory, hydro, inventory.entries.map((entry) => entry.legacy_id))).length, 0, 'R2-04 all 323 historical fixture entries must match old inventory fingerprints');
   for (const entry of inventory.entries) {
     const collection = hydro[entry.kind === 'river' ? 'rivers' : entry.kind === 'lake' ? 'lakes' : 'labels'];
     assert.equal(LegacyFingerprint.fingerprintNode(entry.kind, collection[entry.index]), entry.fp, entry.legacy_id);
@@ -286,6 +289,32 @@ async function main() {
   const changed = structuredClone(hydro); changed.rivers[168].lines[0][0][0] = 115.09;
   const drift = await Core.checkLegacyDrift(inventory, changed, timed.properties.supersedes);
   assert.equal(drift.length, 1); assert.equal(drift[0].legacy_id, 'river:Huang:84327c8013cf', 'R2-04 coordinate-only drift must fail');
+
+  // U2: frozen old fixture remains the original regression input. Separately
+  // validate every entry of the new inventory against the live upstream data.
+  const live = loadHydro(path.join(root, 'js/china_geo_data.js'));
+  const fresh = JSON.parse(fs.readFileSync(path.join(root, 'docs/sam/audit/hydro_inventory_d138671.json'), 'utf8'));
+  const freshDemo = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/research_demo/demo_synthetic_d138671.geojson'), 'utf8'));
+  assert.equal(fresh.entries.length, 357);
+  assert.deepEqual([live.rivers.length, live.lakes.length, live.labels.length, live.paleoSea.length], [198,62,97,9]);
+  assert.equal((await Core.checkLegacyDrift(fresh, live, fresh.entries.map(e => e.legacy_id))).length, 0);
+  assert.equal((await Core.checkLegacyDrift(inventory, live, ['river:Huang:84327c8013cf']))[0].code, 'E_LEGACY_DRIFT');
+  assert.equal((await Core.checkLegacyDrift(fresh, live, ['river:Huang:84327c8013cf']))[0].code, 'E_LEGACY_DRIFT');
+  const stale = makeGlueHarness({hydroData:live, legacyInventory:fresh, dataset:demo});
+  await flush();
+  assert.ok(stale.errors.some(e => e.includes('E_LEGACY_REF')), stale.errors.join('\n'));
+  assert.equal(stale.svg.querySelector('#grp-sam-research'), null);
+  live.futureHydroKey = [{id:'forward-compat'}];
+  const newGlue = makeGlueHarness({hydroData:live, legacyInventory:fresh, dataset:freshDemo});
+  await flush();
+  assert.ok(newGlue.svg.querySelector('#grp-sam-research'), newGlue.errors.join('\n'));
+  assert.equal(newGlue.app.renderedHydro.paleoSea, live.paleoSea);
+  assert.equal(newGlue.app.renderedHydro.paleoSea.length, 9);
+  assert.equal(newGlue.app.renderedHydro.futureHydroKey, live.futureHydroKey);
+  assert.equal(newGlue.app.renderedHydro.rivers.length, 197);
+  assert.equal(newGlue.app.hydroData, live);
+  assert.ok(newGlue.fetched[2].endsWith('hydro_inventory_d138671.json'));
+  console.log('PASS U2: old/new inventory 323/357, old ID fail-closed, synthetic new ID, paleoSea and future key preserved');
 
   const initialMask = Core.researchMask(demo, 1938, true);
   const revised = structuredClone(demo); revised.meta.dataset_revision = 'demo-r2';
@@ -412,6 +441,51 @@ async function main() {
     assert.ok(lone.errors.some((message) => message.includes('配置错误')), 'research_provenance alone is a visible configuration error');
     process.stdout.write('PASS P1-11 provenance params, manifest/dataset match, summary text, click/tap selection, hit targets, close, URL state, bad manifest, off by default\n');
   }
+
+  // MAP-30: a download failure must not install a partially loaded research layer.
+  for (const missingDependency of ['SamLegacyFingerprint', 'SamResearchContract', 'SamResearchLayerCore']) {
+    const h = makeGlueHarness({ missingDependency }); await flush();
+    assert.equal(h.Controller.prototype._buildTerrainRivers, h.originalRivers, 'no research wrapper without ' + missingDependency);
+    assert.equal(h.fetched.length, 0, 'no data requested without ' + missingDependency);
+    assert.equal(h.svg.querySelector('#grp-sam-research'), null);
+    assert.equal(h.document.body.children.some(child => child.id === 'sam-research-layer-status'), false);
+    assert.ok(h.errors.some(message => message.includes('缺少 ' + missingDependency)), 'reports missing ' + missingDependency);
+    h.app.year = 1946; h.app._buildTerrainRivers();
+    assert.ok(h.app.renderedLegacy.length > 0, 'legacy map still draws');
+  }
+  process.stdout.write('PASS MAP-30 missing dependency fail-closed (3/3)\n');
+
+  // MAP-31: standalone dependency error shows one fatal alert; if the intake
+  // already recorded a script failure, let it own the single visible alert.
+  for (const recorded of [false,true]) {
+    const errors=[], callbacks=[], alerts=[];
+    const window={location:{search:'?research=r.geojson&research_sources=s.json'},
+      SamResearchContract:Contract, SamResearchLayerCore:Core,
+      __samIntakeFailed:recorded?['js/sam/legacy_fingerprint.js']:[],
+      addEventListener(name,cb){assert.equal(name,'DOMContentLoaded');callbacks.push(cb);}};
+    const document={createElement:()=>({style:{}}),body:{appendChild(n){alerts.push(n);}}};
+    vm.runInNewContext(fs.readFileSync(path.join(root,'js/sam/research_layer.js'),'utf8'),
+      {window,document,URLSearchParams,console:{error:(message)=>errors.push(message)}});
+    callbacks.forEach(cb=>cb());
+    assert.equal(errors.length,1);
+    assert.match(errors[0],/SamLegacyFingerprint/);
+    assert.equal(alerts.length,recorded?0:1,'intake-recorded failure must not show second alert');
+    if(!recorded)assert.equal(alerts[0].className,'sam-research-fatal');
+  }
+  // Slow script prerequisite now defers map boot; once installed, changing year
+  // before delayed data arrive must still show a research group at the new year.
+  {
+    const h=makeGlueHarness({deferredFetch:true,search:'?research=demo.geojson&research_sources=sources.json&research_date=1938-06-14'});
+    h.app.year=1940;
+    h.app._buildTerrainRivers();
+    assert.equal(h.svg.querySelector('#grp-sam-research'),null);
+    assert.equal(h.app._urlStateParams().get('research'),'demo.geojson');
+    assert.equal(h.app._urlStateParams().get('research_date'),'1938-06-14');
+    h.release(); await flush();
+    assert.ok(h.svg.querySelector('#grp-sam-research'),'research group installed after delayed data at latest year');
+    assert.equal(h.app.year,1940);
+  }
+  process.stdout.write('PASS MAP-31 one fatal alert owner, delayed data and new year\n');
 
   process.stdout.write('PASS research-layer regressions: R2-01/R2-02/R2-03/R2-04/R2-05/R2-06/R2-07/R2-09 + intervals + real HYDRO_DATA\n');
 }
