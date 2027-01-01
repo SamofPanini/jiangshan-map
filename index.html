@@ -479,12 +479,12 @@
       if (feedback) { feedback.hidden = true; feedback.style.display = 'none'; }
       var q = new URLSearchParams(window.location.search);
       if (!['research', 'research_sources', 'research_provenance'].some(function (key) { return q.has(key); })) return;
-      var scripts = ['legacy_fingerprint', 'research_contract', 'research_layer_core', 'research_layer'];
+      var scripts = ['scripts/sam/research_contract.js', 'js/sam/legacy_fingerprint.js', 'js/sam/research_layer_core.js', 'js/sam/research_layer.js'];
       scripts.reduce(function (chain, name) {
         return chain.then(function () {
           return new Promise(function (resolve, reject) {
             var script = document.createElement('script');
-            script.src = 'js/sam/' + name + '.js';
+            script.src = name;
             script.onload = resolve;
             script.onerror = function () { reject(new Error(name)); };
             document.head.appendChild(script);
