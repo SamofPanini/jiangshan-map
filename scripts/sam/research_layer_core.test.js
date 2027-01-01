@@ -50,7 +50,7 @@ function node(name) {
   return value;
 }
 
-function makeGlueHarness({ dataset = demo, failInsert = false, deferredFetch = false, search = '?research=demo.geojson&research_sources=sources.json', sourceList = sources, provenance, hydroData = loadHydro(), legacyInventory = inventory } = {}) {
+function makeGlueHarness({ dataset = demo, failInsert = false, deferredFetch = false, search = '?research=demo.geojson&research_sources=sources.json', sourceList = sources, provenance, hydroData = loadHydro(), legacyInventory = inventory, missingDependency = null } = {}) {
   const errors = [];
   const document = { head: node('head'), body: node('body'), createElement: (name) => node(name), createElementNS: (_namespace, name) => node(name) };
   const svg = node('svg');
@@ -82,13 +82,15 @@ function makeGlueHarness({ dataset = demo, failInsert = false, deferredFetch = f
   const window = {
     location: { search, href: 'https://example.test/atlas/' }, innerWidth: 1280,
     HistoricalAtlasController: Controller, atlasApp: app, HYDRO_DATA: app.hydroData,
-    SamResearchLayerCore: Core, SamResearchContract: Contract,
+    SamResearchLayerCore: Core, SamResearchContract: Contract, SamLegacyFingerprint: LegacyFingerprint,
     addEventListener() {},
   };
+  if (missingDependency) delete window[missingDependency];
+  const originalRivers = Controller.prototype._buildTerrainRivers;
   const context = { window, document, URL, URLSearchParams, Map, Set, Symbol, Promise, console: { error: (...args) => errors.push(args.map((value) => typeof value === 'object' ? JSON.stringify(value) : value).join(' ')) }, fetch: (url) => { fetched.push(url); return gate.then(() => ({ ok: true, url: 'https://example.test/data', json: async () => responses[responseIndex++] })); } };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync(path.join(root, 'js/sam/research_layer.js'), 'utf8'), context, { filename: 'research_layer.js' });
-  return { app, Controller, document, errors, release, svg, window, rivers, fetched };
+  return { app, Controller, document, errors, release, svg, window, rivers, fetched, originalRivers };
 }
 
 async function flush() {
@@ -439,6 +441,19 @@ async function main() {
     assert.ok(lone.errors.some((message) => message.includes('配置错误')), 'research_provenance alone is a visible configuration error');
     process.stdout.write('PASS P1-11 provenance params, manifest/dataset match, summary text, click/tap selection, hit targets, close, URL state, bad manifest, off by default\n');
   }
+
+  // MAP-30: a download failure must not install a partially loaded research layer.
+  for (const missingDependency of ['SamLegacyFingerprint', 'SamResearchContract', 'SamResearchLayerCore']) {
+    const h = makeGlueHarness({ missingDependency }); await flush();
+    assert.equal(h.Controller.prototype._buildTerrainRivers, h.originalRivers, 'no research wrapper without ' + missingDependency);
+    assert.equal(h.fetched.length, 0, 'no data requested without ' + missingDependency);
+    assert.equal(h.svg.querySelector('#grp-sam-research'), null);
+    assert.equal(h.document.body.children.some(child => child.id === 'sam-research-layer-status'), false);
+    assert.ok(h.errors.some(message => message.includes('缺少 ' + missingDependency)), 'reports missing ' + missingDependency);
+    h.app.year = 1946; h.app._buildTerrainRivers();
+    assert.ok(h.app.renderedLegacy.length > 0, 'legacy map still draws');
+  }
+  process.stdout.write('PASS MAP-30 missing dependency fail-closed (3/3)\n');
 
   process.stdout.write('PASS research-layer regressions: R2-01/R2-02/R2-03/R2-04/R2-05/R2-06/R2-07/R2-09 + intervals + real HYDRO_DATA\n');
 }

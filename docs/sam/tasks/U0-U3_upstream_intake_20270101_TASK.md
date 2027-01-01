@@ -8,3 +8,6 @@
 
 ## MAP-29（2027-01-01 16:25 JST，Lucky 授权本地修改）
 信箱 MAP-29 v1：基准 3eb520e，修复延迟研究脚本期间 URL 同步丢参数、PR detached HEAD 和 P1-9b 唯一已知跨机器差异。文件白名单 index.html 的 sam-research-intake、js/sam/research_layer.js、scripts/sam/ 测试及新脚本、ci.yml Sam 步骤、本任务说明末尾。旧数据与清单不动，全部本地追加提交、不得推送、PR、并 main 或发布。
+
+### MAP-30（2027-01-01，v1 a1）
+Lucky 18:39 Duet 转述、Sam 18:53 直接授权认领。以 1d7068dc175a1d766f94ae221c7cb4c4a9c665e9 为唯一基准；仅并行下载、按序执行研究脚本、依赖缺失关闭研究层、本站链接保留研究参数与失败提示上移。白名单：index.html 的 sam-research-intake 段、js/sam/research_layer.js、scripts/sam/upstream_intake_loader.test.js、scripts/sam/research_layer_core.test.js（原断言不变）、本文末尾。本地追加提交及交付包；不得推送、开 PR、并 main、发布或吸收上游新提交。

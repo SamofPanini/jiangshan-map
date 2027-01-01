@@ -6,10 +6,11 @@
   (function installResearchLayer() {
   const Core = window.SamResearchLayerCore;
   const Contract = window.SamResearchContract;
-  if (!Core || !Contract) {
+  const LegacyFingerprint = window.SamLegacyFingerprint;
+  if (!Core || !Contract || !LegacyFingerprint) {
     // Fail closed and visibly: index.html must load research_contract.js and
-    // research_layer_core.js before this file.
-    const missing = [!Core && 'SamResearchLayerCore', !Contract && 'SamResearchContract'].filter(Boolean).join(', ');
+    // legacy_fingerprint.js and research_layer_core.js before this file.
+    const missing = [!Core && 'SamResearchLayerCore', !Contract && 'SamResearchContract', !LegacyFingerprint && 'SamLegacyFingerprint'].filter(Boolean).join(', ');
     const message = `研究图层未启用：缺少 ${missing}（检查 index.html 的 script 顺序）`;
     console.error(message);
     window.addEventListener('DOMContentLoaded', () => {
