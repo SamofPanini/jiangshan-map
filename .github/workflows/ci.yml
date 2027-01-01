@@ -13,11 +13,71 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
+      - name: Verify generated event pinyin and search regressions
+        run: |
+          npm ci --prefix scripts/search-pinyin --ignore-scripts --no-audit --no-fund
+          npm test --prefix scripts/search-pinyin
+
+      - name: Verify polygon bundles are canonical encodings
+        run: node scripts/build_atlas.js --check
+
+      - name: Check polity border topology against baseline
+        run: node scripts/audit_topology.js --check
+
+      - name: Check prefecture layer against baseline
+        run: node scripts/audit_prefectures.js --check
+
+      - name: Check Warring States borders and historical anchors
+        run: node scripts/audit_zhanguo_borders.js --check
+
+      - name: Check data references against baseline
+        run: node scripts/audit_sources.js --check
+
+      - name: Check zh-Hant converter table parity and idempotency
+        run: node scripts/audit_hant.js --check
+
+      - name: Verify static topic guides are up to date
+        run: node scripts/build_seo_topics.js --check
+
+      - name: Audit static topic guides integrity and historical invariants
+        run: node scripts/audit_topics.js --check
+
+      - name: Verify README_ZH_HANT.md is in sync with README_ZH.md
+        run: node scripts/sync_readme_hant.js --check
+
+      - name: Test the click-stats Worker
+        run: node workers/stats/test.js
+
+      - name: Test the feedback Worker
+        run: node workers/feedback/test.js
+
+      - name: Test the Tier-A PR auto-guard
+        run: node scripts/tests/test_pr_tier_a_guard.js
+
+      - name: Check first-paint synchronous script gzip budget
+        run: node scripts/perf_budget.js --check
+
+      - name: Check responsive UI layout geometry and non-overlap
+        run: node scripts/audit_layout.js --check
+
       - name: Run Atlas Validation Suite
         run: node scripts/validate_atlas.js
+
+
+      - name: Sam research Node regression
+        run: node --test scripts/sam/*.test.js
+
+      - name: Sam accepted provenance
+        run: node scripts/sam/accepted_provenance.js --check
+
+      - name: Sam research Python regression
+        run: |
+          for f in scripts/sam/*_test.py; do python3 "$f" || exit $?; done
