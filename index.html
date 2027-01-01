@@ -479,6 +479,60 @@
       if (feedback) { feedback.hidden = true; feedback.style.display = 'none'; }
       var q = new URLSearchParams(window.location.search);
       if (!['research', 'research_sources', 'research_provenance'].some(function (key) { return q.has(key); })) return;
+      // Preserve opening research parameters before the delayed scripts or app boot can sync the URL.
+      var keys = ['research', 'research_sources', 'research_date', 'research_provenance'];
+      var proto = Controller && Controller.prototype;
+      if (proto && typeof proto._urlStateParams === 'function') {
+        var originalParams = proto._urlStateParams;
+        proto._urlStateParams = function () {
+          var params = originalParams.apply(this, arguments);
+          keys.forEach(function (key) { q.getAll(key).forEach(function (value) { params.append(key, value); }); });
+          return params;
+        };
+        // Keep the upstream method available when the real research wrapper takes over.
+        window.__samResearchIntakeOriginalParams = originalParams;
+        window.__samResearchIntakeWrappedParams = proto._urlStateParams;
+      }
+      function scrubResearchUrl(raw) {
+        var url = new URL(raw, window.location.href);
+        keys.forEach(function (key) { url.searchParams.delete(key); });
+        return url.href;
+      }
+      if (proto && typeof proto._embedOpenUrl === 'function') {
+        var originalEmbed = proto._embedOpenUrl;
+        proto._embedOpenUrl = function () { return scrubResearchUrl(originalEmbed.apply(this, arguments)); };
+      }
+      // The upstream copy button reads location.href directly; intercept only on research pages.
+      var copy = document.getElementById('act-more-copy-link');
+      if (copy) copy.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        var app = window.atlasApp;
+        var cur = new URLSearchParams(window.location.search);
+        var keepRich = app && (app.activeCustomRoute || (!app._urlSyncTimer && !app.playing && !app.isScrubbing && !app.activePerson && !app.activePolity &&
+          ((cur.has('hover') && app._hoveredPrefEl) || (cur.has('place') && (!cur.has('year') || (typeof app._parseYearList === 'function' && app._parseYearList(cur.get('year')).includes(app.year)))))));
+        if (app && !app.challenge && !keepRich && typeof app._writeUrlState === 'function') app._writeUrlState();
+        var share = scrubResearchUrl(window.location.href);
+        function legacyCopy() {
+          var area = document.createElement('textarea');
+          area.value = share; area.setAttribute('readonly', '');
+          area.style.cssText = 'position:fixed;left:-9999px;opacity:0';
+          document.body.appendChild(area); area.select();
+          var ok = false;
+          try { ok = document.execCommand('copy'); } catch (_) {}
+          area.remove();
+          return ok;
+        }
+        function result(ok) {
+          var label = document.getElementById('lbl-more-copy-link');
+          if (label) label.textContent = ok ? '已复制当前链接（不含研究参数）' : '复制失败';
+          if (app && typeof app._resetMoreCopyUi === 'function') setTimeout(function(){ app._resetMoreCopyUi(); }, 1500);
+        }
+        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          return navigator.clipboard.writeText(share).then(function(){ result(true); }, function(){ result(legacyCopy()); });
+        }
+        result(legacyCopy());
+      }, true);
       var scripts = ['scripts/sam/research_contract.js', 'js/sam/legacy_fingerprint.js', 'js/sam/research_layer_core.js', 'js/sam/research_layer.js'];
       scripts.reduce(function (chain, name) {
         return chain.then(function () {
@@ -495,6 +549,7 @@
         var status = document.createElement('div');
         status.id = 'sam-research-load-error';
         status.textContent = '研究图层未启用：脚本加载失败';
+        status.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;background:#7a1f1f;color:#fff;padding:6px 10px;font:12px sans-serif;border-radius:4px';
         document.body.appendChild(status);
       });
     }, { once: true });

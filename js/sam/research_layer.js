@@ -109,7 +109,11 @@
     reportError('与当前上游版本不兼容', [{ code: 'E_COMPAT', path: '/HistoricalAtlasController' }]);
     return;
   }
-  const originalUrlStateParams = Controller.prototype._urlStateParams;
+  if (window.__samResearchIntakeWrappedParams && Controller.prototype._urlStateParams !== window.__samResearchIntakeWrappedParams) {
+    reportError('与当前上游版本不兼容', [{ code: 'E_COMPAT', path: '/HistoricalAtlasController', message: 'research intake wrapper replaced before installation' }]);
+    return;
+  }
+  const originalUrlStateParams = window.__samResearchIntakeOriginalParams || Controller.prototype._urlStateParams;
   const originalHydroMask = Controller.prototype._hydroMask;
   const originalBuildTerrainRivers = Controller.prototype._buildTerrainRivers;
   const originalRescaleSvgTypography = Controller.prototype._rescaleSvgTypography;
