@@ -80,4 +80,6 @@ jobs:
 
       - name: Sam research Python regression
         run: |
-          for f in scripts/sam/*_test.py; do python3 "$f" || exit $?; done
+          result=0
+          for f in scripts/sam/*_test.py; do python3 "$f" || result=1; done
+          exit "$result"
