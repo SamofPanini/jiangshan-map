@@ -72,6 +72,9 @@ jobs:
         run: node scripts/validate_atlas.js
 
 
+      - name: Sam local CI branch
+        run: git switch -c ci-local
+
       - name: Sam research Node regression
         run: node --test scripts/sam/*.test.js
 
@@ -79,7 +82,4 @@ jobs:
         run: node scripts/sam/accepted_provenance.js --check
 
       - name: Sam research Python regression
-        run: |
-          result=0
-          for f in scripts/sam/*_test.py; do python3 "$f" || result=1; done
-          exit "$result"
+        run: python3 scripts/sam/run_python_regressions.py scripts/sam/*_test.py

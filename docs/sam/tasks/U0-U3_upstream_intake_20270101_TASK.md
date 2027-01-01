@@ -5,3 +5,6 @@
 - U2：保留原 inventory，另建短 SHA 新 inventory；旧数据 fixture 与旧清单测试不减断言；新清单测试、旧 ID 漂移负例、合成新演示与旧演示负例；14 河差异逐一记录，不按索引迁移/不自动授权替代；复制所有 hydroData 键、仅过滤三类，未知键负例。真实三份研究与 accepted provenance 原样。新 demo 若原路径在白名单外，置于 scripts/sam/fixtures 并说明，旧资源不改。
 - U3：原版/新版本各自同环境测试，包括完整 upstream suites、CI、Sam Node/Python、validate research/provenance，三份示例发布拒绝均27条且条目不变、first-parent 校验；既有 v3 跨机器字节差异单列，仅原版同一失败可非回归；导出两版本差异逐字段，原接受记录不改。无研究参数四脚本零请求，研究入口按依赖顺序延迟加载且可在地图后安装，体积上限不抬高。同站保留研究状态，官网链接/反馈剔除研究参数，保留署名及镜像限制；原生古海域9/9、未知键保留；1938-06 花园口–周家口原生/研究叠合图，若上游有决口泛区标为重叠 HOLD。3场景×3次首次开、朝代切换、研究层，15% 超线补5次，记录环境与失败。iPad/Safari及既有 P1-11 点选拖图待测明确分开；一次回滚演练。许可与发布清单、网络请求、原子回滚；不可验证项 HOLD。
 - 维护仅按需，Sam 提出或新研究阶段前查；不建 schedule/watch/自动同步。三包各报告固定 SHA、交付物、命令/退出码/通过失败跳过、规格偏差与实际数字。U3 交 jiangshan 频道独立复验，不自验即通过；不推分支。
+
+## MAP-29（2027-01-01 16:25 JST，Lucky 授权本地修改）
+信箱 MAP-29 v1：基准 3eb520e，修复延迟研究脚本期间 URL 同步丢参数、PR detached HEAD 和 P1-9b 唯一已知跨机器差异。文件白名单 index.html 的 sam-research-intake、js/sam/research_layer.js、scripts/sam/ 测试及新脚本、ci.yml Sam 步骤、本任务说明末尾。旧数据与清单不动，全部本地追加提交、不得推送、PR、并 main 或发布。
