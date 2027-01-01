@@ -81,5 +81,9 @@ jobs:
       - name: Sam accepted provenance
         run: node scripts/sam/accepted_provenance.js --check
 
+      # bmap_georef_test.py needs Pillow; the runner's system python3 has none.
+      - name: Install Pillow for Sam Python tests
+        run: python3 -m pip install --break-system-packages Pillow==12.0.0
+
       - name: Sam research Python regression
         run: python3 scripts/sam/run_python_regressions.py scripts/sam/*_test.py
