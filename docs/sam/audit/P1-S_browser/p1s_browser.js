@@ -123,6 +123,21 @@ const overlap = (a, c) => a && c && a.l < c.r && c.l < a.r && a.t < c.b && c.t <
     await sleep(1500);
     const rb2 = await s.js('return (document.querySelector("#sam-research-layer-status .sam-scene-note")||{}).textContent||null');
     check('state/query mismatch refused', /state does not match query/.test(rb2 || ''), rb2);
+    // acceptance F3: version fields, byte counts and the script list are checked too
+    for (const [label, mutate, expected] of [
+      ['dataset_revision edited', (x) => { x.data[0].dataset_revision = 'r0'; }, /dataset_revision 记录 r0/],
+      ['bytes edited', (x) => { x.data[1].bytes += 1; }, /字节数 记录/],
+      ['script entry removed', (x) => { x.code.scripts.pop(); }, /must list exactly/],
+    ]) {
+      const bad3 = JSON.parse(sceneText); mutate(bad3);
+      fs.writeFileSync(`${OUT}/bad_${label.replace(/\W+/g, '_')}.json`, JSON.stringify(bad3));
+      const before3 = await s.url();
+      await call('POST', s.p('/element/' + input2 + '/value'), {text: `${OUT}/bad_${label.replace(/\W+/g, '_')}.json`});
+      await sleep(2000);
+      const note3 = await s.js('return (document.querySelector("#sam-research-layer-status .sam-scene-note")||{}).textContent||null');
+      check(`${label} refused`, expected.test(note3 || '') && (await s.url()) === before3, note3);
+    }
+    check('restore note names what was checked', /数据的哈希、字节数与版本一致/.test(rs.note || ''), rs.note);
     await s.shot(`${OUT}/refused_${W}.png`);
     const errs = await s.js('return window.__errs || null');
   } finally { await s.quit(); }

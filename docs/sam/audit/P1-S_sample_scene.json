@@ -1,7 +1,7 @@
 {
   "scene_format": "jiangshan-research-scene",
   "scene_version": "0.1.0",
-  "created_at": "2027-01-02T05:04:43.529Z",
+  "created_at": "2027-01-02T07:05:38.694Z",
   "query": "year=1938&lang=en&research=data%2Fsam%2Fhuanghe1938%2Fhuanghe1938_bmap_v3.geojson&research_sources=data%2Fsam%2Fhuanghe1938%2Ffronts_sources.json&research_date=1938-06-14&research_provenance=data%2Fsam%2Fhuanghe1938%2Fprovenance_v3.json&research_view=568.7%2C350.7%2C120.0%2C100.0&research_selected=hh1938-v3-breach-0611",
   "state": {
     "year": 1938,
@@ -62,13 +62,13 @@
       },
       {
         "path": "js/sam/research_layer_core.js",
-        "sha256": "9493f5d64b6d0afe2836c4bf70c22446487db87cf64911cb7e49a3cae0043161",
-        "bytes": 33299
+        "sha256": "e1401f58ab2b39c3be316fd96507f72f7454eb0832ae044195d5734f84910d8c",
+        "bytes": 35156
       },
       {
         "path": "js/sam/research_layer.js",
-        "sha256": "f85d056ea30949613bbdf13fbf05f9f2e4f331b95a218257fd105a8d55c3d3ba",
-        "bytes": 42400
+        "sha256": "bfe4909b4d6936756be3851490b6ec4482a7ef4f1f2f943826e46b1338b2f66f",
+        "bytes": 43457
       }
     ],
     "upstream_assets": [

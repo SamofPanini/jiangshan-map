@@ -40,6 +40,7 @@ assert.deepEqual(Core.parseResearchView('?research_view=-12,0,50,1'), { x: -12, 
 for (const bad of ['1,2,3', '1,2,3,4,5', 'a,2,300,200', '1e2,2,300,200', '1,2,49.9,200', '1,2,1300.1,200', '1,2,300,0', '1,2,300,-5', '6000,2,300,200', ' 1,2,300,200', '1,,300,200', 'NaN,2,300,200']) {
   assert.throws(() => Core.parseResearchView(`?research_view=${encodeURIComponent(bad)}`), /research_view/, bad);
 }
+assert.throws(() => Core.parseResearchView('?research_view=1,2,300,200&research_view=1,2,300,200'), /once/, 'research_view twice');
 assert.equal(Core.formatResearchView({ x: 579.47368, y: 358.7398, w: 120, h: 100 }), '579.5,358.7,120.0,100.0');
 assert.equal(Core.formatResearchView({ x: -0.04, y: 0, w: 50, h: 1 }), '0.0,0.0,50.0,1.0');
 assert.throws(() => Core.formatResearchView({ w: 1000 }), /finite/);
@@ -111,6 +112,13 @@ const mutations = [
   ['script bad sha', (s) => { s.code.scripts[0].sha256 = '0'; }, /sha256/],
   ['no scripts', (s) => { s.code.scripts = []; }, /non-empty/],
   ['code kind', (s) => { s.code.kind = 'git'; }, /resource_sha256/],
+  // P1-S acceptance F3.
+  ['script list missing one', (s) => { s.code.scripts.pop(); }, /must list exactly/],
+  ['script list extra one', (s) => { s.code.scripts.push({ ...s.code.scripts[0], path: 'js/sam/extra.js' }); }, /must list exactly/],
+  ['script list reordered', (s) => { s.code.scripts.reverse(); }, /must list exactly/],
+  ['script bytes not integer', (s) => { s.code.scripts[0].bytes = '12'; }, /bytes must be/],
+  ['dataset revision empty', (s) => { s.data[0].dataset_revision = ''; }, /dataset_revision must be/],
+  ['dataset stage missing', (s) => { delete s.data[0].stage; }, /missing stage|stage must be/],
 ];
 for (const [label, mutate, expected] of mutations) {
   const copy = clone(); mutate(copy);
@@ -131,7 +139,16 @@ const newCode = { ...current, scripts: { ...current.scripts, 'js/sam/research_la
 const codeResult = Core.compareScene(scene, newCode);
 assert.deepEqual(codeResult.dataErrors, []);
 assert.match(codeResult.codeNotes.join(), /research_layer\.js 与场景记录不同/);
-pass('compareScene: identical bytes clean; one flipped byte and a missing file refuse; newer script only noted');
+// F3: the version fields and byte counts are checked against the bytes fetched now.
+const edited = (mutate) => { const copy = clone(); mutate(copy); assert.deepEqual(Core.validateScene(copy), [], 'still well formed'); return Core.compareScene(copy, current); };
+assert.match(edited((s) => { s.data[0].dataset_revision = 'r0'; }).dataErrors.join(), /dataset_revision 记录 r0 现在 r1-2026-11-10/);
+assert.match(edited((s) => { s.data[0].stage = 'accepted'; }).dataErrors.join(), /stage 记录 accepted 现在 draft/);
+assert.match(edited((s) => { s.data[0].dataset_id = 'other'; }).dataErrors.join(), /dataset_id 记录 other/);
+assert.match(edited((s) => { s.data[2].bytes += 1; }).dataErrors.join(), /legacy_inventory .* 字节数 记录 \d+ 现在 \d+/);
+const scriptBytes = edited((s) => { s.code.scripts[1].bytes += 1; });
+assert.deepEqual(scriptBytes.dataErrors, []);
+assert.match(scriptBytes.codeNotes.join(), /legacy_fingerprint\.js 与场景记录不同/);
+pass('compareScene: identical bytes clean; one flipped byte and a missing file refuse; newer script only noted; F3 revision/stage/id/bytes refuse, script bytes noted');
 
 // ---- browser glue in a fake DOM --------------------------------------------
 function node(name) {
@@ -150,7 +167,13 @@ const all = (item) => [item].concat(...(item.children || []).filter((child) => t
 
 function harness(search, { prototypeOverrides = {} } = {}) {
   const errors = [];
-  const document = { head: node('head'), body: node('body'), createElement: (name) => node(name), createElementNS: (_ns, name) => node(name) };
+  const docListeners = {};
+  const hitShape = { getAttribute: (key) => (key === 'data-hit-for' ? 'hh1938-v3-breach-0611' : null) };
+  hitShape.closest = () => hitShape;
+  const document = { head: node('head'), body: node('body'), createElement: (name) => node(name), createElementNS: (_ns, name) => node(name),
+    addEventListener(type, callback, capture) { assert.equal(capture, true, `${type} listens in the capture phase`); docListeners[type] = callback; },
+    elementsFromPoint: () => [hitShape] };
+  const clock = { t: 0 };
   const svg = node('svg'); svg.querySelector = (selector) => svg.children.find((child) => selector === '#grp-sam-research' && child.id === 'grp-sam-research') || null;
   const riverParent = node('river-parent');
   riverParent.insertBefore = (child) => { child.getScreenCTM = () => ({ a: 1, b: 0, c: 0, d: 1 }); child.parentNode = riverParent; svg.appendChild(child); return child; };
@@ -172,13 +195,16 @@ function harness(search, { prototypeOverrides = {} } = {}) {
     stepTimelineNode(dir) { this.year += dir; this._animateCameraTo({ x: 9, y: 9, w: 400, h: 300 }); },
   }, prototypeOverrides);
   const hydroData = { rivers: [], lakes: [], labels: [] };
-  const app = Object.assign(Object.create(Controller.prototype), { year: 1938, camera: { x: 350, y: 215, w: 500, h: 420, zoom: 2 }, hydroData, grpRivers: rivers, projector: { toScreen: (x, y) => [x, y] }, _urlSyncArmed: true });
+  const dispatched = [];
+  const mapSvgNode = { contains: () => true, dispatchEvent: (event) => { dispatched.push(event.type); return true; } };
+  const app = Object.assign(Object.create(Controller.prototype), { year: 1938, camera: { x: 350, y: 215, w: 500, h: 420, zoom: 2 }, hydroData, grpRivers: rivers, projector: { toScreen: (x, y) => [x, y] }, _urlSyncArmed: true, svg: mapSvgNode, longPressTriggered: false });
   const files = { [V3]: v3, [SOURCES]: JSON.parse(fs.readFileSync(path.join(root, SOURCES), 'utf8')), [Core.INVENTORY_PATH]: JSON.parse(fs.readFileSync(path.join(root, Core.INVENTORY_PATH), 'utf8')), [PROV]: JSON.parse(fs.readFileSync(path.join(root, PROV), 'utf8')) };
   const window = {
     location: { search, href: `https://example.test/atlas/${search}`, pathname: '/atlas/' }, innerWidth: 1280, innerHeight: 800,
     HistoricalAtlasController: Controller, atlasApp: app, HYDRO_DATA: loadHydro(),
     SamResearchLayerCore: Core, SamResearchContract: Contract, SamLegacyFingerprint: LegacyFingerprint,
     addEventListener() {},
+    PointerEvent: function PointerEvent(type, init) { this.type = type; Object.assign(this, init); },
   };
   app.hydroData = window.HYDRO_DATA;
   const fetchFile = async (url) => {
@@ -187,11 +213,24 @@ function harness(search, { prototypeOverrides = {} } = {}) {
     return { ok: true, url, json: async () => JSON.parse(Buffer.from(bytes).toString('utf8')), arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) };
   };
   void files;
-  const context = { window, document, URL, URLSearchParams, Map, Set, Symbol, Promise, TextDecoder, TextEncoder, console: { error: (...args) => errors.push(args.map((v) => (typeof v === 'object' ? JSON.stringify(v) : v)).join(' ')) }, fetch: fetchFile };
+  const context = { performance: { now: () => clock.t }, window, document, URL, URLSearchParams, Map, Set, Symbol, Promise, TextDecoder, TextEncoder, console: { error: (...args) => errors.push(args.map((v) => (typeof v === 'object' ? JSON.stringify(v) : v)).join(' ')) }, fetch: fetchFile };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync(path.join(root, 'js/sam/research_layer.js'), 'utf8'), context, { filename: 'research_layer.js' });
   const panel = () => document.body.children.find((child) => child.id === 'sam-research-layer-status');
-  return { app, Controller, document, errors, calls, panel, window };
+  // One pointer press on the research shape: down at t, up after `hold` ms.
+  const press = (pointerType, hold, { longPressTriggered = false, move = 0 } = {}) => {
+    clock.t += 1000;
+    docListeners.pointerdown({ target: hitShape, isPrimary: true, clientX: 100, clientY: 100, pointerId: 1, pointerType });
+    clock.t += hold;
+    app.longPressTriggered = longPressTriggered;
+    let stopped = false;
+    docListeners.pointerup({ pointerId: 1, pointerType, clientX: 100 + move, clientY: 100, stopPropagation() { stopped = true; } });
+    app.longPressTriggered = false;
+    return stopped;
+  };
+  const selectedNow = () => app._urlStateParams().get('research_selected');
+  const closeSelection = () => { const close = all(panel()).find((item) => item.name === 'button' && item.textContent === '关闭出处'); if (close) close.listeners.click(); };
+  return { app, Controller, document, errors, calls, panel, window, press, selectedNow, closeSelection, dispatched };
 }
 function loadHydro() {
   const sandbox = { window: {} };
@@ -253,16 +292,55 @@ const BASE = `?year=1938&research=${V3}&research_sources=${SOURCES}&research_dat
     await flush();
     assert.match(all(missing.panel()).map((item) => item.textContent || '').join('\n'), /场景里选中的要素 hh1938-nope 不在当前数据或出处清单里/);
     assert.equal(missing.app._urlStateParams().has('research_selected'), false);
+    assert.ok(missing.calls.lastIndexOf('write') > missing.calls.indexOf('write'), 'URL rewritten right after the unknown id is dropped');
   }
   pass('glue: research_selected restored after load; unknown id reported and dropped from URL');
 
+  // F1 (Sam「都照建议」): tap selects the research shape, a touch long press is left to upstream
+  {
+    const h = harness(`${BASE}&research_view=579.5,358.7,120.0,100.0`);
+    await flush();
+    assert.equal(h.press('touch', 80), true, 'short tap is taken from upstream');
+    assert.equal(h.selectedNow(), 'hh1938-v3-breach-0611');
+    assert.deepEqual(h.dispatched, ['pointercancel'], 'upstream gets a pointercancel instead');
+    h.closeSelection();
+    assert.equal(h.selectedNow(), null);
+    assert.equal(h.press('touch', 900), false, 'long press 900 ms is not taken');
+    assert.equal(h.selectedNow(), null, 'long press does not select');
+    assert.equal(h.press('touch', 450), false, 'at the 450 ms guard it is left to upstream');
+    assert.equal(h.press('touch', 200, { longPressTriggered: true }), false, 'upstream long press already fired');
+    assert.equal(h.selectedNow(), null);
+    assert.equal(h.press('touch', 80, { move: 10 }), false, 'a drag is not a tap');
+    assert.equal(h.press('mouse', 900), true, 'mouse has no upstream long press: a slow click still selects');
+    assert.equal(h.selectedNow(), 'hh1938-v3-breach-0611');
+    assert.deepEqual(h.dispatched, ['pointercancel', 'pointercancel']);
+  }
+  pass('glue F1: touch tap selects (upstream gets pointercancel); touch hold ≥450 ms or after upstream long press, and drags, are left to upstream; slow mouse click selects');
+
+  // lock covers year changes only: person journeys and custom routes move with the story
+  {
+    const h = harness(`${BASE}&research_view=579.5,358.7,120.0,100.0`);
+    h.app.activePerson = { profiles: [] };
+    h.app.stepTimelineNode(1);
+    assert.equal(h.app.camera.w, 400, 'person stepping re-frames as upstream');
+    h.app.activePerson = null; h.app.activeCustomRoute = { stops: [] };
+    h.app.camera = { x: 579.5, y: 358.7, w: 120, h: 100, zoom: 1000 / 120 };
+    h.app.stepTimelineNode(1);
+    assert.equal(h.app.camera.w, 400, 'custom route stepping re-frames as upstream');
+    h.app.activeCustomRoute = null;
+    h.app.camera = { x: 579.5, y: 358.7, w: 120, h: 100, zoom: 1000 / 120 };
+    h.app.stepTimelineNode(1);
+    assert.equal(h.app.camera.w, 120, 'plain year step stays locked');
+  }
+  pass('glue: view lock only for year changes, not person or custom-route stepping');
+
   // malformed view/flags fail closed with a visible configuration error, URL untouched
-  for (const bad of ['&research_view=1,2,3', '&research_view=1,2,10,10', '&research_visible=1', '&research_view_lock=no']) {
+  for (const bad of ['&research_view=1,2,3', '&research_view=1,2,10,10', '&research_view=1,2,300,200&research_view=1,2,300,200', '&research_visible=1', '&research_view_lock=no']) {
     const h = harness(BASE + bad);
     assert.ok(h.errors.some((message) => message.includes('配置错误')), bad);
     assert.equal(h.app._urlStateParams().toString(), 'year=1938', `${bad}: no research wrapper`);
   }
-  pass('glue: 4 malformed view/flag params -> 配置错误, no wrapper');
+  pass('glue: 5 malformed view/flag params -> 配置错误, no wrapper');
 
   // missing camera/timeline methods -> incompatible, nothing wrapped
   {

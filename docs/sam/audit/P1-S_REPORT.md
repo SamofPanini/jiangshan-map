@@ -2,7 +2,8 @@
 
 - 来源：Sam 2027-01-02 13:27 JST「已完成合并，确认后可回到之前的规划推进」；频道派发本线程（P1-S 浏览器端年份切换、视口与恢复）。没有单独的任务单，验收口径按 §2 从 ROADMAP 与既有记录推出，写在本报告里。
 - 执行：频道执行线程，2027-01-02；基线 main `146ff902a08e97d50a8a9540d19a8ef2c4c7a0f6`（上游 d138671 并入）；分支 `claude/project-thread-hbpntz`
-- 状态：**待验收**。未合入 main，未推 main，未开 PR，未发布。
+- 提交：`d889445`（第一段）→ 本次返工提交（验收 B 的四处与锁的范围，见 §9）
+- 状态：**返工完成，待复验**。未合入 main，未推 main，未开 PR，未发布。
 
 ## 0. 开工前：新 main 与门槛
 
@@ -189,3 +190,42 @@ DISPLAY=:99 node p1s_years_timing.js   # 计时一段另需 main 的工作树在
 ```
 
 本线程的截图在项目共享文件夹 `p1s-review/` 下，不进 git。
+
+## 9. 验收 B 后的返工（2027-01-02）
+
+验收记录：分支 `claude/project-thread-dmu17i` @ `e02fd94` 的 [P1-S_acceptance.md](./P1-S_acceptance.md)（在那条分支上）。Sam 对验收两问答「都照建议」（2027-01-02 15:56 JST）：长按只走上游溯源、研究要素靠轻触选中；四处先在执行分支补一个提交修掉再复验。验收对 D-S1–D-S6 都同意，另建议锁视域只管换年份。
+
+### 9.1 改了什么
+
+| 验收项 | 改法 |
+|---|---|
+| F1 触摸长按同时选中研究要素又开上游溯源 | 触摸按住 450 ms 及以上、或抬起时上游已置 `longPressTriggered`，都不再选中研究要素，交给上游（上游长按在 460 ms 触发）。鼠标没有上游长按，慢点仍选中。轻触、双击照旧只选中研究要素 |
+| F2 加载失败提示盖住搜索结果第一条 | 搜索结果列表 `#map-search-results` 打开（没有 `is-hidden`）时提示隐藏，关上后再出现；用 `MutationObserver` 看它的 class。位置不变 |
+| F3 场景文件版本字段不核对 | 读回时从**重新取到的**数据集字节里解出 `meta`，`dataset_id`、`dataset_revision`、`stage` 与文件不符就拒绝；四份数据的字节数不符也拒绝；`code.scripts` 必须恰好是四个研究脚本、按加载顺序，缺、多、换序都在校验阶段拒绝；脚本字节数不同与哈希不同一样只提示。恢复提示改为「数据的哈希、字节数与版本一致，四个研究脚本的哈希与字节数一致」，脚本不同时改说「研究脚本与记录不同」并列出 |
+| F6 官网链接漏掉四个新参数 | `atlas-wrapper-guard` 的 `buildOfficialUrl` 改为删掉 `research` 和所有以 `research_` 开头的键，以后加参数也不会漏；`researcher` 这类名字不受影响。上游原有的 `embed`、`from`、`to`、`lock`、`autoplay` 照删 |
+| 锁的范围（D-S2） | 人物行迹（`activePerson`）与自定义路线（`activeCustomRoute`）下的逐步浏览不锁，镜头照上游跟着走；只锁换年份 |
+
+验收 §4 末尾的小项也顺手改了两处：`research_view` 写两次改为拒绝（与三个标志口径一致）；网址里的 `research_selected` 指向不存在的要素时，放弃选中后立即重写网址，不等下一次同步。`trace=` 与研究视域一起打开时 820 宽上视域被上游溯源面板推移的问题没有改，仍记为不是精确还原。
+
+### 9.2 验证
+
+| 项 | 结果 |
+|---|---|
+| `research_scene.test.js` | 11 → 13 组：`validateScene` 变更 20 → 26 种全抓；`compareScene` 新增版本号、阶段、id、字节数四种拒绝与脚本字节数提示；胶水层新增 F1（触摸轻触选中并给上游发 `pointercancel`；按住 900 ms、恰 450 ms、上游已触发长按、拖动 10 px 都不选；鼠标慢点 900 ms 选中）与锁的范围（人物、路线放行，换年份锁住）；坏参数 4 → 5 种 |
+| `upstream_intake_loader.test.js` | 新增：官网链接清掉八个研究参数和一个假想的 `research_future`，保留 `researcher`；搜索结果打开时失败提示 `visibility:hidden`、关上时 `visible`（四个脚本逐个拦） |
+| `P1-S_mutants.js` | 24 → 35 个，`35/35 caught; files restored byte for byte` |
+| `node --test scripts/sam/*.test.js` | 10/10 |
+| ci.yml 上游检查、`validate_atlas.js`、`perf_budget.js --check` | 全 exit 0；首屏同步脚本 342.3 KB / 345.3 KB，与 main 相同 |
+| `accepted_provenance.js --check`、Python 回归、三份示例包 | 同 §0：记录 OK、只有已知失败、各 27 条；`--baseline de094a0` 仍 `errors=1` |
+
+WebKit（同 §4.2 环境）：
+
+- **触摸（`p1s_touch.js`）。** 验收指出 WebKitGTK 的 WebDriver 把 `pointerType: touch` 当鼠标发，所以触摸改用页内合成的 `PointerEvent(pointerType:'touch')`，点在上游 `.ev-hit` 压着研究要素的位置，分支与 main 对照。1440 与 447 两个宽度结果相同：轻触 80 ms，分支选中 `hh1938-v3-breach-0611`、年份 1938 不变，main 跳到 1930；按住 900 ms，分支与 main 一样只开溯源（`trace=113.631,34.751`），分支不再选中；双击，分支只选中、年份不变，main 跳到 1930 并开溯源。三种情况下上游的指针表都清空，没有残留的拖动和长按状态。
+- **提示与搜索结果（验收的 `notice_search.js`，与本线程的 `p1s_notice_search.js`）。** 拦掉 `research_layer.js` 后在搜索框输入「开封」：1440 与 447 上 12 条结果中心点都不再被提示盖住；提示在结果打开时隐藏，清空搜索、结果关上后重新出现。
+- **`p1s_browser.js`。** 加了 F3 的三种读回（改 `dataset_revision`、改 `bytes`、删一条脚本记录）都被拒绝且页面不跳，恢复提示含新的措辞：1440×900 为 34/34，820×1180 为 40/40，447×844 为 40/40。
+
+示例场景文件 `P1-S_sample_scene.json` 用返工后的代码重新导出，`validateScene` 无错，`compareScene` 数据与脚本都一致。
+
+### 9.3 仍然没测、没解决的
+
+§7 的各项照旧：Safari、iPad／iPhone 实机（触摸这次仍是页内合成，不是真手指）、Chromium、官方 `audit_layout.js`（分支未经 CI）、真实文件对话框与下载、局域网 http 导出、镜像主机上的官网横幅（F6 只在 Node 里跑了页里的函数）。450 ms 的门槛是按上游 460 ms 的计时器定的，上游改这个数时要一起改。人物和路线下不锁这一条是读代码后按验收建议改的，测试只在假控制器里验了放行，没有在浏览器里走一遍人物行迹。

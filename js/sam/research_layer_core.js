@@ -311,8 +311,10 @@
   // viewBox). The map keeps its aspect ratio, so a restored box is fitted into the
   // new screen: the recorded area stays fully visible on another device.
   function parseResearchView(search) {
-    const value = new URLSearchParams(search || '').get('research_view');
-    if (value === null) return null;
+    const values = new URLSearchParams(search || '').getAll('research_view');
+    if (values.length === 0) return null;
+    if (values.length > 1) throw new Error('research_view must appear once');
+    const value = values[0];
     const parts = value.split(',');
     if (parts.length !== 4 || parts.some((part) => !/^-?\d+(?:\.\d+)?$/.test(part))) throw new Error('research_view must be x,y,w,h (four plain decimal numbers)');
     const [x, y, w, h] = parts.map(Number);
@@ -354,6 +356,9 @@
   const CODE_KEYS = ['kind', 'note', 'scripts', 'upstream_assets'];
   const CODE_NOTE = '静态页面拿不到 git 提交号；scripts 为浏览器取到的研究脚本字节的 sha256，不是 git 版本';
   const INVENTORY_PATH = 'docs/sam/audit/hydro_inventory_d138671.json';
+  // The four research scripts, in the order index.html's intake loads them. A scene
+  // records exactly these, so a missing or extra entry cannot pass as "consistent".
+  const RESEARCH_SCRIPTS = ['scripts/sam/research_contract.js', 'js/sam/legacy_fingerprint.js', 'js/sam/research_layer_core.js', 'js/sam/research_layer.js'];
 
   // What a query means as a scene. Shared by export (state from the live app is
   // checked against its own URL) and restore (state in a file must match its query).
@@ -445,6 +450,7 @@
         if (!DATA_ROLES.includes(entry.role)) errors.push(`${where}: unknown role ${entry.role}`);
         if (typeof entry.sha256 !== 'string' || !SHA256.test(entry.sha256)) errors.push(`${where}: sha256 must be 64 lowercase hex`);
         if (!Number.isInteger(entry.bytes) || entry.bytes < 0) errors.push(`${where}: bytes must be a non-negative integer`);
+        if (entry.role === 'dataset') for (const key of ['dataset_id', 'dataset_revision', 'stage']) if (typeof entry[key] !== 'string' || entry[key] === '') errors.push(`${where}: ${key} must be a non-empty string`);
         if (meaning && DATA_ROLES.includes(entry.role) && meaning.paths[entry.role] !== entry.path) errors.push(`${where}: path ${entry.path} does not match query (${meaning.paths[entry.role]})`);
       });
       if (meaning) for (const role of DATA_ROLES) if (meaning.paths[role] !== null && !roles.includes(role)) errors.push(`data: missing ${role}`);
@@ -457,9 +463,11 @@
       else scene.code.scripts.forEach((script, index) => {
         if (!isObj(script)) { errors.push(`/code/scripts/${index} must be an object`); return; }
         exactKeys(script, ['path', 'sha256', 'bytes'], `/code/scripts/${index}`);
+        if (!Number.isInteger(script.bytes) || script.bytes < 0) errors.push(`/code/scripts/${index}: bytes must be a non-negative integer`);
         if (typeof script.sha256 !== 'string' || !SHA256.test(script.sha256)) errors.push(`/code/scripts/${index}: sha256 must be 64 lowercase hex`);
         if (typeof script.path !== 'string' || !/^[A-Za-z0-9_./-]+\.js$/.test(script.path) || script.path.split('/').includes('..')) errors.push(`/code/scripts/${index}: path must be a repository-relative .js path`);
       });
+      if (Array.isArray(scene.code.scripts) && JSON.stringify(scene.code.scripts.map((script) => script && script.path)) !== JSON.stringify(RESEARCH_SCRIPTS)) errors.push(`code.scripts must list exactly ${RESEARCH_SCRIPTS.join(', ')} in that order`);
       if (!Array.isArray(scene.code.upstream_assets) || scene.code.upstream_assets.some((asset) => typeof asset !== 'string')) errors.push('code.upstream_assets must be an array of strings');
     }
     return errors;
@@ -485,17 +493,25 @@
       if (!(bytes instanceof Uint8Array)) { dataErrors.push(`${entry.role} ${entry.path} 取不到`); continue; }
       const now = sha256Hex(bytes);
       if (now !== entry.sha256) dataErrors.push(`${entry.role} ${entry.path} sha256 记录 ${entry.sha256.slice(0, 12)}… 现在 ${now.slice(0, 12)}…`);
+      if (bytes.length !== entry.bytes) dataErrors.push(`${entry.role} ${entry.path} 字节数 记录 ${entry.bytes} 现在 ${bytes.length}`);
+      if (entry.role === 'dataset') {
+        // The interpretation version is read from the bytes fetched now, not trusted from the file.
+        let meta = null;
+        try { meta = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)).meta || null; } catch (_) { meta = null; }
+        if (!meta) dataErrors.push(`dataset ${entry.path} 读不出 meta`);
+        else for (const key of ['dataset_id', 'dataset_revision', 'stage']) if (meta[key] !== entry[key]) dataErrors.push(`dataset ${key} 记录 ${entry[key]} 现在 ${meta[key]}`);
+      }
     }
     for (const script of scene.code.scripts) {
       const bytes = current.scripts && current.scripts[script.path];
       if (!(bytes instanceof Uint8Array)) { codeNotes.push(`${script.path} 现在没有加载`); continue; }
       const now = sha256Hex(bytes);
-      if (now !== script.sha256) codeNotes.push(`${script.path} 与场景记录不同（${script.sha256.slice(0, 12)}… → ${now.slice(0, 12)}…）`);
+      if (now !== script.sha256 || bytes.length !== script.bytes) codeNotes.push(`${script.path} 与场景记录不同（${script.sha256.slice(0, 12)}…/${script.bytes} 字节 → ${now.slice(0, 12)}…/${bytes.length} 字节）`);
     }
     return { dataErrors, codeNotes };
   }
 
-  const api = { parseResearchParams, checkProvenanceManifest, provenanceFactText, provenanceSummary, parseResearchDate, isFeatureVisible, computeVisible, effectiveSpan, observedStateOn, isObservedVisibleOn, observedLabel, isFrontVisibleOn, frontLabel, pointMarks, featureLabelAnchor, researchMarkerScale, computeSuppressed, checkLegacyDrift, researchMask, featurePathData, SCENE_FORMAT, SCENE_VERSION, INVENTORY_PATH, sha256Hex, parseResearchView, formatResearchView, parseSceneFlags, sceneStateFromQuery, buildScene, validateScene, compareScene };
+  const api = { parseResearchParams, checkProvenanceManifest, provenanceFactText, provenanceSummary, parseResearchDate, isFeatureVisible, computeVisible, effectiveSpan, observedStateOn, isObservedVisibleOn, observedLabel, isFrontVisibleOn, frontLabel, pointMarks, featureLabelAnchor, researchMarkerScale, computeSuppressed, checkLegacyDrift, researchMask, featurePathData, SCENE_FORMAT, SCENE_VERSION, INVENTORY_PATH, RESEARCH_SCRIPTS, sha256Hex, parseResearchView, formatResearchView, parseSceneFlags, sceneStateFromQuery, buildScene, validateScene, compareScene };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.SamResearchLayerCore = api;
 })(globalThis);

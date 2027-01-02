@@ -41,6 +41,18 @@ const MUTANTS = [
   ['L11 stepTimelineNode not required', LAYER, SCENE, "'_frameMilestoneAnchors', 'stepTimelineNode'];", "'_frameMilestoneAnchors'];"],
   ['H1 failed intake drops research_view', HTML, ALL, "'research_provenance', 'research_view', 'research_visible'", "'research_provenance', 'research_visible'"],
   ['H2 failure notice back at bottom:100px', HTML, ALL, "status.style.cssText = 'position:fixed;left:8px;top:' + top + 'px;", "status.style.cssText = 'position:fixed;left:8px;bottom:100px;"],
+  // Acceptance B fixes (Sam 2027-01-02「都照建议」).
+  ['F1a touch long press selects again', LAYER, SCENE, "if (press.pointerType === 'touch' && ((app && app.longPressTriggered) || now() - press.time >= LONG_PRESS_MS)) return;", ''],
+  ['F1b only upstream flag guards long press', LAYER, SCENE, '((app && app.longPressTriggered) || now() - press.time >= LONG_PRESS_MS)', '(app && app.longPressTriggered)'],
+  ['F2 notice ignores open search results', HTML, ALL, "status.style.visibility = results && results.classList && !results.classList.contains('is-hidden') ? 'hidden' : 'visible';", "status.style.visibility = 'visible';"],
+  ['F3a dataset revision not compared', CORE, SCENE, "for (const key of ['dataset_id', 'dataset_revision', 'stage']) if (meta[key] !== entry[key]) dataErrors.push(", "for (const key of ['dataset_id', 'stage']) if (meta[key] !== entry[key]) dataErrors.push("],
+  ['F3b byte count not compared', CORE, SCENE, 'if (bytes.length !== entry.bytes) dataErrors.push(', 'if (false) dataErrors.push('],
+  ['F3c script list not enforced', CORE, SCENE, 'JSON.stringify(scene.code.scripts.map((script) => script && script.path)) !== JSON.stringify(RESEARCH_SCRIPTS)', 'false'],
+  ['F6a official URL keeps new research params', HTML, ALL, "if (k === 'research' || k.indexOf('research_') === 0) q.delete(k);", "if (['research', 'research_sources', 'research_date', 'research_provenance'].indexOf(k) !== -1) q.delete(k);"],
+  ['F6b official URL strips research-like names', HTML, ALL, "k === 'research' || k.indexOf('research_') === 0", "k.indexOf('research') === 0"],
+  ['S1 lock also freezes person stepping', LAYER, SCENE, '    if (this.activePerson || this.activeCustomRoute) return originalStepTimelineNode.apply(this, args);\n', ''],
+  ['S2 research_view twice accepted', CORE, SCENE, "if (values.length > 1) throw new Error('research_view must appear once');", ''],
+  ['S3 unknown selection not dropped from URL at once', LAYER, SCENE, "        if (window.atlasApp && window.atlasApp._urlSyncArmed) window.atlasApp._writeUrlState();\n", ''],
 ];
 const only = process.argv.slice(2);
 const selected = only.length ? MUTANTS.filter(([label]) => only.some((prefix) => label.startsWith(prefix))) : MUTANTS;

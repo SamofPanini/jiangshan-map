@@ -38,7 +38,7 @@
   const narrow = typeof window.innerWidth === 'number' && window.innerWidth <= 900;
   const state = { ready: false, enabled: flags.layerVisible, viewLock: flags.viewLock, collapsed: narrow && flags.selected === null, dataset: null, sources: null, inventory: null, researchDate, error: parsed.error, errors: [], provenance: null, provenanceError: null, selected: null, pendingSelected: flags.selected, loaded: null, sceneNote: null };
   const wantsProvenance = Boolean(parsed.provenancePath);
-  const RESEARCH_SCRIPTS = ['scripts/sam/research_contract.js', 'js/sam/legacy_fingerprint.js', 'js/sam/research_layer_core.js', 'js/sam/research_layer.js'];
+  const RESEARCH_SCRIPTS = Core.RESEARCH_SCRIPTS;
   let panel;
   try {
     const note = window.sessionStorage && window.sessionStorage.getItem('samSceneRestoreNote');
@@ -263,7 +263,7 @@
     const { dataErrors, codeNotes } = Core.compareScene(scene, current);
     if (dataErrors.length) { setSceneNote(`读回失败：数据与场景记录不一致，不恢复\n${dataErrors.join('\n')}`); return; }
     try {
-      if (window.sessionStorage) window.sessionStorage.setItem('samSceneRestoreNote', codeNotes.length ? `已按场景恢复（${scene.created_at}）；研究脚本与记录不同：\n${codeNotes.join('\n')}` : `已按场景恢复（${scene.created_at}），数据与脚本哈希一致`);
+      if (window.sessionStorage) window.sessionStorage.setItem('samSceneRestoreNote', codeNotes.length ? `已按场景恢复（${scene.created_at}）；数据的哈希、字节数与版本一致；研究脚本与记录不同：\n${codeNotes.join('\n')}` : `已按场景恢复（${scene.created_at}）；数据的哈希、字节数与版本一致，四个研究脚本的哈希与字节数一致`);
     } catch (_) { /* note is optional */ }
     window.location.assign(`${window.location.pathname}?${scene.query}`);
   }
@@ -322,6 +322,9 @@
   let timelineStepDepth = 0;
   const originalStepTimelineNode = Controller.prototype.stepTimelineNode;
   const wrappedStepTimelineNode = function wrappedStepTimelineNode(...args) {
+    // Only year changes are locked: stepping through a person's journey or a custom
+    // route moves the camera with the story, as upstream does.
+    if (this.activePerson || this.activeCustomRoute) return originalStepTimelineNode.apply(this, args);
     timelineStepDepth += 1;
     try { return originalStepTimelineNode.apply(this, args); } finally { timelineStepDepth -= 1; }
   };
@@ -366,6 +369,8 @@
   // instead of the pointerup, which clears its drag state without acting on the tap.
   if (wantsProvenance && typeof document.addEventListener === 'function') {
     let pressed = null;
+    const LONG_PRESS_MS = 450;
+    const now = () => (typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now());
     const mapSvg = () => { const app = window.atlasApp; return app && app.svg ? app.svg : null; };
     const researchHit = (x, y) => {
       const svg = mapSvg();
@@ -380,13 +385,18 @@
     };
     document.addEventListener('pointerdown', (event) => {
       const svg = mapSvg();
-      pressed = svg && event.isPrimary !== false && svg.contains(event.target) ? { x: event.clientX, y: event.clientY, pointerId: event.pointerId, pointerType: event.pointerType } : null;
+      pressed = svg && event.isPrimary !== false && svg.contains(event.target) ? { x: event.clientX, y: event.clientY, pointerId: event.pointerId, pointerType: event.pointerType, time: now() } : null;
     }, true);
     document.addEventListener('pointerup', (event) => {
       const press = pressed;
       pressed = null;
       if (!press || event.pointerId !== press.pointerId || !state.provenance) return;
       if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6) return;
+      // P1-S acceptance F1 (Sam 2027-01-02「都照建议」): a touch long press belongs to
+      // upstream (trace the place); research shapes are selected by a short tap only.
+      // Upstream fires its long press at 460 ms; anything held 450 ms or longer is left to it.
+      const app = window.atlasApp;
+      if (press.pointerType === 'touch' && ((app && app.longPressTriggered) || now() - press.time >= LONG_PRESS_MS)) return;
       const id = researchHit(event.clientX, event.clientY);
       if (!id) return;
       event.stopPropagation();
@@ -600,6 +610,8 @@
         if (state.provenance && dataset.features.some((feature) => feature.id === state.pendingSelected)) state.selected = state.pendingSelected;
         else state.sceneNote = `场景里选中的要素 ${state.pendingSelected} 不在当前数据或出处清单里，未恢复选中`;
         state.pendingSelected = null;
+        // Rewrite the URL now, so a copied link does not carry an id that was not restored.
+        if (window.atlasApp && window.atlasApp._urlSyncArmed) window.atlasApp._writeUrlState();
       }
       const refresh = () => { const app = window.atlasApp; if (app) { app._buildTerrainRivers(); if (typeof app._rescaleSvgTypography === 'function') app._rescaleSvgTypography(); } renderPanel(); };
       if (window.atlasApp) refresh(); else window.addEventListener('DOMContentLoaded', refresh, { once: true });
