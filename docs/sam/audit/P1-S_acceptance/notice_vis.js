@@ -1,0 +1,15 @@
+const {S, sleep, ctl} = require('../P1-S_browser/wd.js');
+const [W,H,PORT]=[+process.argv[2],+process.argv[3],+(process.argv[4]||8765)];
+const Q='year=1938&research=data/sam/huanghe1938/huanghe1938_bmap_v3.geojson&research_sources=data/sam/huanghe1938/fronts_sources.json&research_provenance=data/sam/huanghe1938/provenance_v3.json';
+const st=`const n=document.getElementById('sam-research-load-error'); const r=document.getElementById('map-search-results'); const nb=n.getBoundingClientRect(); const x=nb.left+20, y=nb.top+nb.height/2; const t=document.elementFromPoint(x,y); return {vis:getComputedStyle(n).visibility, resultsOpen: !r.classList.contains('is-hidden'), topAtNotice: t ? (t.id||t.className||t.tagName).toString().slice(0,40) : null, topText: t ? t.textContent.trim().slice(0,20) : null};`;
+(async()=>{ await ctl(PORT,'block=research_layer\\.js'); const s=await S.create(W,H); try{ await s.go(`http://127.0.0.1:${PORT}/index.html?`+Q); await sleep(5000);
+ const a=await s.js(st);
+ const el=(await s.find('#inp-map-search'))[0]; await s.click(el).catch(()=>{}); await s.call?.('POST',''); 
+ await s.js('const i=document.getElementById("inp-map-search"); i.focus(); i.value="开封"; i.dispatchEvent(new Event("input",{bubbles:true}));'); await sleep(1500);
+ const b=await s.js(st); await s.shot(`/tmp/p1s-acc/out/notice_search_open_${W}_${PORT}.png`);
+ await s.js('const c=document.getElementById("act-clear-search"); if(c) c.click(); else { const i=document.getElementById("inp-map-search"); i.value=""; i.dispatchEvent(new Event("input",{bubbles:true})); }'); await sleep(1000);
+ const c=await s.js(st);
+ await s.js('document.activeElement && document.activeElement.blur(); document.body.dispatchEvent(new Event("pointerdown",{bubbles:true}));'); await sleep(800);
+ const d=await s.js(st);
+ console.log(W, PORT, JSON.stringify({before:a, typed:b, cleared:c, blurred:d}));
+ } finally { await s.quit(); await ctl(PORT,''); } })();

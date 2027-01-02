@@ -326,7 +326,14 @@ async function geomGroup(s, label) {
         ['data.bytes wrong, sha right', (x) => { x.data[0].bytes += 1; }],
         ['query carries upstream trace= too', (x) => { x.query += '&trace=114.6%2C34.2'; }],
         ['research script sha changed (should restore with note)', (x) => { x.code.scripts[3].sha256 = 'f'.repeat(64); }],
-        ['one script entry dropped (should restore)', (x) => { x.code.scripts.pop(); }],
+        ['one script entry dropped', (x) => { x.code.scripts.pop(); }],
+        ['dataset_revision edited', (x) => { x.data[0].dataset_revision = 'r9-edited'; }],
+        ['stage edited', (x) => { x.data[0].stage = 'accepted'; }],
+        ['dataset_id edited', (x) => { x.data[0].dataset_id = 'other'; }],
+        ['provenance bytes wrong', (x) => { x.data.find((d) => d.role === 'provenance').bytes -= 1; }],
+        ['scripts reordered', (x) => { x.code.scripts.reverse(); }],
+        ['extra script', (x) => { x.code.scripts.push({path: 'js/app.js', sha256: 'a'.repeat(64), bytes: 1}); }],
+        ['script bytes changed only', (x) => { x.code.scripts[0].bytes += 1; }],
       ];
       for (const [label, mut, raw] of cases) {
         const obj = clone(); if (mut) mut(obj);

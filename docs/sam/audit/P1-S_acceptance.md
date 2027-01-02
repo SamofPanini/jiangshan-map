@@ -4,7 +4,7 @@
 - 验收方：频道验收线程，2027-01-02，只读复核；本记录在分支 `claude/project-thread-dmu17i`，不改执行分支、不合入、不推 main、不发布
 - 来源：Sam 2027-01-02「已完成合并，确认后可回到之前的规划推进」；频道派单
 
-## 判定：B（主体通过，四处小修后复验）
+## 判定：B（主体通过，四处小修后复验）→ 复验后 A（见 §9）
 
 功能主体都复现成立：研究网址就是场景、换年份锁住视域、场景文件导出与读回、状态栏不再压住年份按钮和时间轴、研究要素在上游事件标记下面也点得开。门槛与 main 一致，改动只在 P1-S 范围内，出处清单和已验收记录没动，打开研究层的计时在 15% 线内。
 
@@ -170,3 +170,96 @@ node timing.js 7 15; node timing.js 7 100; node timing.js 7 15 447 844
 ```
 
 `acc_browser.js` 里有几项在窄屏上会报 FAIL，是测试本身的局限，不是分支的问题：窄屏状态栏默认收起，读不到「配置错误」原文和两个勾（展开后确认是「配置错误」，`extra.js` 第 2 段）；桌面年表在窄屏上不可点（改用手机年表，`extra.js` 第 1 段）。`canvas-br-dock`、时间轴手柄本身 `pointer-events:none`，「可点到」检查已跳过它们。
+
+## 9. 复验：返工提交 `73c08b6`（2027-01-02）
+
+- 对象：执行分支 `claude/project-thread-hbpntz` @ `73c08b6f`（父提交 `d889445`），报告 §9；Sam 2027-01-02「都照建议」：长按只走上游溯源、研究要素靠轻触选中；四处先修再复验；锁视域只管换年份
+- 环境与方法同 §3：WebKitGTK 2.52、三种屏宽、本线程自写的脚本；截图在共享文件夹 `p1s-acceptance/rework/`
+
+### 9.0 判定：A
+
+四处问题都按建议修好，用上次的反例重跑全部转正；新加的几条要求也都成立。门槛与 main 一致，改动仍在 P1-S 范围内，打开研究层的计时在线内。剩一条窄窗口（§9.2 F1 的 450–460 ms），和 main 上原有的行为相同、不比 main 差，不拦合入，建议记进第二段或真机测试时一起看。合入与否由频道问 Sam。
+
+### 9.1 门槛与范围
+
+| 项 | main `146ff90` | 分支 `73c08b6` |
+|---|---|---|
+| ci.yml 上游检查 12 项、`perf_budget.js --check`、`validate_atlas.js` | 全 exit 0 | 全 exit 0 |
+| `audit_layout.js --check` | 本机无 Chrome，跑不了；以 main 的 CI 为准 | 同左，分支未经 CI |
+| `node --test scripts/sam/*.test.js` | 9/9 | 10/10 |
+| `accepted_provenance.js --check` | `ACCEPTED RECORD OK entries=1` | 同左 |
+| Python 回归 | 只有登记过的 v3 跨机器逐字节失败 | 同左 |
+| 三份示例包，带与不带 `--baseline e9145ff` | 各 `PUBLISH REFUSED errors=0 blocks=27` | 同左 |
+| `--baseline de094a0` | `errors=1` | 同左 |
+| `P1-S_mutants.js` | — | `35/35 caught; files restored byte for byte` |
+
+与 dda2fd2 的失败清单对照没有新增失败。返工提交改 11 个文件，仍只在 `js/sam/`、`scripts/sam/`、`docs/sam/` 和 `index.html` 之内；`index.html` 这次除了 intake 段，还改了 `atlas-wrapper-guard` 里 `buildOfficialUrl` 的两行（F6 要改的正是这里，是 MAP-29 时本 fork 自己加的清洗名单）。`js/app.js`、`css/`、`data/`、出处清单和已验收记录仍零改动，分支仍直接长在 main 上、无冲突。本节表里的门槛是在本地分支名下跑的（CI 同样先 `git switch -c`），`gates.sh` 里 `node --test` 也改成了与 CI 一样的通配写法。
+
+### 9.2 四处修复，用上次的反例重跑
+
+**F1 长按。** 关于「用真正的触摸事件」：本环境给不出浏览器认的真触摸。WebKitGTK 的 WebDriver 把 `pointerType: touch` 照样发成鼠标，加上 `GTK_TEST_TOUCHSCREEN=1` 启动也一样（页面记到的仍是 `pointerdown:mouse`），Xvfb 本身也没有触摸设备。所以这次仍用页内合成的 `PointerEvent(pointerType:'touch')`，打在上游 `.ev-hit` 压着研究要素的那一点，分支与 main 对照。这种事件不是浏览器认的真触摸，真手指要等 iPad 或手机实测。
+
+| 按住时长 | 分支 `73c08b6` | main |
+|---|---|---|
+| 80 ms 轻触 | 选中研究要素，年份 1938 不变 | 年份跳 1930 |
+| 300 ms、440 ms | 选中研究要素，年份不变 | 年份跳 1930 |
+| 455 ms | 不选中，年份跳 1930 | 年份跳 1930 |
+| 600 ms、900 ms | 只开上游溯源（`trace=113.631,34.751`），不选中 | 同左 |
+| 双击 | 只选中，年份不变 | 年份跳 1930 并开溯源 |
+
+1440 与 447 结果相同；每种情况结束后，上游的指针表都清空，没有残留的拖动、双指或长按状态。首轮的问题（按住 900 ms 既选中又开溯源）已经没有了。
+
+剩下的窄窗口：分支按 450 ms 让给上游，上游的长按计时器要到 460 ms 才触发。按住时长刚好落在这 10 ms 里的一下，两边都不接：研究要素不选，上游也还没走长按，结果落到上游的轻触分支，年份跳 1930。这就是 main 上原来的行为，不比 main 差；但研究网址下这一下本应有个结果。建议第二段顺手改：在这个窗口里照样拦下上游的 `pointerup`，只是不选研究要素；或者直接看上游长按计时器是否还在。手指按到恰好这个时长的概率不高，所以不拦合入。
+
+**F2 失败提示与搜索结果。** 三个宽度各拦掉 `research_layer.js` 后：打开时提示可见；在搜索框输入「开封」，结果列表打开，提示变为 `visibility:hidden`，提示那一点最上层是结果条目本身（1440 上是「Kaifeng」那一条）；清空搜索框时上游会换成推荐列表，结果框仍开着，提示仍隐藏；点别处关掉结果框后，提示重新出现。第一条结果不再被盖住。
+
+**F3 场景文件。** 上次的 18 种读回全部重跑，结论不变；新加 8 种：
+
+| 改动 | 首轮 `d889445` | 返工 `73c08b6` |
+|---|---|---|
+| 删掉一条脚本记录 | 恢复，且说「哈希一致」 | 拒绝（脚本必须恰好是四个、按加载顺序） |
+| 脚本换序；多一个脚本 | — | 拒绝 |
+| `data.bytes` 改错、哈希没改 | 恢复 | 拒绝 |
+| 出处清单字节数改错 | — | 拒绝 |
+| `dataset_revision`、`stage`、`dataset_id` 各改一次 | 恢复 | 拒绝（从重新取到的数据字节里读 `meta` 再比） |
+| 只改一个脚本的字节数 | — | 恢复，提示「研究脚本与记录不同」（D-S3） |
+
+好文件照常恢复，提示改为「数据的哈希、字节数与版本一致，四个研究脚本的哈希与字节数一致」；读回时数据集 404 照旧拒绝、报「取不到」。`validateScene` 本身仍放行改过的 `dataset_revision`、`stage`、`bytes`，拦在 `compareScene` 那一步；因为 `compareScene` 比的是重新取到的数据字节，这样分工没有漏洞。网址年份与 `state.year` 一起改、选中 id 一起改成不存在的、网址里加上游 `trace=`，这三种仍照常恢复，属于首轮就记下的预期（没有签名；找不到的选中要素会提示）。
+
+**F6 官网链接。** 这次在镜像主机上实测：另起一个只绑 `127.0.0.2` 的静态服务（`srv_mirror.js`；`127.0.0.2` 不在官网白名单里，镜像横幅会出现），打开时网址里同时放上上游参数、八个研究参数、一个假想的 `research_future=z` 和一个 `researcher=keep`。横幅里的官网链接是 `https://deanchen.me/jiangshan-map/?year=1938&lang=zh&event=x&person=y&trace=114.6,34.2&terrain=1&q=kaifeng&researcher=keep`：`research` 和所有 `research_` 开头的键都删了，`embed`、`from`、`to`、`lock`、`autoplay` 照上游原样删掉，上游自己的 `year`、`lang`、`event`、`person`、`trace`、`terrain`、`q` 一个没少，`researcher` 也保留。`_embedOpenUrl` 与 canonical、`og:url` 里也没有研究参数。上游 `js/app.js` 读的参数名里没有以 `research` 开头的，按前缀删不会误伤。
+
+### 9.3 另几条要求
+
+- **锁视域只管换年份。** 研究网址加 `person=xuanzang`，锁开着，真实点击三次步进键：镜头跟着人物行迹走（x 从 377.8 到 302.1 再到 207.3，宽约 470–480），年份停在 627。同样的网址在 main 上点不到步进键，因为旧状态栏盖着它，正是 §18.4 修掉的那一处。换年份仍锁住：步进键、键盘、桌面年表、手机年表都和首轮一样镜头不动；锁关掉后恢复上游取景。自定义路线没法从网址进入，这一条只读了代码（`activeCustomRoute` 时直接放行）并看了执行方假控制器里的测试，浏览器里没走。
+- **视域参数重复被拒。** `research_view` 写两次，页面报「配置错误」、研究层不画；Node 里报 `research_view must appear once`。
+- **找不到的选中要素立刻改掉。** `research_selected=no-such-feature` 打开后状态栏提示，网址里的 `research_selected` 当即去掉，不用等下一次同步。
+- **研究视域与上游 `trace=`。** 这次 1440 与 820 上视域都原样保留。首轮在 820 上看到的 y 偏移 24.7 没有复现；执行方没有改这处，估计和溯源面板打开的时机有关，仍不当作精确还原。
+
+### 9.4 三种屏宽与计时
+
+`acc_browser.js` 全套：1440×900 为 90 项全过，记录 37 条；820×1180 为 114 过、13 项报 FAIL；447×844 为 100 过、1 项报 FAIL。这 14 项和首轮一样，都是测试本身的局限（窄屏状态栏收起读不到原文，桌面年表在窄屏上不可点），`extra.js` 另行确认：展开后是「配置错误」，手机年表锁开时镜头不动、锁关时跟着取景。
+
+打开研究层，方法同 §3.7，main 与分支交替各 7 次取中位：
+
+| 宽度 | 轮询间隔 | 分支 | main | 差 |
+|---|---|---|---|---|
+| 1440 | 15 ms | 991 ms | 1050 ms | −5.6% |
+| 1440 | 100 ms | 2016 ms | 2123 ms | −5.0% |
+| 447 | 15 ms | 791 ms | 826 ms | −4.2% |
+
+都在 15% 线内。分支这次略快于 main，属于测量起伏，不当作提速；绝对值仍随轮询间隔分两档。
+
+### 9.5 仍然没测
+
+Safari、iPad／iPhone 实机（真手指的轻触、长按和 450–460 ms 窗口），Chromium，官方 `audit_layout.js`，真实文件对话框与真实下载，局域网 http 下的导出，自定义路线下的逐步浏览。
+
+### 9.6 复现（在 §8 之外）
+
+```
+node docs/sam/audit/P1-S_acceptance/srv_mirror.js /tmp/p1s-acc/wt-br 8767 &   # 镜像主机 127.0.0.2
+cd docs/sam/audit/P1-S_acceptance
+node syn_touch.js 1440 900; node syn_touch.js 447 844; node syn_touch.js 1440 900 more
+node notice_vis.js 1440 900; node notice_vis.js 820 1180; node notice_vis.js 447 844
+node mirror.js
+node person_lock.js
+```
