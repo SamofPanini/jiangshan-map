@@ -29,9 +29,21 @@
 
   let researchDate = null;
   try { researchDate = Core.parseResearchDate(window.location.search); } catch (error) { parsed.error = error.message; }
-  const state = { ready: false, enabled: true, dataset: null, sources: null, inventory: null, researchDate, error: parsed.error, errors: [], provenance: null, provenanceError: null, selected: null };
+  // P1-S: the URL also carries the view and three research-only flags.
+  let initialView = null;
+  let flags = { layerVisible: true, viewLock: true, selected: null };
+  if (!parsed.error) {
+    try { initialView = Core.parseResearchView(window.location.search); flags = Core.parseSceneFlags(window.location.search); } catch (error) { parsed.error = error.message; }
+  }
+  const narrow = typeof window.innerWidth === 'number' && window.innerWidth <= 900;
+  const state = { ready: false, enabled: flags.layerVisible, viewLock: flags.viewLock, collapsed: narrow && flags.selected === null, dataset: null, sources: null, inventory: null, researchDate, error: parsed.error, errors: [], provenance: null, provenanceError: null, selected: null, pendingSelected: flags.selected, loaded: null, sceneNote: null };
   const wantsProvenance = Boolean(parsed.provenancePath);
+  const RESEARCH_SCRIPTS = Core.RESEARCH_SCRIPTS;
   let panel;
+  try {
+    const note = window.sessionStorage && window.sessionStorage.getItem('samSceneRestoreNote');
+    if (note) { window.sessionStorage.removeItem('samSceneRestoreNote'); state.sceneNote = note; }
+  } catch (_) { /* storage may be unavailable */ }
 
   function reportError(category, errors) {
     state.ready = false;
@@ -62,28 +74,75 @@
     return `${meta.dataset_id}\nrevision ${meta.dataset_revision}; ${meta.stage}${meta.synthetic === true ? '\nSYNTHETIC / 非史料' : ''}\n年份 ${year}；可见 ${visible.length}；可绘制要素 ${drawable.length}；无几何要素 ${withoutGeometry}；压制旧条目 ${suppressed.length}；年代未知未显示 ${unknown}\n${frontSummary}\n本年 ${counts}${drawable.length === 0 ? '\n本年无研究数据' : ''}`;
   }
 
+  // P1-S: keep the panel off the timeline, the year stepper and the map HUD.
+  // It sits above the highest of #scrubber-dock, #map-key and #canvas-br-dock
+  // that share its columns, and scrolls inside the space left under the top bar.
+  function placePanel() {
+    if (!panel || typeof document.querySelector !== 'function' || typeof window.innerWidth !== 'number') return;
+    const width = Math.min(290, window.innerWidth - 24);
+    const left = window.innerWidth - 12 - width;
+    let floor = window.innerHeight;
+    for (const selector of ['#scrubber-dock', '#map-key', '#canvas-br-dock']) {
+      const node = document.querySelector(selector);
+      const box = node && typeof node.getBoundingClientRect === 'function' ? node.getBoundingClientRect() : null;
+      if (!box || !(box.width > 0 && box.height > 0)) continue;
+      if (box.right <= left || box.left >= left + width) continue;
+      floor = Math.min(floor, box.top);
+    }
+    const nav = document.querySelector('#nav-bar');
+    const navBox = nav && typeof nav.getBoundingClientRect === 'function' ? nav.getBoundingClientRect() : null;
+    const ceiling = navBox && navBox.bottom > 0 ? navBox.bottom : 0;
+    panel.style.bottom = `${Math.max(12, Math.round(window.innerHeight - floor + 8))}px`;
+    panel.style.maxHeight = `${Math.max(48, Math.round(floor - ceiling - 16))}px`;
+    panel.style.width = `${width}px`;
+  }
+
+  function sceneButton(label, onClick) {
+    const button = document.createElement('button');
+    button.type = 'button'; button.textContent = label;
+    button.addEventListener('click', onClick);
+    return button;
+  }
+
   function renderPanel() {
     if (!document.body) return;
     if (!panel) {
       const style = document.createElement('style');
-      style.textContent = '#sam-research-layer-status{position:fixed;right:12px;bottom:12px;z-index:30;max-width:290px;padding:8px 10px;background:#fffdf0e8;border:1px solid #856f36;border-radius:4px;color:#332b19;font:12px/1.4 sans-serif;white-space:pre-wrap}#sam-research-layer-status label{display:block;margin-top:6px}#sam-research-layer-status .sam-synthetic{color:#a40000;font-weight:700}';
+      style.textContent = '#sam-research-layer-status{position:fixed;right:12px;bottom:12px;z-index:30;box-sizing:border-box;max-width:290px;overflow:auto;padding:8px 10px;background:#fffdf0e8;border:1px solid #856f36;border-radius:4px;color:#332b19;font:12px/1.4 sans-serif;white-space:pre-wrap}#sam-research-layer-status label{display:block;margin-top:6px}#sam-research-layer-status .sam-synthetic{color:#a40000;font-weight:700}#sam-research-layer-status button{font:inherit;margin:4px 4px 0 0}#sam-research-layer-status .sam-collapse{position:absolute;top:2px;right:4px;margin:0;padding:0 4px}#sam-research-layer-status.sam-collapsed{white-space:nowrap}#sam-research-layer-status .sam-scene-note{margin-top:6px;color:#6b3d00}#sam-research-layer-status>div:first-child{padding-right:40px}';
       document.head.appendChild(style);
       panel = document.createElement('section');
       panel.id = 'sam-research-layer-status';
       document.body.appendChild(panel);
+      if (typeof window.addEventListener === 'function') window.addEventListener('resize', placePanel);
+      // The legend and docks change size after boot (fonts, locale, legend toggle).
+      if (typeof window.ResizeObserver === 'function' && typeof document.querySelector === 'function') {
+        const observer = new window.ResizeObserver(() => placePanel());
+        for (const selector of ['#scrubber-dock', '#map-key', '#canvas-br-dock', '#nav-bar']) { const node = document.querySelector(selector); if (node) observer.observe(node); }
+      }
+      if (!state.error) ensureSceneInput();
     }
     panel.replaceChildren();
+    panel.className = state.collapsed ? 'sam-collapsed' : '';
     const text = document.createElement('div');
-    text.textContent = panelText();
+    text.textContent = state.collapsed ? collapsedText() : panelText();
     if (state.ready && state.dataset.meta.synthetic === true) text.className = 'sam-synthetic';
     panel.appendChild(text);
+    const toggle = sceneButton(state.collapsed ? '展开' : '收起', () => { state.collapsed = !state.collapsed; renderPanel(); });
+    toggle.className = 'sam-collapse';
+    if (state.collapsed) { panel.appendChild(toggle); placePanel(); return; }
     if (!state.error) {
       const label = document.createElement('label');
       const input = document.createElement('input');
       input.type = 'checkbox'; input.checked = state.enabled;
-      input.addEventListener('change', () => { state.enabled = input.checked; const app = window.atlasApp; if (app) { app._buildTerrainRivers(); if (typeof app._rescaleSvgTypography === 'function') app._rescaleSvgTypography(); } renderPanel(); });
+      input.addEventListener('change', () => { state.enabled = input.checked; const app = window.atlasApp; if (app) { app._buildTerrainRivers(); if (typeof app._rescaleSvgTypography === 'function') app._rescaleSvgTypography(); syncUrl(app); } renderPanel(); });
       label.append(input, ' 显示研究图层');
       panel.appendChild(label);
+      const lockLabel = document.createElement('label');
+      const lock = document.createElement('input');
+      lock.type = 'checkbox'; lock.checked = state.viewLock;
+      lock.addEventListener('change', () => { state.viewLock = lock.checked; syncUrl(window.atlasApp); renderPanel(); });
+      lockLabel.append(lock, ' 换年份时保持视口');
+      panel.appendChild(lockLabel);
     }
     if (!state.error && wantsProvenance) {
       // P1-11: provenance on click/tap (tooltips are invisible on iPad).
@@ -97,18 +156,125 @@
         body.textContent = Core.provenanceSummary(state.provenance, state.selected);
         const close = document.createElement('button');
         close.type = 'button'; close.textContent = '关闭出处';
-        close.addEventListener('click', () => { state.selected = null; renderPanel(); });
+        close.addEventListener('click', () => { state.selected = null; renderPanel(); syncUrl(window.atlasApp); });
         box.append(body, close);
+        if (state.ready && !Core.computeVisible(state.dataset, window.atlasApp ? window.atlasApp.year : null, state.researchDate).some((feature) => feature.id === state.selected)) {
+          const away = document.createElement('div');
+          away.textContent = '（这个要素在当前年份或日期不显示）';
+          box.appendChild(away);
+        }
       }
       panel.appendChild(box);
     }
+    if (!state.error) {
+      const scene = document.createElement('div');
+      scene.className = 'sam-scene';
+      scene.append(sceneButton('导出场景', exportScene), sceneButton('读回场景', chooseScene));
+      panel.appendChild(scene);
+    }
+    if (state.sceneNote) {
+      const note = document.createElement('div');
+      note.className = 'sam-scene-note';
+      note.textContent = state.sceneNote;
+      panel.appendChild(note);
+    }
+    panel.appendChild(toggle);
+    placePanel();
   }
-  const selectFeature = (id) => { if (!state.provenance) return; state.selected = id; renderPanel(); };
+
+  function collapsedText() {
+    if (state.error) return '研究图层未启用（展开看原因）';
+    const app = window.atlasApp;
+    const year = app ? app.year : '—';
+    const visible = state.ready ? Core.computeVisible(state.dataset, year, state.researchDate).length : 0;
+    return `研究 ${year}${state.researchDate ? ` · ${state.researchDate}` : ''} · ${state.ready ? `可见 ${visible}` : '加载中'}${state.enabled ? '' : ' · 已隐藏'}`;
+  }
+
+  function syncUrl(app) {
+    if (app && app._urlSyncArmed && typeof app._scheduleUrlSync === 'function') app._scheduleUrlSync();
+  }
+
+  // ---- P1-S scene file: export and restore -------------------------------
+  function setSceneNote(message) { state.sceneNote = message; renderPanel(); }
+
+  async function fetchBytes(path) {
+    const url = new URL(path, window.location.href);
+    if (url.origin !== new URL(window.location.href).origin) throw new Error(`${path} is not on this site`);
+    const response = await fetch(url.href, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`fetch failed: ${path} (${response.status})`);
+    return new Uint8Array(await response.arrayBuffer());
+  }
+
+  function upstreamAssets() {
+    if (typeof document.querySelectorAll !== 'function') return [];
+    return Array.from(document.querySelectorAll('script[src]'), (node) => node.getAttribute('src')).filter((src) => src && !RESEARCH_SCRIPTS.some((name) => src.split('?')[0] === name));
+  }
+
+  async function exportScene() {
+    const app = window.atlasApp;
+    if (!state.ready || !state.loaded || !app) { setSceneNote('数据还没就绪，不能导出场景'); return; }
+    try {
+      const scripts = [];
+      for (const path of RESEARCH_SCRIPTS) scripts.push({ path, bytes: await fetchBytes(path) });
+      const query = app._urlStateParams().toString();
+      const scene = Core.buildScene({ query, loaded: state.loaded, scripts, upstreamAssets: upstreamAssets(), createdAt: new Date().toISOString() });
+      const problems = Core.validateScene(scene);
+      if (problems.length) throw new Error(problems.slice(0, 3).join('；'));
+      const text = `${JSON.stringify(scene, null, 2)}\n`;
+      const blob = new Blob([text], { type: 'application/json' });
+      const link = document.createElement('a');
+      const stamp = scene.created_at.replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+      link.download = `scene_${state.dataset.meta.dataset_id}_${scene.state.year}_${scene.state.research_date || 'nodate'}_${stamp}.json`;
+      link.href = URL.createObjectURL(blob);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      setSceneNote(`已导出场景 ${link.download}`);
+    } catch (error) {
+      console.error('Sam research scene export error:', error);
+      setSceneNote(`导出失败：${error.message}`);
+    }
+  }
+
+  // One persistent, hidden file input (the panel re-renders on every redraw).
+  let sceneInput = null;
+  function ensureSceneInput() {
+    if (!sceneInput) {
+      sceneInput = document.createElement('input');
+      sceneInput.type = 'file'; sceneInput.accept = 'application/json,.json';
+      sceneInput.id = 'sam-research-scene-file';
+      sceneInput.style.display = 'none';
+      sceneInput.addEventListener('change', () => { const file = sceneInput.files && sceneInput.files[0]; sceneInput.value = ''; if (file) restoreScene(file); });
+      document.body.appendChild(sceneInput);
+    }
+    return sceneInput;
+  }
+  function chooseScene() { ensureSceneInput().click(); }
+
+  async function restoreScene(file) {
+    let scene;
+    try { scene = JSON.parse(await file.text()); } catch (error) { setSceneNote(`读回失败：不是 JSON（${error.message}）`); return; }
+    const problems = Core.validateScene(scene);
+    if (problems.length) { setSceneNote(`读回失败：场景文件不合格\n${problems.slice(0, 5).join('\n')}`); return; }
+    const current = { data: {}, scripts: {} };
+    for (const entry of scene.data) { try { current.data[entry.role] = await fetchBytes(entry.path); } catch (_) { /* reported by compareScene */ } }
+    for (const script of scene.code.scripts) { try { current.scripts[script.path] = await fetchBytes(script.path); } catch (_) { /* reported by compareScene */ } }
+    const { dataErrors, codeNotes } = Core.compareScene(scene, current);
+    if (dataErrors.length) { setSceneNote(`读回失败：数据与场景记录不一致，不恢复\n${dataErrors.join('\n')}`); return; }
+    try {
+      if (window.sessionStorage) window.sessionStorage.setItem('samSceneRestoreNote', codeNotes.length ? `已按场景恢复（${scene.created_at}）；数据的哈希、字节数与版本一致；研究脚本与记录不同：\n${codeNotes.join('\n')}` : `已按场景恢复（${scene.created_at}）；数据的哈希、字节数与版本一致，四个研究脚本的哈希与字节数一致`);
+    } catch (_) { /* note is optional */ }
+    window.location.assign(`${window.location.pathname}?${scene.query}`);
+  }
+
+  const selectFeature = (id) => { if (!state.provenance) return; state.selected = id; state.pendingSelected = null; state.collapsed = false; renderPanel(); syncUrl(window.atlasApp); };
   const makeSelectable = (node, feature) => { if (wantsProvenance) node.addEventListener('click', () => selectFeature(feature.id)); };
 
   if (parsed.error) { reportError('配置错误', [{ code: 'E_CONFIG', path: '/', message: parsed.error }]); return; }
   const Controller = window.HistoricalAtlasController;
-  if (!Controller || !Controller.prototype || typeof Controller.prototype._hydroMask !== 'function' || typeof Controller.prototype._buildTerrainRivers !== 'function' || typeof Controller.prototype._rescaleSvgTypography !== 'function' || typeof Controller.prototype._urlStateParams !== 'function') {
+  const REQUIRED = ['_hydroMask', '_buildTerrainRivers', '_rescaleSvgTypography', '_urlStateParams', '_finishCameraMotion', '_scheduleUrlSync', '_writeUrlState', '_applyCamera', '_cancelCameraAnimation', '_animateCameraTo', '_frameMilestoneAnchors', 'stepTimelineNode'];
+  if (!Controller || !Controller.prototype || REQUIRED.some((name) => typeof Controller.prototype[name] !== 'function')) {
     reportError('与当前上游版本不兼容', [{ code: 'E_COMPAT', path: '/HistoricalAtlasController' }]);
     return;
   }
@@ -128,10 +294,118 @@
     params.set('research_sources', parsed.sourcesPath);
     if (researchDate !== null) params.set('research_date', researchDate);
     if (wantsProvenance) params.set('research_provenance', parsed.provenancePath);
+    // P1-S: research-only view state. Defaults are left out so a link stays short.
+    const camera = this.camera;
+    if (camera && [camera.x, camera.y, camera.w, camera.h].every(Number.isFinite)) params.set('research_view', Core.formatResearchView(camera));
+    if (!state.enabled) params.set('research_visible', '0');
+    if (!state.viewLock) params.set('research_view_lock', '0');
+    const selected = state.selected || state.pendingSelected;
+    if (wantsProvenance && selected) params.set('research_selected', selected);
     return params;
   };
   wrappedUrlStateParams[wrapperMarker] = true;
   Controller.prototype._urlStateParams = wrappedUrlStateParams;
+
+  // P1-S: a settled pan or zoom rewrites the URL (upstream only syncs on year
+  // and card changes), through the same 400 ms debounce as the year.
+  const originalFinishCameraMotion = Controller.prototype._finishCameraMotion;
+  const wrappedFinishCameraMotion = function wrappedFinishCameraMotion(...args) {
+    const result = originalFinishCameraMotion.apply(this, args);
+    syncUrl(this);
+    return result;
+  };
+  wrappedFinishCameraMotion[wrapperMarker] = true;
+  Controller.prototype._finishCameraMotion = wrappedFinishCameraMotion;
+
+  // P1-S view lock: the step buttons and chronicle entries re-frame the camera
+  // on the milestone; with the lock on, changing year keeps the research view.
+  let timelineStepDepth = 0;
+  const originalStepTimelineNode = Controller.prototype.stepTimelineNode;
+  const wrappedStepTimelineNode = function wrappedStepTimelineNode(...args) {
+    // Only year changes are locked: stepping through a person's journey or a custom
+    // route moves the camera with the story, as upstream does.
+    if (this.activePerson || this.activeCustomRoute) return originalStepTimelineNode.apply(this, args);
+    timelineStepDepth += 1;
+    try { return originalStepTimelineNode.apply(this, args); } finally { timelineStepDepth -= 1; }
+  };
+  wrappedStepTimelineNode[wrapperMarker] = true;
+  Controller.prototype.stepTimelineNode = wrappedStepTimelineNode;
+  const originalAnimateCameraTo = Controller.prototype._animateCameraTo;
+  const wrappedAnimateCameraTo = function wrappedAnimateCameraTo(...args) {
+    if (state.viewLock && timelineStepDepth > 0) return undefined;
+    return originalAnimateCameraTo.apply(this, args);
+  };
+  wrappedAnimateCameraTo[wrapperMarker] = true;
+  Controller.prototype._animateCameraTo = wrappedAnimateCameraTo;
+  const originalFrameMilestoneAnchors = Controller.prototype._frameMilestoneAnchors;
+  const wrappedFrameMilestoneAnchors = function wrappedFrameMilestoneAnchors(...args) {
+    if (state.viewLock) return false;
+    return originalFrameMilestoneAnchors.apply(this, args);
+  };
+  wrappedFrameMilestoneAnchors[wrapperMarker] = true;
+  Controller.prototype._frameMilestoneAnchors = wrappedFrameMilestoneAnchors;
+  const wrappersIntact = () => Controller.prototype._finishCameraMotion === wrappedFinishCameraMotion && Controller.prototype.stepTimelineNode === wrappedStepTimelineNode && Controller.prototype._animateCameraTo === wrappedAnimateCameraTo && Controller.prototype._frameMilestoneAnchors === wrappedFrameMilestoneAnchors;
+
+  // P1-S: apply research_view once the atlas has booted (app.js registers its
+  // boot listener before this deferred script, so it runs first).
+  const applyInitialView = () => {
+    const app = window.atlasApp;
+    if (!app) return;
+    if (initialView) {
+      app._cancelCameraAnimation();
+      app.camera = { ...initialView, zoom: 1000 / initialView.w };
+      app._applyCamera(true);
+    }
+    if (app._urlSyncArmed) app._writeUrlState();
+  };
+  if (window.atlasApp) applyInitialView();
+  else if (typeof window.addEventListener === 'function') window.addEventListener('DOMContentLoaded', applyInitialView, { once: true });
+
+  // P1-S / §18.4: on the map, upstream handles a tap in its SVG pointerup (trace a
+  // place, open a milestone or settlement) and its 1938 event marker sits on top
+  // of the flood features, so a research shape never got the click. With
+  // provenance on, a short tap whose hit stack (topmost element inside the map
+  // SVG) contains a research shape selects it; upstream then gets a pointercancel
+  // instead of the pointerup, which clears its drag state without acting on the tap.
+  if (wantsProvenance && typeof document.addEventListener === 'function') {
+    let pressed = null;
+    const LONG_PRESS_MS = 450;
+    const now = () => (typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now());
+    const mapSvg = () => { const app = window.atlasApp; return app && app.svg ? app.svg : null; };
+    const researchHit = (x, y) => {
+      const svg = mapSvg();
+      if (!svg || typeof document.elementsFromPoint !== 'function') return null;
+      const stack = document.elementsFromPoint(x, y);
+      if (!stack.length || !svg.contains(stack[0])) return null;
+      for (const node of stack) {
+        const hit = node && typeof node.closest === 'function' ? node.closest('#grp-sam-research [data-hit-for], #grp-sam-research [data-feature-id]') : null;
+        if (hit) return hit.getAttribute('data-hit-for') || hit.getAttribute('data-feature-id');
+      }
+      return null;
+    };
+    document.addEventListener('pointerdown', (event) => {
+      const svg = mapSvg();
+      pressed = svg && event.isPrimary !== false && svg.contains(event.target) ? { x: event.clientX, y: event.clientY, pointerId: event.pointerId, pointerType: event.pointerType, time: now() } : null;
+    }, true);
+    document.addEventListener('pointerup', (event) => {
+      const press = pressed;
+      pressed = null;
+      if (!press || event.pointerId !== press.pointerId || !state.provenance) return;
+      if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6) return;
+      // P1-S acceptance F1 (Sam 2027-01-02「都照建议」): a touch long press belongs to
+      // upstream (trace the place); research shapes are selected by a short tap only.
+      // Upstream fires its long press at 460 ms; anything held 450 ms or longer is left to it.
+      const app = window.atlasApp;
+      if (press.pointerType === 'touch' && ((app && app.longPressTriggered) || now() - press.time >= LONG_PRESS_MS)) return;
+      const id = researchHit(event.clientX, event.clientY);
+      if (!id) return;
+      event.stopPropagation();
+      selectFeature(id);
+      const svg = mapSvg();
+      if (svg && typeof window.PointerEvent === 'function') svg.dispatchEvent(new window.PointerEvent('pointercancel', { pointerId: event.pointerId, pointerType: event.pointerType, isPrimary: true, clientX: event.clientX, clientY: event.clientY, bubbles: true }));
+    }, true);
+    document.addEventListener('pointercancel', (event) => { if (event.isTrusted) pressed = null; }, true);
+  }
 
   const wrappedHydroMask = function wrappedHydroMask(year) {
     const original = originalHydroMask.call(this, year);
@@ -305,21 +579,39 @@
     reportError('配置错误', [{ code: 'E_CONFIG', path: '/', message: error.message }]);
     return;
   }
+  // P1-S: keep the exact bytes so a scene file can record what was loaded.
+  const loadedPaths = [parsed.dataPath, parsed.sourcesPath, Core.INVENTORY_PATH].concat(wantsProvenance ? [parsed.provenancePath] : []);
+  const loadedRoles = ['dataset', 'sources', 'legacy_inventory', 'provenance'];
+  const loadedBytes = {};
   Promise.all(urls.map((url) => fetch(url)))
-    .then((responses) => Promise.all(responses.map((response) => { if (!response.ok) throw new Error(`fetch failed: ${response.url} (${response.status})`); return response.json(); })))
+    .then((responses) => Promise.all(responses.map(async (response, index) => {
+      if (!response.ok) throw new Error(`fetch failed: ${response.url} (${response.status})`);
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      const json = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+      loadedBytes[loadedRoles[index]] = { path: loadedPaths[index], bytes, json };
+      return json;
+    })))
     .then(async ([dataset, sources, inventory, provenance]) => {
       const validation = Contract.validateDataset({ dataset, sources, legacyInventory: inventory });
       if (validation.errors.length) return reportError('研究数据不合格', validation.errors);
       const ids = dataset.features.flatMap((feature) => feature.properties.supersedes);
       const drift = await Core.checkLegacyDrift(inventory, window.HYDRO_DATA, ids);
       if (drift.length) return reportError('上游水系数据已变动，替代关系需重核', drift);
-      if (Controller.prototype._urlStateParams !== wrappedUrlStateParams || Controller.prototype._hydroMask !== wrappedHydroMask || Controller.prototype._buildTerrainRivers !== wrappedBuildTerrainRivers || Controller.prototype._rescaleSvgTypography !== wrappedRescaleSvgTypography) {
+      if (Controller.prototype._urlStateParams !== wrappedUrlStateParams || Controller.prototype._hydroMask !== wrappedHydroMask || Controller.prototype._buildTerrainRivers !== wrappedBuildTerrainRivers || Controller.prototype._rescaleSvgTypography !== wrappedRescaleSvgTypography || !wrappersIntact()) {
         return reportError('与当前上游版本不兼容', [{ code: 'E_COMPAT', path: '/HistoricalAtlasController', message: 'research layer wrappers were replaced after installation' }]);
       }
-      state.dataset = dataset; state.sources = sources; state.inventory = inventory; state.ready = true;
+      state.dataset = dataset; state.sources = sources; state.inventory = inventory; state.loaded = loadedBytes; state.ready = true;
       if (wantsProvenance) {
         const provenanceErrors = Core.checkProvenanceManifest(provenance, dataset);
         if (provenanceErrors.length) { state.provenanceError = provenanceErrors.slice(0, 3).join('；'); console.error('Sam research provenance error:', provenanceErrors); } else state.provenance = provenance;
+      }
+      if (state.pendingSelected !== null) {
+        // A restored selection must name a feature of this dataset; otherwise say so instead of guessing.
+        if (state.provenance && dataset.features.some((feature) => feature.id === state.pendingSelected)) state.selected = state.pendingSelected;
+        else state.sceneNote = `场景里选中的要素 ${state.pendingSelected} 不在当前数据或出处清单里，未恢复选中`;
+        state.pendingSelected = null;
+        // Rewrite the URL now, so a copied link does not carry an id that was not restored.
+        if (window.atlasApp && window.atlasApp._urlSyncArmed) window.atlasApp._writeUrlState();
       }
       const refresh = () => { const app = window.atlasApp; if (app) { app._buildTerrainRivers(); if (typeof app._rescaleSvgTypography === 'function') app._rescaleSvgTypography(); } renderPanel(); };
       if (window.atlasApp) refresh(); else window.addEventListener('DOMContentLoaded', refresh, { once: true });

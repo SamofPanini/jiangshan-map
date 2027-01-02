@@ -251,7 +251,267 @@
     return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day;
   }
 
-  const api = { parseResearchParams, checkProvenanceManifest, provenanceFactText, provenanceSummary, parseResearchDate, isFeatureVisible, computeVisible, effectiveSpan, observedStateOn, isObservedVisibleOn, observedLabel, isFrontVisibleOn, frontLabel, pointMarks, featureLabelAnchor, researchMarkerScale, computeSuppressed, checkLegacyDrift, researchMask, featurePathData };
+  // ---------------------------------------------------------------------------
+  // P1-S: research scene (where and how it was seen) — view, flags, scene file.
+  // The URL is the scene; the scene file is the URL plus byte hashes of what was
+  // loaded, so a restore can refuse when the data no longer match.
+  // ---------------------------------------------------------------------------
+  const SCENE_FORMAT = 'jiangshan-research-scene';
+  const SCENE_VERSION = '0.1.0';
+  const VIEW_MIN_W = 50;
+  const VIEW_MAX_W = 1300;
+  const FEATURE_ID = /^[A-Za-z0-9_.:-]{1,128}$/;
+  const SHA256 = /^[0-9a-f]{64}$/;
+
+  // Pure SHA-256 (FIPS 180-4). crypto.subtle is missing on plain-http LAN pages
+  // (e.g. an iPad opening the Mac's server), so the browser always uses this.
+  const SHA_K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ]);
+  function sha256Hex(input) {
+    if (!(input instanceof Uint8Array)) throw new Error('sha256Hex needs a Uint8Array');
+    const length = input.length;
+    const blocks = Math.ceil((length + 9) / 64);
+    const padded = new Uint8Array(blocks * 64);
+    padded.set(input);
+    padded[length] = 0x80;
+    const bitsHigh = Math.floor(length / 0x20000000);
+    const bitsLow = (length * 8) >>> 0;
+    const end = padded.length;
+    padded[end - 8] = (bitsHigh >>> 24) & 255; padded[end - 7] = (bitsHigh >>> 16) & 255; padded[end - 6] = (bitsHigh >>> 8) & 255; padded[end - 5] = bitsHigh & 255;
+    padded[end - 4] = (bitsLow >>> 24) & 255; padded[end - 3] = (bitsLow >>> 16) & 255; padded[end - 2] = (bitsLow >>> 8) & 255; padded[end - 1] = bitsLow & 255;
+    const h = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+    const w = new Uint32Array(64);
+    const rotr = (value, bits) => (value >>> bits) | (value << (32 - bits));
+    for (let offset = 0; offset < padded.length; offset += 64) {
+      for (let i = 0; i < 16; i += 1) {
+        const j = offset + i * 4;
+        w[i] = (padded[j] << 24) | (padded[j + 1] << 16) | (padded[j + 2] << 8) | padded[j + 3];
+      }
+      for (let i = 16; i < 64; i += 1) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let [a, b, c, d, e, f, g, k] = h;
+      for (let i = 0; i < 64; i += 1) {
+        const t1 = (k + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + SHA_K[i] + w[i]) >>> 0;
+        const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+        k = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      h[0] += a; h[1] += b; h[2] += c; h[3] += d; h[4] += e; h[5] += f; h[6] += g; h[7] += k;
+    }
+    return Array.from(h, (value) => value.toString(16).padStart(8, '0')).join('');
+  }
+
+  // research_view=x,y,w,h in the atlas's SVG camera units (same space as the
+  // viewBox). The map keeps its aspect ratio, so a restored box is fitted into the
+  // new screen: the recorded area stays fully visible on another device.
+  function parseResearchView(search) {
+    const values = new URLSearchParams(search || '').getAll('research_view');
+    if (values.length === 0) return null;
+    if (values.length > 1) throw new Error('research_view must appear once');
+    const value = values[0];
+    const parts = value.split(',');
+    if (parts.length !== 4 || parts.some((part) => !/^-?\d+(?:\.\d+)?$/.test(part))) throw new Error('research_view must be x,y,w,h (four plain decimal numbers)');
+    const [x, y, w, h] = parts.map(Number);
+    if (!(w >= VIEW_MIN_W && w <= VIEW_MAX_W)) throw new Error(`research_view width must be within [${VIEW_MIN_W}, ${VIEW_MAX_W}]`);
+    if (!(h > 0 && h <= VIEW_MAX_W * 2)) throw new Error('research_view height must be positive and at most twice the maximum width');
+    if (Math.abs(x) > 5000 || Math.abs(y) > 5000) throw new Error('research_view x and y must be within ±5000');
+    return { x, y, w, h };
+  }
+
+  function formatResearchView(camera) {
+    if (!camera || ![camera.x, camera.y, camera.w, camera.h].every(Number.isFinite)) throw new Error('camera needs finite x, y, w, h');
+    const round = (value) => { const fixed = value.toFixed(1); return fixed === '-0.0' ? '0.0' : fixed; };
+    return [camera.x, camera.y, camera.w, camera.h].map(round).join(',');
+  }
+
+  // Research-only flags. Each is written only when it differs from the default,
+  // and each has exactly one accepted value, so a typo fails closed.
+  function parseSceneFlags(search) {
+    const params = new URLSearchParams(search || '');
+    const one = (key, allowed) => {
+      const values = params.getAll(key);
+      if (values.length === 0) return null;
+      if (values.length > 1 || values[0] !== allowed) throw new Error(`${key} only accepts ${allowed}`);
+      return values[0];
+    };
+    const layerVisible = one('research_visible', '0') === null;
+    const viewLock = one('research_view_lock', '0') === null;
+    const selectedValues = params.getAll('research_selected');
+    if (selectedValues.length > 1 || (selectedValues.length === 1 && !FEATURE_ID.test(selectedValues[0]))) throw new Error('research_selected must be one feature id');
+    const selected = selectedValues.length ? selectedValues[0] : null;
+    if (selected !== null && params.get('research_provenance') === null) throw new Error('research_selected needs research_provenance');
+    return { layerVisible, viewLock, selected };
+  }
+
+  const SCENE_KEYS = ['scene_format', 'scene_version', 'created_at', 'query', 'state', 'data', 'code'];
+  const STATE_KEYS = ['year', 'lang', 'research_date', 'view', 'view_lock', 'layer_visible', 'selected'];
+  const DATA_ROLES = ['dataset', 'sources', 'legacy_inventory', 'provenance'];
+  const DATA_KEYS = ['role', 'path', 'sha256', 'bytes', 'dataset_id', 'dataset_revision', 'stage'];
+  const CODE_KEYS = ['kind', 'note', 'scripts', 'upstream_assets'];
+  const CODE_NOTE = '静态页面拿不到 git 提交号；scripts 为浏览器取到的研究脚本字节的 sha256，不是 git 版本';
+  const INVENTORY_PATH = 'docs/sam/audit/hydro_inventory_d138671.json';
+  // The four research scripts, in the order index.html's intake loads them. A scene
+  // records exactly these, so a missing or extra entry cannot pass as "consistent".
+  const RESEARCH_SCRIPTS = ['scripts/sam/research_contract.js', 'js/sam/legacy_fingerprint.js', 'js/sam/research_layer_core.js', 'js/sam/research_layer.js'];
+
+  // What a query means as a scene. Shared by export (state from the live app is
+  // checked against its own URL) and restore (state in a file must match its query).
+  function sceneStateFromQuery(query) {
+    const search = `?${query}`;
+    const parsed = parseResearchParams(search);
+    if (parsed.error) throw new Error(parsed.error);
+    if (!parsed.enabled) throw new Error('query has no research layer');
+    const params = new URLSearchParams(search);
+    const yearText = params.get('year');
+    if (yearText === null || !/^-?\d{1,4}$/.test(yearText) || params.getAll('year').length !== 1) throw new Error('query needs exactly one integer year');
+    const view = parseResearchView(search);
+    if (view === null) throw new Error('query needs research_view');
+    const flags = parseSceneFlags(search);
+    const lang = params.get('lang');
+    if (lang !== null && !['en', 'zh', 'zh-tw'].includes(lang)) throw new Error('lang must be en, zh or zh-tw');
+    return {
+      paths: { dataset: parsed.dataPath, sources: parsed.sourcesPath, legacy_inventory: INVENTORY_PATH, provenance: parsed.provenancePath || null },
+      state: { year: Number(yearText), lang, research_date: parseResearchDate(search), view, view_lock: flags.viewLock, layer_visible: flags.layerVisible, selected: flags.selected },
+    };
+  }
+
+  // Build a scene from the live URL and the bytes the layer loaded. `loaded` is
+  // { role: { path, bytes: Uint8Array, json } }; `scripts` is [{ path, bytes }].
+  function buildScene({ query, loaded, scripts, upstreamAssets, createdAt }) {
+    const meaning = sceneStateFromQuery(query);
+    const data = [];
+    for (const role of DATA_ROLES) {
+      const path = meaning.paths[role];
+      if (path === null) continue;
+      const item = loaded && loaded[role];
+      if (!item || !(item.bytes instanceof Uint8Array)) throw new Error(`no loaded bytes for ${role}`);
+      if (item.path !== path) throw new Error(`${role} loaded from ${item.path}, query says ${path}`);
+      const entry = { role, path, sha256: sha256Hex(item.bytes), bytes: item.bytes.length };
+      if (role === 'dataset') {
+        const meta = item.json && item.json.meta ? item.json.meta : {};
+        entry.dataset_id = meta.dataset_id; entry.dataset_revision = meta.dataset_revision; entry.stage = meta.stage;
+      }
+      data.push(entry);
+    }
+    if (!Array.isArray(scripts) || !scripts.length) throw new Error('scene needs the research script bytes');
+    return {
+      scene_format: SCENE_FORMAT,
+      scene_version: SCENE_VERSION,
+      created_at: createdAt,
+      query,
+      state: meaning.state,
+      data,
+      code: {
+        kind: 'resource_sha256',
+        note: CODE_NOTE,
+        scripts: scripts.map((script) => { if (!(script.bytes instanceof Uint8Array)) throw new Error(`no bytes for ${script.path}`); return { path: script.path, sha256: sha256Hex(script.bytes), bytes: script.bytes.length }; }),
+        upstream_assets: (upstreamAssets || []).slice(),
+      },
+    };
+  }
+
+  // Fail-closed check of a scene file. Returns a list of errors; empty means the
+  // file is well formed and self-consistent (not that its data still match).
+  function validateScene(scene) {
+    const errors = [];
+    const isObj = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+    const exactKeys = (value, keys, where) => {
+      for (const key of Object.keys(value)) if (!keys.includes(key)) errors.push(`${where}: unknown key ${key}`);
+      for (const key of keys) if (!Object.prototype.hasOwnProperty.call(value, key)) errors.push(`${where}: missing ${key}`);
+    };
+    if (!isObj(scene)) return ['scene must be a JSON object'];
+    exactKeys(scene, SCENE_KEYS, '/');
+    if (scene.scene_format !== SCENE_FORMAT) errors.push(`scene_format must be ${SCENE_FORMAT}`);
+    if (scene.scene_version !== SCENE_VERSION) errors.push(`scene_version must be ${SCENE_VERSION}`);
+    if (typeof scene.created_at !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(scene.created_at)) errors.push('created_at must be an ISO UTC timestamp');
+    if (typeof scene.query !== 'string' || scene.query.length > 4000) { errors.push('query must be a string'); return errors; }
+    let meaning = null;
+    try { meaning = sceneStateFromQuery(scene.query); } catch (error) { errors.push(`query: ${error.message}`); }
+    if (!isObj(scene.state)) errors.push('state must be an object');
+    else {
+      exactKeys(scene.state, STATE_KEYS, '/state');
+      if (meaning && JSON.stringify(canonicalState(scene.state)) !== JSON.stringify(canonicalState(meaning.state))) errors.push('state does not match query');
+    }
+    if (!Array.isArray(scene.data)) errors.push('data must be an array');
+    else {
+      const roles = scene.data.map((entry) => entry && entry.role);
+      if (new Set(roles).size !== roles.length) errors.push('data: role listed twice');
+      scene.data.forEach((entry, index) => {
+        const where = `/data/${index}`;
+        if (!isObj(entry)) { errors.push(`${where} must be an object`); return; }
+        const keys = entry.role === 'dataset' ? DATA_KEYS : DATA_KEYS.slice(0, 4);
+        exactKeys(entry, keys, where);
+        if (!DATA_ROLES.includes(entry.role)) errors.push(`${where}: unknown role ${entry.role}`);
+        if (typeof entry.sha256 !== 'string' || !SHA256.test(entry.sha256)) errors.push(`${where}: sha256 must be 64 lowercase hex`);
+        if (!Number.isInteger(entry.bytes) || entry.bytes < 0) errors.push(`${where}: bytes must be a non-negative integer`);
+        if (entry.role === 'dataset') for (const key of ['dataset_id', 'dataset_revision', 'stage']) if (typeof entry[key] !== 'string' || entry[key] === '') errors.push(`${where}: ${key} must be a non-empty string`);
+        if (meaning && DATA_ROLES.includes(entry.role) && meaning.paths[entry.role] !== entry.path) errors.push(`${where}: path ${entry.path} does not match query (${meaning.paths[entry.role]})`);
+      });
+      if (meaning) for (const role of DATA_ROLES) if (meaning.paths[role] !== null && !roles.includes(role)) errors.push(`data: missing ${role}`);
+    }
+    if (!isObj(scene.code)) errors.push('code must be an object');
+    else {
+      exactKeys(scene.code, CODE_KEYS, '/code');
+      if (scene.code.kind !== 'resource_sha256') errors.push('code.kind must be resource_sha256');
+      if (!Array.isArray(scene.code.scripts) || !scene.code.scripts.length) errors.push('code.scripts must be a non-empty array');
+      else scene.code.scripts.forEach((script, index) => {
+        if (!isObj(script)) { errors.push(`/code/scripts/${index} must be an object`); return; }
+        exactKeys(script, ['path', 'sha256', 'bytes'], `/code/scripts/${index}`);
+        if (!Number.isInteger(script.bytes) || script.bytes < 0) errors.push(`/code/scripts/${index}: bytes must be a non-negative integer`);
+        if (typeof script.sha256 !== 'string' || !SHA256.test(script.sha256)) errors.push(`/code/scripts/${index}: sha256 must be 64 lowercase hex`);
+        if (typeof script.path !== 'string' || !/^[A-Za-z0-9_./-]+\.js$/.test(script.path) || script.path.split('/').includes('..')) errors.push(`/code/scripts/${index}: path must be a repository-relative .js path`);
+      });
+      if (Array.isArray(scene.code.scripts) && JSON.stringify(scene.code.scripts.map((script) => script && script.path)) !== JSON.stringify(RESEARCH_SCRIPTS)) errors.push(`code.scripts must list exactly ${RESEARCH_SCRIPTS.join(', ')} in that order`);
+      if (!Array.isArray(scene.code.upstream_assets) || scene.code.upstream_assets.some((asset) => typeof asset !== 'string')) errors.push('code.upstream_assets must be an array of strings');
+    }
+    return errors;
+  }
+
+  function canonicalState(state) {
+    const view = state && state.view;
+    return {
+      year: state.year, lang: state.lang, research_date: state.research_date,
+      view: view && [view.x, view.y, view.w, view.h].every(Number.isFinite) ? formatResearchView(view) : view,
+      view_lock: state.view_lock, layer_visible: state.layer_visible, selected: state.selected,
+    };
+  }
+
+  // Compare a valid scene with bytes fetched now. Data drift refuses the restore;
+  // script drift does not (the same data can be viewed with newer code) but is
+  // reported so the restored page can say so.
+  function compareScene(scene, current) {
+    const dataErrors = [];
+    const codeNotes = [];
+    for (const entry of scene.data) {
+      const bytes = current.data && current.data[entry.role];
+      if (!(bytes instanceof Uint8Array)) { dataErrors.push(`${entry.role} ${entry.path} 取不到`); continue; }
+      const now = sha256Hex(bytes);
+      if (now !== entry.sha256) dataErrors.push(`${entry.role} ${entry.path} sha256 记录 ${entry.sha256.slice(0, 12)}… 现在 ${now.slice(0, 12)}…`);
+      if (bytes.length !== entry.bytes) dataErrors.push(`${entry.role} ${entry.path} 字节数 记录 ${entry.bytes} 现在 ${bytes.length}`);
+      if (entry.role === 'dataset') {
+        // The interpretation version is read from the bytes fetched now, not trusted from the file.
+        let meta = null;
+        try { meta = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)).meta || null; } catch (_) { meta = null; }
+        if (!meta) dataErrors.push(`dataset ${entry.path} 读不出 meta`);
+        else for (const key of ['dataset_id', 'dataset_revision', 'stage']) if (meta[key] !== entry[key]) dataErrors.push(`dataset ${key} 记录 ${entry[key]} 现在 ${meta[key]}`);
+      }
+    }
+    for (const script of scene.code.scripts) {
+      const bytes = current.scripts && current.scripts[script.path];
+      if (!(bytes instanceof Uint8Array)) { codeNotes.push(`${script.path} 现在没有加载`); continue; }
+      const now = sha256Hex(bytes);
+      if (now !== script.sha256 || bytes.length !== script.bytes) codeNotes.push(`${script.path} 与场景记录不同（${script.sha256.slice(0, 12)}…/${script.bytes} 字节 → ${now.slice(0, 12)}…/${bytes.length} 字节）`);
+    }
+    return { dataErrors, codeNotes };
+  }
+
+  const api = { parseResearchParams, checkProvenanceManifest, provenanceFactText, provenanceSummary, parseResearchDate, isFeatureVisible, computeVisible, effectiveSpan, observedStateOn, isObservedVisibleOn, observedLabel, isFrontVisibleOn, frontLabel, pointMarks, featureLabelAnchor, researchMarkerScale, computeSuppressed, checkLegacyDrift, researchMask, featurePathData, SCENE_FORMAT, SCENE_VERSION, INVENTORY_PATH, RESEARCH_SCRIPTS, sha256Hex, parseResearchView, formatResearchView, parseSceneFlags, sceneStateFromQuery, buildScene, validateScene, compareScene };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.SamResearchLayerCore = api;
 })(globalThis);

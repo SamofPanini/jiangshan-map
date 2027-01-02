@@ -73,6 +73,15 @@ function makeGlueHarness({ dataset = demo, failInsert = false, deferredFetch = f
     this.activeHydroMask = this._hydroMask(this.year);
   };
   Controller.prototype._rescaleSvgTypography = function originalRescaleSvgTypography() { this.rescaleCalls = (this.rescaleCalls || 0) + 1; };
+  // P1-S: camera and timeline methods the layer wraps (stubs record calls).
+  Controller.prototype._finishCameraMotion = function originalFinishCameraMotion() { this.finishCalls = (this.finishCalls || 0) + 1; };
+  Controller.prototype._scheduleUrlSync = function originalScheduleUrlSync() { this.urlSyncCalls = (this.urlSyncCalls || 0) + 1; };
+  Controller.prototype._writeUrlState = function originalWriteUrlState() { this.urlWrites = (this.urlWrites || 0) + 1; };
+  Controller.prototype._applyCamera = function originalApplyCamera() { this.applyCalls = (this.applyCalls || 0) + 1; };
+  Controller.prototype._cancelCameraAnimation = function originalCancelCameraAnimation() { this.cancelCalls = (this.cancelCalls || 0) + 1; };
+  Controller.prototype._animateCameraTo = function originalAnimateCameraTo(target) { this.camera = { ...target }; this.animateCalls = (this.animateCalls || 0) + 1; };
+  Controller.prototype._frameMilestoneAnchors = function originalFrameMilestoneAnchors() { this._animateCameraTo({ x: 1, y: 2, w: 300, h: 200 }); return true; };
+  Controller.prototype.stepTimelineNode = function originalStepTimelineNode(dir) { this.year += dir; this._animateCameraTo({ x: 9, y: 9, w: 400, h: 300 }); };
   const app = Object.assign(Object.create(Controller.prototype), { year: 1938, camera: { w: 1000 }, hydroData, grpRivers: rivers, projector: { toScreen: (x, y) => [x, y] } });
   const responses = provenance === undefined ? [dataset, sourceList, legacyInventory] : [dataset, sourceList, legacyInventory, provenance];
   const fetched = [];
@@ -87,7 +96,7 @@ function makeGlueHarness({ dataset = demo, failInsert = false, deferredFetch = f
   };
   if (missingDependency) delete window[missingDependency];
   const originalRivers = Controller.prototype._buildTerrainRivers;
-  const context = { window, document, URL, URLSearchParams, Map, Set, Symbol, Promise, console: { error: (...args) => errors.push(args.map((value) => typeof value === 'object' ? JSON.stringify(value) : value).join(' ')) }, fetch: (url) => { fetched.push(url); return gate.then(() => ({ ok: true, url: 'https://example.test/data', json: async () => responses[responseIndex++] })); } };
+  const context = { window, document, URL, URLSearchParams, Map, Set, Symbol, Promise, console: { error: (...args) => errors.push(args.map((value) => typeof value === 'object' ? JSON.stringify(value) : value).join(' ')) }, fetch: (url) => { fetched.push(url); return gate.then(() => { const value = responses[responseIndex++]; return { ok: true, url: 'https://example.test/data', json: async () => value, arrayBuffer: async () => new TextEncoder().encode(JSON.stringify(value)).buffer }; }); }, TextDecoder, TextEncoder };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync(path.join(root, 'js/sam/research_layer.js'), 'utf8'), context, { filename: 'research_layer.js' });
   return { app, Controller, document, errors, release, svg, window, rivers, fetched, originalRivers };

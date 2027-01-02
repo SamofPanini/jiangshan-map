@@ -10,8 +10,8 @@ const guard = html.match(/<script id="atlas-wrapper-guard">([\s\S]*?)<\/script>/
 const scripts = ['scripts/sam/research_contract.js','js/sam/legacy_fingerprint.js','js/sam/research_layer_core.js','js/sam/research_layer.js'];
 // Simulate parser, ordered deferred execution and app boot as separate phases.
 // Real browser scheduling is independently tested by the map channel.
-async function test(search,{blocked=false,failAt=null}={}) {
-  let listeners=[], requested=[], nodes=[], errors=[], parsedAtLoad, copyHandler, flags=[], settled=[], fetched=[], phases=[], booted=false;
+async function test(search,{blocked=false,failAt=null,resultsOpen=false}={}) {
+  let resizeListeners=[], listeners=[], requested=[], nodes=[], errors=[], parsedAtLoad, copyHandler, flags=[], settled=[], fetched=[], phases=[], booted=false;
   function Controller(){}
   Controller.prototype._urlStateParams=function(){return new URLSearchParams('year='+this.year);};
   const original=Controller.prototype._urlStateParams;
@@ -20,10 +20,13 @@ async function test(search,{blocked=false,failAt=null}={}) {
   Controller.prototype._hydroMask=()=> 'legacy-mask';
   Controller.prototype._buildTerrainRivers=function(){this.mapDrawn=true;};
   Controller.prototype._rescaleSvgTypography=function(){};
+  // P1-S: camera and timeline methods the research layer wraps.
+  for(const name of ['_finishCameraMotion','_scheduleUrlSync','_writeUrlState','_applyCamera','_cancelCameraAnimation','_animateCameraTo','_frameMilestoneAnchors','stepTimelineNode'])Controller.prototype[name]=function(){};
   const feedback={style:{}};
-  const window={location:{search,href:"https://example.test/"+search},__ATLAS_GUARD_BLOCKED:blocked,addEventListener:(name,callback)=>{assert.equal(name,'DOMContentLoaded');listeners.push(callback);}};
-  const document={getElementById:(id)=>id==='act-more-copy-link'?{addEventListener:(_n,cb)=>{copyHandler=cb;}}:feedback,
-    createElement:()=>({style:{},replaceChildren(){},appendChild(){}}),
+  const window={location:{search,href:"https://example.test/"+search},__ATLAS_GUARD_BLOCKED:blocked,addEventListener:(name,callback)=>{if(name==='resize'){resizeListeners.push(callback);return;}assert.equal(name,'DOMContentLoaded');listeners.push(callback);}};
+  const searchResults={classList:{contains:(name)=>name==='is-hidden'?!resultsOpen:false}};
+  const document={getElementById:(id)=>id==='act-more-copy-link'?{addEventListener:(_n,cb)=>{copyHandler=cb;}}:id==='map-search-results'?searchResults:feedback,
+    createElement:()=>({style:{},replaceChildren(){},appendChild(){},addEventListener(){}}),
     write(markup){
       const match=markup.match(/^<script (defer) src="([^"]+)" onerror="([^"]+)"><\/script>$/);
       assert.ok(match,'parser-inserted defer tag with failure handler');
@@ -66,7 +69,7 @@ async function test(search,{blocked=false,failAt=null}={}) {
 }
 (async()=>{
   const plain=await test('?year=1938');assert.deepEqual(plain.requested,[]);assert.equal(plain.wrapped,false);
-  const input='?research=r.geojson&research_sources=s.json&research_date=1938-06-14&research_provenance=p.json';
+  const input='?research=r.geojson&research_sources=s.json&research_date=1938-06-14&research_provenance=p.json&research_view=579.5,358.7,120.0,100.0&research_visible=0&research_view_lock=0&research_selected=hh-a';
   const delayed=await test(input);
   for(const [k,v] of new URLSearchParams(input)){
     assert.equal(new URLSearchParams(delayed.search).get(k),v,'after waiting and changing year '+k);
@@ -90,7 +93,10 @@ async function test(search,{blocked=false,failAt=null}={}) {
     assert.deepEqual(bad.requested,scripts);
     assert.equal(bad.nodes.length,1,'one alert for '+failAt);
     assert.equal(bad.nodes[0].id,'sam-research-load-error');
-    assert.match(bad.nodes[0].style.cssText,/bottom:100px/);
+    assert.match(bad.nodes[0].style.cssText,/top:56px/,'no search box in the fake DOM: fallback top');
+    assert.equal(bad.nodes[0].style.visibility,'visible','notice shown while search results are closed');
+    const open=await test(input,{failAt,resultsOpen:true});
+    assert.equal(open.nodes[0].style.visibility,'hidden','P1-S acceptance F2: notice steps aside while search results are open');
     assert.equal(bad.errors.length,failAt===scripts[3]?1:2,'loader error and missing dependency console diagnostics only');
     assert.equal(bad.fetched.length,0,'no research fetch on failure');
     assert.equal(bad.mapDrawn,true,'base map still draws');
@@ -107,5 +113,9 @@ async function test(search,{blocked=false,failAt=null}={}) {
   const helper=context.window.__ATLAS_WRAPPER_GUARD;
   assert.ok(helper && typeof helper.buildOfficialUrl==='function');
   assert.equal(helper.buildOfficialUrl('?year=1938&research=a&research_sources=b&research_date=1938-06-14&research_provenance=c'),'https://deanchen.me/jiangshan-map/?year=1938');
+  // P1-S acceptance F6: the four P1-S params, and any research_* added later, never reach the official site.
+  assert.equal(helper.buildOfficialUrl('?year=1938&lang=en&research=a&research_sources=b&research_date=1938-06-14&research_provenance=c&research_view=579.5,358.7,120.0,100.0&research_visible=0&research_view_lock=0&research_selected=hh1938-v3-front-0612&research_future=x&embed=1'),'https://deanchen.me/jiangshan-map/?year=1938&lang=en');
+  assert.equal(helper.buildOfficialUrl('?research_selected=hh1938-v3-front-0612'),'https://deanchen.me/jiangshan-map/');
+  assert.equal(helper.buildOfficialUrl('?year=1938&researcher=kept'),'https://deanchen.me/jiangshan-map/?year=1938&researcher=kept','only research and research_* are research params');
   console.log('PASS MAP-31 loader: 0/4 conditional defer tags, early execution, delayed boot, 4/4 failures one alert and URL intact, same-site links, official scrub, feedback disabled');
 })().catch(e=>{console.error(e);process.exitCode=1;});
