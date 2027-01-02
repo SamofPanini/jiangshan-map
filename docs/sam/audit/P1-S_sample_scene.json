@@ -1,0 +1,92 @@
+{
+  "scene_format": "jiangshan-research-scene",
+  "scene_version": "0.1.0",
+  "created_at": "2027-01-02T05:04:43.529Z",
+  "query": "year=1938&lang=en&research=data%2Fsam%2Fhuanghe1938%2Fhuanghe1938_bmap_v3.geojson&research_sources=data%2Fsam%2Fhuanghe1938%2Ffronts_sources.json&research_date=1938-06-14&research_provenance=data%2Fsam%2Fhuanghe1938%2Fprovenance_v3.json&research_view=568.7%2C350.7%2C120.0%2C100.0&research_selected=hh1938-v3-breach-0611",
+  "state": {
+    "year": 1938,
+    "lang": "en",
+    "research_date": "1938-06-14",
+    "view": {
+      "x": 568.7,
+      "y": 350.7,
+      "w": 120,
+      "h": 100
+    },
+    "view_lock": true,
+    "layer_visible": true,
+    "selected": "hh1938-v3-breach-0611"
+  },
+  "data": [
+    {
+      "role": "dataset",
+      "path": "data/sam/huanghe1938/huanghe1938_bmap_v3.geojson",
+      "sha256": "3a76b592c2a53601928321f37e03756b089b9b2ded21676bb9fed71273f9ec97",
+      "bytes": 57823,
+      "dataset_id": "sam-huanghe1938-bmap-v3",
+      "dataset_revision": "r1-2026-11-10",
+      "stage": "draft"
+    },
+    {
+      "role": "sources",
+      "path": "data/sam/huanghe1938/fronts_sources.json",
+      "sha256": "49cd1bb4b48a81b6de4c7ff804737641b583485ffd0d393aff8c982389f3bfa7",
+      "bytes": 1229
+    },
+    {
+      "role": "legacy_inventory",
+      "path": "docs/sam/audit/hydro_inventory_d138671.json",
+      "sha256": "e63f956b1ef7301fce2129454efb1f4bbe9afa881eef936ef9df3c933d1ef0dc",
+      "bytes": 132023
+    },
+    {
+      "role": "provenance",
+      "path": "data/sam/huanghe1938/provenance_v3.json",
+      "sha256": "83805b9b25882025b95104f4241ed370d3d6eb4dc2c23708c10a29d33ab28afa",
+      "bytes": 183168
+    }
+  ],
+  "code": {
+    "kind": "resource_sha256",
+    "note": "静态页面拿不到 git 提交号；scripts 为浏览器取到的研究脚本字节的 sha256，不是 git 版本",
+    "scripts": [
+      {
+        "path": "scripts/sam/research_contract.js",
+        "sha256": "4e3ab34f0bfe6640ec9465b1943ea5c70d61ec657c8142fe90e0f53d63381764",
+        "bytes": 30403
+      },
+      {
+        "path": "js/sam/legacy_fingerprint.js",
+        "sha256": "073c3f9b7768ef88e1ea787b9712268484a4724329a7ce6051e35d881376dc51",
+        "bytes": 1965
+      },
+      {
+        "path": "js/sam/research_layer_core.js",
+        "sha256": "9493f5d64b6d0afe2836c4bf70c22446487db87cf64911cb7e49a3cae0043161",
+        "bytes": 33299
+      },
+      {
+        "path": "js/sam/research_layer.js",
+        "sha256": "f85d056ea30949613bbdf13fbf05f9f2e4f331b95a218257fd105a8d55c3d3ba",
+        "bytes": 42400
+      }
+    ],
+    "upstream_assets": [
+      "js/china_geo_data.js?v=aa50363b",
+      "js/atlas_boot.js?v=0afa41f6",
+      "js/map_data.js?v=c606f881",
+      "js/lore_core.js?v=dff77954",
+      "js/app.js?v=d9f40f86",
+      "js/atlas_search.js?v=9003e755",
+      "js/atlas_track.js?v=b9f168c6",
+      "js/i18n_dict.js?v=ac6e3271",
+      "js/snapshots/roc.js?v=1731d8ee",
+      "js/atlas_genealogy.js?v=b03c5f39",
+      "js/atlas_api.js?v=36139fd5",
+      "js/lore_detail.js?v=08c8bd5d",
+      "js/atlas_person.js?v=1d7b9c26",
+      "js/atlas_snapshots.js?v=1731d8ee",
+      "js/atlas_narrator.js?v=539f2fc8"
+    ]
+  }
+}

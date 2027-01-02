@@ -11,7 +11,7 @@ const scripts = ['scripts/sam/research_contract.js','js/sam/legacy_fingerprint.j
 // Simulate parser, ordered deferred execution and app boot as separate phases.
 // Real browser scheduling is independently tested by the map channel.
 async function test(search,{blocked=false,failAt=null}={}) {
-  let listeners=[], requested=[], nodes=[], errors=[], parsedAtLoad, copyHandler, flags=[], settled=[], fetched=[], phases=[], booted=false;
+  let resizeListeners=[], listeners=[], requested=[], nodes=[], errors=[], parsedAtLoad, copyHandler, flags=[], settled=[], fetched=[], phases=[], booted=false;
   function Controller(){}
   Controller.prototype._urlStateParams=function(){return new URLSearchParams('year='+this.year);};
   const original=Controller.prototype._urlStateParams;
@@ -20,10 +20,12 @@ async function test(search,{blocked=false,failAt=null}={}) {
   Controller.prototype._hydroMask=()=> 'legacy-mask';
   Controller.prototype._buildTerrainRivers=function(){this.mapDrawn=true;};
   Controller.prototype._rescaleSvgTypography=function(){};
+  // P1-S: camera and timeline methods the research layer wraps.
+  for(const name of ['_finishCameraMotion','_scheduleUrlSync','_writeUrlState','_applyCamera','_cancelCameraAnimation','_animateCameraTo','_frameMilestoneAnchors','stepTimelineNode'])Controller.prototype[name]=function(){};
   const feedback={style:{}};
-  const window={location:{search,href:"https://example.test/"+search},__ATLAS_GUARD_BLOCKED:blocked,addEventListener:(name,callback)=>{assert.equal(name,'DOMContentLoaded');listeners.push(callback);}};
+  const window={location:{search,href:"https://example.test/"+search},__ATLAS_GUARD_BLOCKED:blocked,addEventListener:(name,callback)=>{if(name==='resize'){resizeListeners.push(callback);return;}assert.equal(name,'DOMContentLoaded');listeners.push(callback);}};
   const document={getElementById:(id)=>id==='act-more-copy-link'?{addEventListener:(_n,cb)=>{copyHandler=cb;}}:feedback,
-    createElement:()=>({style:{},replaceChildren(){},appendChild(){}}),
+    createElement:()=>({style:{},replaceChildren(){},appendChild(){},addEventListener(){}}),
     write(markup){
       const match=markup.match(/^<script (defer) src="([^"]+)" onerror="([^"]+)"><\/script>$/);
       assert.ok(match,'parser-inserted defer tag with failure handler');
@@ -66,7 +68,7 @@ async function test(search,{blocked=false,failAt=null}={}) {
 }
 (async()=>{
   const plain=await test('?year=1938');assert.deepEqual(plain.requested,[]);assert.equal(plain.wrapped,false);
-  const input='?research=r.geojson&research_sources=s.json&research_date=1938-06-14&research_provenance=p.json';
+  const input='?research=r.geojson&research_sources=s.json&research_date=1938-06-14&research_provenance=p.json&research_view=579.5,358.7,120.0,100.0&research_visible=0&research_view_lock=0&research_selected=hh-a';
   const delayed=await test(input);
   for(const [k,v] of new URLSearchParams(input)){
     assert.equal(new URLSearchParams(delayed.search).get(k),v,'after waiting and changing year '+k);
@@ -90,7 +92,7 @@ async function test(search,{blocked=false,failAt=null}={}) {
     assert.deepEqual(bad.requested,scripts);
     assert.equal(bad.nodes.length,1,'one alert for '+failAt);
     assert.equal(bad.nodes[0].id,'sam-research-load-error');
-    assert.match(bad.nodes[0].style.cssText,/bottom:100px/);
+    assert.match(bad.nodes[0].style.cssText,/top:56px/,'no search box in the fake DOM: fallback top');
     assert.equal(bad.errors.length,failAt===scripts[3]?1:2,'loader error and missing dependency console diagnostics only');
     assert.equal(bad.fetched.length,0,'no research fetch on failure');
     assert.equal(bad.mapDrawn,true,'base map still draws');

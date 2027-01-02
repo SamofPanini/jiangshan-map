@@ -492,7 +492,7 @@
         if (!wantsResearch || !window.__samIntakeFailed.length) return;
         // This listener was registered before deferred app.js. Only failed loading
         // needs a fallback wrapper; successful research installs its own before boot.
-        var keys = ['research', 'research_sources', 'research_date', 'research_provenance'];
+        var keys = ['research', 'research_sources', 'research_date', 'research_provenance', 'research_view', 'research_visible', 'research_view_lock', 'research_selected'];
         var proto = Controller && Controller.prototype;
         if (proto && typeof proto._urlStateParams === 'function') {
           var originalParams = proto._urlStateParams;
@@ -509,7 +509,11 @@
         var status = document.createElement('div');
         status.id = 'sam-research-load-error';
         status.textContent = '研究图层未启用：脚本加载失败';
-        status.style.cssText = 'position:fixed;left:8px;bottom:100px;z-index:9999;background:#7a1f1f;color:#fff;padding:6px 10px;font:12px sans-serif;border-radius:4px';
+        // P1-S: sit under the search box, clear of the timeline, the legend and the phone summary bar.
+        var search = document.getElementById('map-search-box');
+        var box = search && search.getBoundingClientRect ? search.getBoundingClientRect() : null;
+        var top = box && box.bottom > 0 ? Math.round(box.bottom + 8) : 56;
+        status.style.cssText = 'position:fixed;left:8px;top:' + top + 'px;z-index:9999;background:#7a1f1f;color:#fff;padding:6px 10px;font:12px sans-serif;border-radius:4px';
         document.body.appendChild(status);
       }, { once: true });
     })();
